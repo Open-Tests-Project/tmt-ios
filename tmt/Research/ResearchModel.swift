@@ -1,0 +1,156 @@
+//
+//  ResearchModel.swift
+//  tmt
+//
+//  How a session is run, and the sessions saved on this device. With research
+//  mode off the app saves nothing.
+//
+
+import Foundation
+import Observation
+import OpenTestsKit
+import TMTCore
+
+@MainActor
+@Observable
+final class ResearchModel {
+    private enum Key {
+        static let input = "input"
+        static let marksReached = "marksReached"
+        static let soundOnReached = "soundOnReached"
+        static let soundOnMistake = "soundOnMistake"
+        static let vibrationOnMistake = "vibrationOnMistake"
+        static let isEnabled = "researchMode"
+        static let showsResult = "researchShowsResult"
+        static let sameSheets = "researchSameSheets"
+        static let seed = "researchSeed"
+    }
+
+    // MARK: How to answer, for every session
+
+    var input: TrailInput {
+        didSet { defaults.set(input.rawValue, forKey: Key.input) }
+    }
+    var marksReached: Bool {
+        didSet { defaults.set(marksReached, forKey: Key.marksReached) }
+    }
+    var soundOnReached: Bool {
+        didSet { defaults.set(soundOnReached, forKey: Key.soundOnReached) }
+    }
+    var soundOnMistake: Bool {
+        didSet { defaults.set(soundOnMistake, forKey: Key.soundOnMistake) }
+    }
+    var vibrationOnMistake: Bool {
+        didSet { defaults.set(vibrationOnMistake, forKey: Key.vibrationOnMistake) }
+    }
+
+    // MARK: Research mode
+
+    /// Saves every session on the device.
+    var isEnabled: Bool {
+        didSet { defaults.set(isEnabled, forKey: Key.isEnabled) }
+    }
+    /// Whether a participant sees the result at the end, in research mode.
+    var showsResultToParticipant: Bool {
+        didSet { defaults.set(showsResultToParticipant, forKey: Key.showsResult) }
+    }
+    /// Whether every session shows the sheets made from `seed`.
+    var sameSheets: Bool {
+        didSet { defaults.set(sameSheets, forKey: Key.sameSheets) }
+    }
+    var seed: UInt32 {
+        didSet { defaults.set(Int(seed), forKey: Key.seed) }
+    }
+
+    /// Newest first.
+    private(set) var sessions: [TrailSessionRecord] = []
+
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let archive: RecordArchive<TrailSessionRecord>
+
+    init(defaults: UserDefaults = .standard, directory: URL = ResearchModel.sessionsDirectory) {
+        self.defaults = defaults
+        self.archive = RecordArchive(directory: directory)
+        self.input = defaults.string(forKey: Key.input).flatMap(TrailInput.init) ?? .draw
+        self.marksReached = defaults.object(forKey: Key.marksReached) as? Bool ?? true
+        self.soundOnReached = defaults.bool(forKey: Key.soundOnReached)
+        self.soundOnMistake = defaults.bool(forKey: Key.soundOnMistake)
+        self.vibrationOnMistake = defaults.bool(forKey: Key.vibrationOnMistake)
+        self.isEnabled = defaults.bool(forKey: Key.isEnabled)
+        self.showsResultToParticipant = defaults.bool(forKey: Key.showsResult)
+        self.sameSheets = defaults.bool(forKey: Key.sameSheets)
+        self.seed = UInt32(clamping: defaults.integer(forKey: Key.seed))
+        self.sessions = archive.loadAll()
+    }
+
+    static var sessionsDirectory: URL {
+        URL.applicationSupportDirectory.appending(path: "Sessions", directoryHint: .isDirectory)
+    }
+
+    // MARK: What a session should do
+
+    /// Whether the result screen shows the times. Always, outside research mode.
+    var showsResult: Bool { !isEnabled || showsResultToParticipant }
+
+    /// The settings of the next session. Outside research mode, and when the
+    /// study does not fix the sheets, the session draws its own seed.
+    func settingsForNextSession() -> TrailSessionRecord.Settings {
+        let fixed = isEnabled && sameSheets
+        return TrailSessionRecord.Settings(
+            input: input, seed: fixed ? seed : UInt32.random(in: 0...UInt32.max), seedFixed: fixed,
+            marksReached: marksReached, soundOnMistake: soundOnMistake, soundOnReached: soundOnReached,
+            vibrationOnMistake: vibrationOnMistake, resultShown: showsResult)
+    }
+
+    // MARK: Saved sessions
+
+    /// Saves a session. Does nothing outside research mode. Returns whether
+    /// the session was written.
+    @discardableResult
+    func save(_ record: TrailSessionRecord) -> Bool {
+        guard isEnabled else { return false }
+        do {
+            try archive.save(record)
+            sessions = archive.loadAll()
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    func delete(_ records: [TrailSessionRecord]) {
+        for record in records {
+            try? archive.delete(id: record.id)
+        }
+        sessions = archive.loadAll()
+    }
+
+    func deleteAll() {
+        try? archive.deleteAll()
+        sessions = archive.loadAll()
+    }
+
+    // MARK: Export
+
+    /// Writes the saved sessions to a new temporary folder and returns the
+    /// files: sessions (CSV), circles (CSV) and everything (JSON).
+    func exportFiles(now: Date = Date()) throws -> [URL] {
+        let exports = FileManager.default.temporaryDirectory.appending(path: "Exports", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: exports)   // earlier exports
+        try FileManager.default.createDirectory(at: exports, withIntermediateDirectories: true)
+
+        let stamp = now.formatted(.verbatim(
+            "\(year: .defaultDigits)\(month: .twoDigits)\(day: .twoDigits)-\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)",
+            locale: Locale(identifier: "en_US_POSIX"), timeZone: .current, calendar: Calendar(identifier: .gregorian)))
+        let files: [(String, Data)] = [
+            ("tmt-sessions-\(stamp).csv", Data(TrailSessionRecord.sessionsCSV(sessions).utf8)),
+            ("tmt-targets-\(stamp).csv", Data(TrailSessionRecord.targetsCSV(sessions).utf8)),
+            ("tmt-sessions-\(stamp).json", try TrailSessionRecord.jsonData(for: sessions)),
+        ]
+        return try files.map { name, data in
+            let url = exports.appending(path: name)
+            try data.write(to: url, options: [.atomic, .completeFileProtection])
+            return url
+        }
+    }
+}

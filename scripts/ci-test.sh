@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Build the app and run its tests on an iOS simulator.
+#
+# Usage:
+#   scripts/ci-test.sh unit      # unit tests only (tmtTests)
+#   scripts/ci-test.sh smoke     # unit tests + Gherkin scenarios tagged @smoke
+#   scripts/ci-test.sh full      # unit tests + every Gherkin scenario
+#   scripts/ci-test.sh tags x,y  # unit tests + Gherkin scenarios tagged @x or @y (names without @)
+#
+# The two Swift packages have their own tests: scripts/test.sh.
+#
+# Environment:
+#   SIMULATOR_ID   simulator UDID to use (default: newest available iPhone)
+#   RESULTS_DIR    where to write tmt.xcresult (default: build/test-results)
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+mode="${1:-smoke}"
+tags=""
+only=(-only-testing:tmtTests -only-testing:tmtUITests)
+case "$mode" in
+  unit)  only=(-only-testing:tmtTests) ;;
+  smoke) tags="smoke" ;;
+  full)  tags="" ;;
+  tags)  tags="${2:?tag names required, e.g. smoke or session}"; tags="${tags//@/}" ;;
+  *) echo "unknown mode: $mode" >&2; exit 2 ;;
+esac
+
+# Pick the iPhone simulator with the newest iOS runtime unless one is given.
+if [[ -z "${SIMULATOR_ID:-}" ]]; then
+  SIMULATOR_ID="$(xcrun simctl list devices available -j | python3 -c '
+import json, re, sys
+devices = json.load(sys.stdin)["devices"]
+best = None
+for runtime, items in devices.items():
+    m = re.search(r"iOS-(\d+)-(\d+)", runtime)
+    if not m:
+        continue
+    version = (int(m.group(1)), int(m.group(2)))
+    for d in items:
+        if d.get("isAvailable") and d["name"].startswith("iPhone"):
+            key = (version, d["name"])
+            if best is None or key > best[0]:
+                best = (key, d["udid"])
+print(best[1] if best else "")
+')"
+fi
+if [[ -z "$SIMULATOR_ID" ]]; then
+  echo "no available iPhone simulator found" >&2
+  exit 1
+fi
+echo "Simulator: $(xcrun simctl list devices | grep "$SIMULATOR_ID" | sed 's/^ *//')"
+
+RESULTS_DIR="${RESULTS_DIR:-build/test-results}"
+rm -rf "$RESULTS_DIR/tmt.xcresult"
+mkdir -p "$RESULTS_DIR"
+
+# xcodebuild passes TEST_RUNNER_-prefixed variables to the test runner, where
+# CucumberSwift reads CUCUMBER_TAGS: comma-separated patterns matched against
+# each scenario's tags. Leave it unset to run every scenario.
+unset TEST_RUNNER_CUCUMBER_TAGS
+if [[ -n "$tags" ]]; then
+  export TEST_RUNNER_CUCUMBER_TAGS="$tags"
+fi
+echo "Mode: $mode${tags:+ (tags: $tags)}"
+
+xcodebuild test \
+  -project tmt.xcodeproj \
+  -scheme tmt \
+  -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+  -resultBundlePath "$RESULTS_DIR/tmt.xcresult" \
+  -parallel-testing-enabled NO \
+  -skipPackagePluginValidation \
+  -skipMacroValidation \
+  CODE_SIGNING_ALLOWED=NO \
+  "${only[@]}"

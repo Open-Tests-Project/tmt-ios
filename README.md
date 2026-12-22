@@ -6,13 +6,17 @@ in turn (part B). It is the iOS counterpart of
 [tmt-android](https://github.com/Open-Tests-Project/tmt-android) and part of
 [Open-Tests-Project](https://github.com/Open-Tests-Project).
 
-**Status: the core is written and tested; there is no app yet.** This
-repository holds two Swift packages:
+**Status: in development, not released.** The app runs a whole session, saves
+it in research mode and exports the sessions; it has not been tried with
+participants and is not in the App Store.
 
 | Path | Contents |
 |---|---|
+| `tmt/` | The app (SwiftUI): start screen, instructions, the sheet, result, settings, saved sessions and export |
 | [`TMTCore/`](TMTCore/README.md) | The test itself, without any screen: the test file format, the sheet generator, the engine that reads taps and drawn lines, and the session record with its CSV and JSON export |
 | `OpenTestsKit/` | What every Open-Tests app needs: a seeded random generator, timestamps, CSV writing, and the archive of saved sessions |
+| `Features/`, `tmtUITests/` | What the app does, written as Gherkin scenarios, and the steps that run them on a simulator |
+| `tmtTests/` | Unit tests of the app's own logic |
 | `scripts/reference_layout.py` | A second, independent implementation of the sheet generator, which produces the test vectors the Swift one must match |
 
 What it does differently from a paper sheet, and from the Android app:
@@ -30,13 +34,26 @@ What it does differently from a paper sheet, and from the Android app:
 > There are no norms. Times on a touch screen are not comparable with times
 > on paper, and the app is not a diagnostic tool.
 
-## Tests
+## Research mode
+
+Off until a researcher turns it on in the settings. With it on, every session
+is saved on the device with a participant code, finished or stopped, and the
+saved sessions are exported as three files: one row per session
+(`tmt-sessions-….csv`), one row per circle (`tmt-targets-….csv`), and the full
+records with every touch (`tmt-sessions-….json`). Nothing is sent anywhere.
+The columns are described in [`TMTCore/README.md`](TMTCore/README.md).
+
+## Build and test
+
+Open `tmt.xcodeproj` in Xcode 16 or later (iOS 17 and later).
 
 ```sh
-scripts/test.sh        # both packages
+scripts/test.sh            # the two packages, on the Mac
+scripts/ci-test.sh unit    # the app's unit tests, on a simulator
+scripts/ci-test.sh smoke   # unit tests and the Gherkin scenarios
 ```
 
-If `xcode-select` points at the Command Line Tools, prefix the command with
+If `xcode-select` points at the Command Line Tools, prefix the commands with
 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
 
 ## Licence

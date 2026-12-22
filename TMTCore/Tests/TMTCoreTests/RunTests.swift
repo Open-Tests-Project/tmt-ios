@@ -140,12 +140,14 @@ extension TrailRun {
     _ = run.strokeBegan(at: run.centre(0), time: 1)
     #expect(run.strokeMoved(to: run.centre(4), time: 2) == [.mistake(4)])
     run.strokeEnded(at: 2.1)
+    #expect(run.needsReturn)   // also while the finger is up
     // A new stroke where the finger was lifted is not attached to the trail.
     #expect(run.strokeBegan(at: run.centre(4), time: 3) == .detached)
     #expect(run.strokeMoved(to: run.centre(1), time: 4).isEmpty)
     run.strokeEnded(at: 4.1)
     // A new stroke from the last correct circle is.
     #expect(run.strokeBegan(at: run.centre(0), time: 5) == .none)
+    #expect(!run.needsReturn)
     #expect(run.strokeMoved(to: run.centre(1), time: 6) == [.reached(1)])
     #expect(run.liftsMs == [2100, 4100])
 }

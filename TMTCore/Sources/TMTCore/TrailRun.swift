@@ -94,8 +94,13 @@ public struct TrailRun: Sendable {
     /// Index of the circle that is due next.
     public var nextIndex: Int { reachedMs.count }
     public var isFinished: Bool { reachedMs.count == sheet.targets.count }
-    /// Drawing: whether the line has to come back to the last correct circle.
-    public var needsReturn: Bool { input == .draw && nextIndex > 0 && !isFinished && (mustReturn || !attached) && lastPoint != nil }
+    /// Drawing: whether the line has to come back to the last correct circle
+    /// before it can go on: after a mistake, until it has, and during a
+    /// stroke that started somewhere it could not go on from.
+    public var needsReturn: Bool {
+        guard input == .draw, nextIndex > 0, !isFinished else { return false }
+        return mustReturn || (lastPoint != nil && !attached)
+    }
 
     /// The sheet is on screen. Call once, with the time of the frame that showed it.
     public mutating func appeared(at time: TimeInterval) {

@@ -1,0 +1,441 @@
+//
+//  StepDefinitions.swift
+//  tmtUITests
+//
+//  CucumberSwift step definitions for the .feature files in Features/.
+//  https://cucumberswift.org
+//
+
+import XCTest
+import CucumberSwift
+
+/// Marks this test bundle, so CucumberSwift can find the Features folder in it.
+final class TMTFeatures: XCTestCase {}
+
+extension Cucumber: @retroactive StepImplementation {
+    public var bundle: Bundle { Bundle(for: TMTFeatures.self) }
+
+    public var asyncStepTimeout: TimeInterval { 10 * 60 }
+
+    public func setupSteps() {
+        // setupSteps() runs while the test bundle loads, before XCUIApplication can be
+        // created, so the app is created by the launch step of each scenario.
+        var launchedApp: XCUIApplication?
+        var app: XCUIApplication {
+            guard let launchedApp else { fatalError("Start the scenario with: Given the app is launched in <language>") }
+            return launchedApp
+        }
+
+        // Device languages as iOS reports them (language plus region).
+        let languages = ["English": "en-US", "Italian": "it-IT"]
+
+        AfterScenario { _ in
+            guard let app = launchedApp else { return }
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.lifetime = .keepAlways
+            XCTContext.runActivity(named: "Final screen") { $0.add(shot) }
+            app.terminate()
+            launchedApp = nil
+        }
+
+        // MARK: Helpers
+
+        func launch(in name: String, extraArguments: [String] = []) {
+            guard let code = languages[name] else {
+                return XCTFail("Unknown language \(name); add it to `languages` in StepDefinitions.swift")
+            }
+            let app = XCUIApplication()
+            launchedApp = app
+            let region = code.replacingOccurrences(of: "-", with: "_")
+            app.launchArguments += ["-AppleLanguages", "(\(code))", "-AppleLocale", region]
+            // Every scenario starts from a clean app: default settings, no saved sessions.
+            app.launchArguments += ["-UITestReset", "YES"]
+            app.launchArguments += extraArguments
+            app.launch()
+            XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 15), "start screen did not appear")
+        }
+
+        /// Scrolls until `element` can be touched. A form makes its rows as they
+        /// come into view, so a row below the fold does not exist yet.
+        func reveal(_ element: XCUIElement) -> Bool {
+            var swipes = 0
+            while !(element.waitForExistence(timeout: 2) && element.isHittable), swipes < 6 {
+                app.swipeUp()
+                swipes += 1
+            }
+            return element.exists && element.isHittable
+        }
+
+        func flip(_ identifier: String, to value: String) {
+            let toggle = app.switches[identifier]
+            XCTAssertTrue(reveal(toggle), "no switch \(identifier)")
+            guard toggle.value as? String != value else { return }
+            // In a form the row is the switch element; the control itself is inside it.
+            let control = toggle.switches.firstMatch
+            (control.exists ? control : toggle).tap()
+            XCTAssertEqual(toggle.value as? String, value, "switch \(identifier) did not change")
+        }
+
+        func any(_ identifier: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+        }
+
+        func resultText(_ fragment: String) -> XCUIElement {
+            any("resultPage").staticTexts.containing(NSPredicate(format: "label CONTAINS %@", fragment)).firstMatch
+        }
+
+        func circle(_ number: Int) -> XCUIElement {
+            any("circle-\(number)")
+        }
+
+        func centre(_ number: Int) -> XCUICoordinate {
+            circle(number).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        }
+
+        /// The number of circles on the sheet that is showing.
+        func circleCount() -> Int {
+            var count = 0
+            while circle(count + 1).exists { count += 1 }
+            return count
+        }
+
+        func beginSheet() {
+            let start = app.buttons["startSheet"]
+            XCTAssertTrue(start.waitForExistence(timeout: 10), "no instructions with a start button")
+            start.tap()
+            XCTAssertTrue(circle(1).waitForExistence(timeout: 10), "the sheet did not appear")
+        }
+
+        /// Connects the circles of the sheet that is showing, from `first` on, and
+        /// waits for the sheet to go away.
+        func connect(drawing: Bool, from first: Int = 1) {
+            let count = circleCount()
+            XCTAssertGreaterThan(count, 1, "no sheet is showing")
+            if drawing {
+                // One stroke per pair of circles: a new stroke may start inside the
+                // last circle reached. The straight line between two circles in a
+                // row never crosses another circle, by the way the sheets are made.
+                for number in max(first, 2)...count {
+                    centre(number - 1).press(forDuration: 0.05, thenDragTo: centre(number),
+                                             withVelocity: .fast, thenHoldForDuration: 0.05)
+                }
+            } else {
+                for number in first...count { circle(number).tap() }
+            }
+            let gone = NSPredicate(format: "exists == false")
+            let waiter = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: gone, object: any("sheetTitle"))],
+                                          timeout: 10)
+            XCTAssertEqual(waiter, .completed, "the sheet did not end after its last circle")
+        }
+
+        func complete(sheets: Int?, drawing: Bool) {
+            var done = 0
+            while sheets.map({ done < $0 }) ?? true {
+                if sheets == nil, any("resultPage").waitForExistence(timeout: 1.5) { return }
+                guard done < 20 else { return XCTFail("the session did not end") }
+                beginSheet()
+                connect(drawing: drawing)
+                done += 1
+            }
+        }
+
+        // MARK: Given
+
+        Given("the app is launched in {word}") { match, _ in
+            launch(in: try match.first(\.word))
+        }
+
+        // Sheets of 4 circles (practice: 3) instead of 25 and 8.
+        Given("the app runs short sessions in {word}") { match, _ in
+            launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES"])
+        }
+
+        // MARK: Around the test
+
+        When("I restart the app") { _, _ in
+            app.terminate()
+            // Keep the settings this time: drop "-UITestReset YES".
+            if let index = app.launchArguments.firstIndex(of: "-UITestReset") {
+                app.launchArguments.removeSubrange(index...index + 1)
+            }
+            app.launch()
+            XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 15), "start screen did not appear")
+        }
+
+        When("I open the info page") { _, _ in
+            app.buttons["info"].firstMatch.tap()
+            XCTAssertTrue(any("infoPage").waitForExistence(timeout: 10))
+        }
+
+        When("I open the licence") { _, _ in
+            let button = app.buttons["licence"].firstMatch
+            XCTAssertTrue(reveal(button))
+            button.tap()
+        }
+
+        When("I close the alert") { _, _ in
+            app.alerts.firstMatch.buttons["OK"].tap()
+        }
+
+        // The back button of the frontmost navigation bar. On iPad the settings are
+        // a form sheet and the start screen's bar stays in the hierarchy behind it.
+        When("I go back") { _, _ in
+            let bars = app.navigationBars
+            XCTAssertTrue(bars.firstMatch.waitForExistence(timeout: 5))
+            bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0).tap()
+        }
+
+        When("I open the settings") { _, _ in
+            app.buttons["settings"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["settingsDone"].waitForExistence(timeout: 5))
+        }
+
+        When("I close the settings") { _, _ in
+            app.buttons["settingsDone"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 5))
+        }
+
+        When("I choose to answer by touching each circle") { _, _ in
+            let option = app.buttons["inputTap"].firstMatch
+            XCTAssertTrue(option.waitForExistence(timeout: 5))
+            // The settings may have been scrolled: bring the option back.
+            var swipes = 0
+            while !option.isHittable, swipes < 6 {
+                app.swipeDown()
+                swipes += 1
+            }
+            option.tap()
+            XCTAssertTrue(option.isSelected, "touching was not chosen")
+        }
+
+        When("I turn on research mode") { _, _ in
+            flip("researchModeToggle", to: "1")
+            XCTAssertTrue(reveal(app.switches["showResultToggle"]), "research mode did not turn on")
+        }
+
+        When("I let the participant see the result") { _, _ in
+            flip("showResultToggle", to: "1")
+        }
+
+        When("I open the saved sessions") { _, _ in
+            let link = app.buttons["savedSessions"].firstMatch
+            XCTAssertTrue(reveal(link), "no link to the saved sessions")
+            link.tap()
+        }
+
+        When("I open the saved session of {string}") { match, _ in
+            let code = try match.first(\.string)
+            app.buttons.matching(identifier: "savedSession")
+                .containing(NSPredicate(format: "label CONTAINS %@", code)).firstMatch.tap()
+        }
+
+        When("I export the saved sessions") { _, _ in
+            app.buttons["exportSessions"].firstMatch.tap()
+        }
+
+        When("I delete all the saved sessions") { _, _ in
+            app.buttons["deleteAllSessions"].firstMatch.tap()
+            let confirm = app.buttons["confirmDeleteAllSessions"].firstMatch
+            XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+            confirm.tap()
+        }
+
+        When("I enter the participant code {string}") { match, _ in
+            let field = app.textFields["participantCode"]
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            field.tap()
+            field.typeText(try match.first(\.string) + "\n") // Return dismisses the keyboard
+        }
+
+        // MARK: The test
+
+        When("I start the test") { _, _ in
+            app.buttons["startButton"].tap()
+            XCTAssertTrue(app.buttons["startSheet"].waitForExistence(timeout: 10))
+        }
+
+        When("I begin the sheet") { _, _ in
+            beginSheet()
+        }
+
+        When("I complete every sheet by {word}") { match, _ in
+            complete(sheets: nil, drawing: try match.first(\.word) == "drawing")
+        }
+
+        When("I complete {int} sheet(s) by {word}") { match, _ in
+            complete(sheets: try match.first(\.int), drawing: try match.first(\.word) == "drawing")
+        }
+
+        When("I touch circle {int}") { match, _ in
+            circle(try match.first(\.int)).tap()
+        }
+
+        When("I complete the sheet by touching from circle {int}") { match, _ in
+            connect(drawing: false, from: try match.first(\.int))
+        }
+
+        // From the circle with this number on: the line starts in the one before it.
+        When("I complete the sheet by drawing from circle {int}") { match, _ in
+            connect(drawing: true, from: try match.first(\.int))
+        }
+
+        When("I draw from circle {int} to circle {int}") { match, _ in
+            let numbers = try match.allParameters(\.int)
+            centre(numbers[0]).press(forDuration: 0.05, thenDragTo: centre(numbers[1]),
+                                     withVelocity: .fast, thenHoldForDuration: 0.05)
+        }
+
+        When("I stop the test") { _, _ in
+            app.buttons["stopButton"].firstMatch.tap()
+            let confirm = app.buttons["confirmStop"].firstMatch
+            XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+            confirm.tap()
+        }
+
+        When("I close the results") { _, _ in
+            let done = app.buttons["doneButton"].firstMatch
+            XCTAssertTrue(done.waitForExistence(timeout: 10))
+            done.tap()
+            XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 5))
+        }
+
+        // MARK: Then
+
+        Then("I see the text {string}") { match, _ in
+            let text = try match.first(\.string)
+            XCTAssertTrue(app.staticTexts[text].firstMatch.waitForExistence(timeout: 10), "text not shown: \(text)")
+        }
+
+        Then("I do not see the text {string}") { match, _ in
+            XCTAssertFalse(app.staticTexts[try match.first(\.string)].exists)
+        }
+
+        Then("the start button says {string}") { match, _ in
+            XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 10))
+            XCTAssertEqual(app.buttons["startButton"].label, try match.first(\.string))
+        }
+
+        Then("the start screen shows research mode") { _, _ in
+            XCTAssertTrue(any("researchBadge").waitForExistence(timeout: 5))
+        }
+
+        Then("the start screen does not show research mode") { _, _ in
+            XCTAssertFalse(any("researchBadge").exists)
+        }
+
+        Then("the info page says {string}") { match, _ in
+            let text = try match.first(\.string)
+            let found = any("infoPage").staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 10), "info page does not contain: \(text)")
+        }
+
+        Then("I see an alert titled {string}") { match, _ in
+            XCTAssertTrue(app.alerts[try match.first(\.string)].waitForExistence(timeout: 5))
+        }
+
+        Then("no alert is shown") { _, _ in
+            XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 1))
+        }
+
+        Then("I am asked to go back to {string}") { match, _ in
+            let hint = any("goBackHint")
+            XCTAssertTrue(hint.waitForExistence(timeout: 5), "no hint to go back")
+            XCTAssertTrue(hint.label.hasSuffix(try match.first(\.string)), "hint: \(hint.label)")
+        }
+
+        Then("I am not asked to go back") { _, _ in
+            XCTAssertFalse(any("goBackHint").waitForExistence(timeout: 1))
+        }
+
+        Then("the result page shows {string}") { match, _ in
+            let text = try match.first(\.string)
+            XCTAssertTrue(resultText(text).waitForExistence(timeout: 15), "result page does not show: \(text)")
+        }
+
+        func mistakes(in part: String) -> String? {
+            let line = any("mistakes-\(part)")
+            return line.waitForExistence(timeout: 15) ? line.label : nil
+        }
+
+        Then("the result page shows {int} mistake(s) in part {string}") { match, _ in
+            let part = try match.first(\.string)
+            let label = mistakes(in: part) ?? ""
+            XCTAssertTrue(label.hasSuffix("\(try match.first(\.int))"), "part \(part): \(label)")
+        }
+
+        Then("the result page shows {int} mistake(s) in every part") { match, _ in
+            for part in ["A", "B"] {
+                let label = mistakes(in: part) ?? ""
+                XCTAssertTrue(label.hasSuffix("\(try match.first(\.int))"), "part \(part): \(label)")
+            }
+        }
+
+        Then("I see the thank-you instead of the result") { _, _ in
+            XCTAssertTrue(any("thanks").waitForExistence(timeout: 15))
+            XCTAssertFalse(any("mistakes-A").exists)
+        }
+
+        Then("a session of {string} is saved") { match, _ in
+            let code = try match.first(\.string)
+            let row = app.buttons.matching(identifier: "savedSession")
+                .containing(NSPredicate(format: "label CONTAINS %@", code)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 10), "no saved session of \(code)")
+        }
+
+        Then("the settings offer the same sheets for everyone") { _, _ in
+            XCTAssertTrue(reveal(app.switches["sameSheetsToggle"]), "no switch for the same sheets")
+        }
+
+        // A row of the session's page: its label and value may be one element.
+        Then("the saved session shows {string}") { match, _ in
+            let text = try match.first(\.string)
+            let found = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 10), "the session's page does not show: \(text)")
+        }
+
+        // The system share sheet, with the three exported files.
+        Then("the share sheet offers the exported files") { _, _ in
+            XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 15), "the share sheet did not open")
+        }
+
+        func audit() throws {
+            var issues: [String] = []
+            let screen = app.windows.firstMatch.frame
+            try app.performAccessibilityAudit { issue in
+                // Contrast and clipping are judged from a picture of the screen. A form
+                // also holds rows below the screen's edge or cut by it, and for those
+                // the picture says nothing.
+                if let element = issue.element,
+                   issue.auditType == .contrast || issue.auditType == .textClipped,
+                   !screen.contains(element.frame) { return true }
+                // The last line above the lower edge fades out, and the audit reports
+                // its contrast without naming an element. This also hides a real
+                // contrast problem that comes without an element: the colours were
+                // checked by hand when they were chosen.
+                if issue.element == nil, issue.auditType == .contrast { return true }
+                // The instructions scroll. At the largest text sizes they run past
+                // the lower edge of their scroll view, which the audit calls clipped.
+                if issue.auditType == .textClipped, issue.element?.identifier == "instructions" { return true }
+                // The bar above the sheet keeps one height, so that the sheet has the
+                // same size at every text size: its two texts grow only up to a point.
+                if issue.auditType == .dynamicType,
+                   ["sheetTitle", "goBackHint"].contains(issue.element?.identifier ?? "") { return true }
+                issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
+                return true // collect them all, then fail once with the list
+            }
+            XCTAssertTrue(issues.isEmpty, "accessibility issues:\n" + issues.joined(separator: "\n"))
+        }
+
+        Then("I keep a picture named {string}") { match, _ in
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = try match.first(\.string)
+            shot.lifetime = .keepAlways
+            XCTContext.runActivity(named: "Picture") { $0.add(shot) }
+        }
+
+        Then("the screen passes the accessibility audit") { _, _ in
+            try audit()
+        }
+    }
+}

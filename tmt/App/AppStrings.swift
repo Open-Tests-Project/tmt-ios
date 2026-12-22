@@ -1,0 +1,264 @@
+//
+//  AppStrings.swift
+//  tmt
+//
+//  Text of the app itself, in the languages of the test definition. The texts
+//  of the test (instructions, part titles) live in the definition JSON in
+//  TMTCore, so one language choice drives both.
+//
+
+import Foundation
+
+struct AppStrings {
+    var start: String
+    var startPractice: String
+    var startSheet: String
+    var practice: String
+    var done: String
+    var cancel: String
+    var settings: String
+    var showInfo: String
+    /// The study's sheet number gives no usable sheet.
+    var sheetsCannotBeMade: String
+    var sheetsCannotBeMadeHint: String
+    var stopTest: String
+    var stopTestQuestion: String
+    var stopTestWarning: String
+    /// "Go back to {label}": drawing, after a mistake or a stray stroke.
+    var goBack: String
+    /// VoiceOver: "Circle {label}".
+    var circle: String
+    var reached: String
+
+    var result: String
+    var time: String
+    var mistakes: String
+    var notCompleted: String
+    var difference: String
+    var ratio: String
+    /// What these times can and cannot say.
+    var caveat: String
+
+    var about: [String]
+    var howItWorksTitle: String
+    var howItWorks: [String]
+    var openSource: String
+    var sourceCode: String
+    var licence: String
+
+    var participantCode: String
+    var participantCodePrompt: String
+
+    // Settings
+    var answering: String
+    var answeringFooter: String
+    var inputTap: String
+    var inputDraw: String
+    var feedback: String
+    var marksReached: String
+    var soundOnReached: String
+    var soundOnMistake: String
+    var vibrationOnMistake: String
+    var feedbackFooter: String
+    var researchMode: String
+    var researchModeFooter: String
+    var showResult: String
+    var showResultFooter: String
+    var sameSheets: String
+    var sheetNumber: String
+    var sameSheetsFooter: String
+
+    // Saved sessions
+    var savedSessions: String
+    var noSessions: String
+    var noSessionsHint: String
+    var export: String
+    var exportFailed: String
+    var deleteAll: String
+    var deleteAllQuestion: String
+    var deleteAllWarning: String
+    var unknownParticipant: String
+    var session: String
+    var participant: String
+    var test: String
+    var language: String
+    var started: String
+    var duration: String
+    var device: String
+    var appVersion: String
+    var sheets: String
+    var sheetSize: String
+
+    /// The warranty disclaimer is part of the MIT License, so it stays in
+    /// English as the licence is written.
+    let licenceAlertTitle = "MIT License"
+    let licenceAlertMessage = "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+    let ok = "OK"
+    static let sourceURL = URL(string: "https://github.com/Open-Tests-Project/tmt-ios")!
+
+    /// Fills the `{name}` placeholders of `template`.
+    static func fill(_ template: String, _ values: [String: String]) -> String {
+        values.reduce(template) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
+    }
+
+    /// Seconds with one decimal, in the language's own notation: "25.3 s".
+    func seconds(_ ms: Double, language: String) -> String {
+        (ms / 1000).formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: language))) + " s"
+    }
+
+    static func `for`(_ language: String) -> AppStrings {
+        language == "it" ? .italian : .english
+    }
+
+    static let english = AppStrings(
+        start: "Start",
+        startPractice: "Start the practice",
+        startSheet: "Start",
+        practice: "Practice",
+        done: "Done",
+        cancel: "Cancel",
+        settings: "Settings",
+        showInfo: "About this test",
+        sheetsCannotBeMade: "These sheets cannot be made",
+        sheetsCannotBeMadeHint: "No sheet could be made from the sheet number in the settings. Choose another number.",
+        stopTest: "Stop the test",
+        stopTestQuestion: "Stop the test?",
+        stopTestWarning: "The test ends here and cannot be continued.",
+        goBack: "Go back to {label}",
+        circle: "Circle {label}",
+        reached: "reached",
+        result: "Result",
+        time: "Time",
+        mistakes: "Mistakes",
+        notCompleted: "not completed",
+        difference: "Difference (second part − first part)",
+        ratio: "Ratio (second part ÷ first part)",
+        caveat: "There are no norms for these times. A time on a touch screen cannot be compared with a time on paper, or with a time on another device. This is not a diagnostic tool.",
+        about: [
+            "A trail-making test: circles to connect in order, as fast as possible. In the first part the circles hold numbers; in the second, numbers and letters to take in turn.",
+            "The app is made for research. In research mode it saves every session on this device, with the time of every circle, every mistake and the line that was drawn, and exports the sessions as files.",
+        ],
+        howItWorksTitle: "What is different here",
+        howItWorks: [
+            "Every sheet is made anew. The printed sheets of the classic test are not used: the circles are placed by a published method from a number that is saved with the session, so a study can give everyone the same sheets or new ones each time.",
+            "A mistake adds no penalty. It costs the time it takes to correct, as on paper.",
+            "The clock runs from the moment a sheet appears to the last circle.",
+        ],
+        openSource: "Free and open source",
+        sourceCode: "Source code on GitHub",
+        licence: "Licence",
+        participantCode: "Participant code",
+        participantCodePrompt: "Code",
+        answering: "How to answer",
+        answeringFooter: "Drawing is closer to the paper test. Touching asks less of the hand.",
+        inputTap: "Touching each circle",
+        inputDraw: "Drawing a line",
+        feedback: "During a sheet",
+        marksReached: "Reached circles change colour",
+        soundOnReached: "Sound on each circle",
+        soundOnMistake: "Sound on a mistake",
+        vibrationOnMistake: "Vibration on a mistake",
+        feedbackFooter: "These choices are saved with every session.",
+        researchMode: "Research mode",
+        researchModeFooter: "Saves every session on this device, finished or stopped, with the time of every circle. Nothing is sent anywhere: you export the files yourself.",
+        showResult: "Show the result to the participant",
+        showResultFooter: "When off, the participant sees only a thank-you at the end.",
+        sameSheets: "Same sheets for everyone",
+        sheetNumber: "Sheet number",
+        sameSheetsFooter: "When on, every session shows the sheets made from this number (0 to 4294967295). When off, every session gets new sheets, and its number is saved with it.",
+        savedSessions: "Saved sessions",
+        noSessions: "No saved sessions",
+        noSessionsHint: "Sessions run in research mode appear here.",
+        export: "Export",
+        exportFailed: "The files could not be written.",
+        deleteAll: "Delete all",
+        deleteAllQuestion: "Delete all saved sessions?",
+        deleteAllWarning: "Sessions that were not exported are lost.",
+        unknownParticipant: "No code",
+        session: "Session",
+        participant: "Participant",
+        test: "Test",
+        language: "Language",
+        started: "Started",
+        duration: "Duration",
+        device: "Device",
+        appVersion: "App version",
+        sheets: "Sheets",
+        sheetSize: "Sheet on screen")
+
+    static let italian = AppStrings(
+        start: "Inizia",
+        startPractice: "Inizia la prova",
+        startSheet: "Inizia",
+        practice: "Prova",
+        done: "Fine",
+        cancel: "Annulla",
+        settings: "Impostazioni",
+        showInfo: "Informazioni sul test",
+        sheetsCannotBeMade: "Impossibile generare questi fogli",
+        sheetsCannotBeMadeHint: "Dal numero dei fogli scelto nelle impostazioni non è stato possibile generare un foglio. Scegli un altro numero.",
+        stopTest: "Interrompi il test",
+        stopTestQuestion: "Interrompere il test?",
+        stopTestWarning: "Il test finisce qui e non può essere ripreso.",
+        goBack: "Torna a {label}",
+        circle: "Cerchio {label}",
+        reached: "raggiunto",
+        result: "Risultato",
+        time: "Tempo",
+        mistakes: "Errori",
+        notCompleted: "non completata",
+        difference: "Differenza (seconda parte − prima parte)",
+        ratio: "Rapporto (seconda parte ÷ prima parte)",
+        caveat: "Per questi tempi non esistono norme. Un tempo su schermo tattile non è confrontabile con un tempo su carta, né con un tempo su un altro dispositivo. Questo non è uno strumento diagnostico.",
+        about: [
+            "Un test di trail making: cerchi da collegare in ordine, il più velocemente possibile. Nella prima parte i cerchi contengono numeri; nella seconda, numeri e lettere da alternare.",
+            "L'app è fatta per la ricerca. In modalità ricerca salva ogni sessione su questo dispositivo, con il tempo di ogni cerchio, ogni errore e la linea tracciata, ed esporta le sessioni in file.",
+        ],
+        howItWorksTitle: "Che cosa c'è di diverso",
+        howItWorks: [
+            "Ogni foglio è nuovo. I fogli stampati del test classico non sono usati: i cerchi sono disposti con un metodo pubblicato a partire da un numero salvato con la sessione, così uno studio può dare a tutti gli stessi fogli o fogli nuovi ogni volta.",
+            "Un errore non aggiunge penalità. Costa il tempo necessario a correggerlo, come su carta.",
+            "Il tempo corre da quando il foglio compare fino all'ultimo cerchio.",
+        ],
+        openSource: "Gratuita e open source",
+        sourceCode: "Codice sorgente su GitHub",
+        licence: "Licenza",
+        participantCode: "Codice del partecipante",
+        participantCodePrompt: "Codice",
+        answering: "Come rispondere",
+        answeringFooter: "Tracciare è più vicino al test su carta. Toccare richiede meno alla mano.",
+        inputTap: "Toccando ogni cerchio",
+        inputDraw: "Tracciando una linea",
+        feedback: "Durante un foglio",
+        marksReached: "I cerchi raggiunti cambiano colore",
+        soundOnReached: "Suono a ogni cerchio",
+        soundOnMistake: "Suono in caso di errore",
+        vibrationOnMistake: "Vibrazione in caso di errore",
+        feedbackFooter: "Queste scelte sono salvate con ogni sessione.",
+        researchMode: "Modalità ricerca",
+        researchModeFooter: "Salva ogni sessione su questo dispositivo, completata o interrotta, con il tempo di ogni cerchio. Nulla viene inviato: i file li esporti tu.",
+        showResult: "Mostra il risultato al partecipante",
+        showResultFooter: "Se disattivato, alla fine il partecipante vede solo un ringraziamento.",
+        sameSheets: "Stessi fogli per tutti",
+        sheetNumber: "Numero dei fogli",
+        sameSheetsFooter: "Se attivo, ogni sessione mostra i fogli generati da questo numero (da 0 a 4294967295). Se disattivato, ogni sessione ha fogli nuovi, e il suo numero è salvato con la sessione.",
+        savedSessions: "Sessioni salvate",
+        noSessions: "Nessuna sessione salvata",
+        noSessionsHint: "Le sessioni svolte in modalità ricerca compaiono qui.",
+        export: "Esporta",
+        exportFailed: "Non è stato possibile scrivere i file.",
+        deleteAll: "Elimina tutte",
+        deleteAllQuestion: "Eliminare tutte le sessioni salvate?",
+        deleteAllWarning: "Le sessioni non esportate andranno perse.",
+        unknownParticipant: "Nessun codice",
+        session: "Sessione",
+        participant: "Partecipante",
+        test: "Test",
+        language: "Lingua",
+        started: "Inizio",
+        duration: "Durata",
+        device: "Dispositivo",
+        appVersion: "Versione dell'app",
+        sheets: "Fogli",
+        sheetSize: "Foglio sullo schermo")
+}
