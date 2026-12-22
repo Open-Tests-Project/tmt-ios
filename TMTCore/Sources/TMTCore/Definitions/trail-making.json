@@ -1,0 +1,70 @@
+{
+  "format": "open-tests/trail-definition",
+  "formatVersion": 1,
+  "id": "trail-making",
+  "version": "1.0.0",
+  "name": {
+    "en": "Trail making",
+    "it": "Trail making"
+  },
+  "license": "MIT",
+  "sources": [
+    "The method (connecting numbered circles in order, then numbers and letters in turn) is that of the Trail Making Test of the Army Individual Test Battery (1944), as described in the research literature. No sheet, instruction text, norm or other material of any published edition is used: the sheets are generated and the texts were written for this project."
+  ],
+  "defaultLanguage": "en",
+  "series": {
+    "numbers": { "numbersFrom": 1 },
+    "letters": {
+      "labels": {
+        "en": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"],
+        "it": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "L", "M", "N"]
+      }
+    }
+  },
+  "parts": [
+    { "id": "A", "series": ["numbers"], "targets": 25, "practiceTargets": 8 },
+    { "id": "B", "series": ["numbers", "letters"], "targets": 25, "practiceTargets": 8 }
+  ],
+  "sheet": {
+    "aspectRatio": 0.75,
+    "circleDiameter": 0.1
+  },
+  "texts": {
+    "en": {
+      "about": "Connect circles in order: first numbers, then numbers and letters in turn.",
+      "howToTap": "Touch the circles one after the other, in order. If you touch a wrong circle it turns red: touch the right one to go on.",
+      "howToDraw": "Draw a line with your finger from each circle to the next, in order, without lifting your finger. If you lift it, go on from where you stopped. If your line enters a wrong circle, the circle turns red: go back to the last correct circle and go on from there.",
+      "parts": {
+        "A": {
+          "title": "Part A",
+          "practice": "The next screen shows circles with numbers. Connect them in order, starting from {first}: {sequence} and so on, up to {last}.\n\nThis first sheet is a short practice.",
+          "trial": "Now the same with more circles. Connect the numbers in order, from {first} to {last}.\n\nWork as fast as you can without making mistakes."
+        },
+        "B": {
+          "title": "Part B",
+          "practice": "This time the circles hold numbers and letters. Take them in turn, each in its own order: {sequence} and so on, up to {last}.\n\nThis sheet is a short practice.",
+          "trial": "Now the same with more circles: {sequence} and so on, up to {last}.\n\nWork as fast as you can without making mistakes."
+        }
+      },
+      "finished": "The test is finished. Thank you.\n\nPlease hand the device back."
+    },
+    "it": {
+      "about": "Collega i cerchi in ordine: prima i numeri, poi numeri e lettere alternati.",
+      "howToTap": "Tocca i cerchi uno dopo l'altro, in ordine. Se tocchi un cerchio sbagliato diventa rosso: tocca quello giusto per proseguire.",
+      "howToDraw": "Traccia con il dito una linea da ogni cerchio al successivo, in ordine, senza sollevare il dito. Se lo sollevi, riprendi da dove ti sei fermato. Se la linea entra in un cerchio sbagliato, il cerchio diventa rosso: torna all'ultimo cerchio corretto e riprendi da lì.",
+      "parts": {
+        "A": {
+          "title": "Parte A",
+          "practice": "Nella prossima schermata ci sono dei cerchi con dei numeri. Collegali in ordine, partendo da {first}: {sequence} e così via, fino a {last}.\n\nQuesto primo foglio è una breve prova.",
+          "trial": "Ora lo stesso con più cerchi. Collega i numeri in ordine, da {first} a {last}.\n\nLavora il più velocemente possibile senza fare errori."
+        },
+        "B": {
+          "title": "Parte B",
+          "practice": "Questa volta nei cerchi ci sono numeri e lettere. Alternali, ciascuno nel proprio ordine: {sequence} e così via, fino a {last}.\n\nQuesto foglio è una breve prova.",
+          "trial": "Ora lo stesso con più cerchi: {sequence} e così via, fino a {last}.\n\nLavora il più velocemente possibile senza fare errori."
+        }
+      },
+      "finished": "Il test è finito. Grazie.\n\nPer favore riconsegna il dispositivo."
+    }
+  }
+}

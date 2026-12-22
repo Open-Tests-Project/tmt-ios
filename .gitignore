@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Xcode per-user state (schemes to share live in xcshareddata)
+xcuserdata/
+*.xcuserstate
+
+# Build output
+build/
+DerivedData/
+
+# Swift Package Manager
+.build/
+.swiftpm/

@@ -1,0 +1,183 @@
+import Foundation
+import OpenTestsKit
+import Testing
+@testable import TMTCore
+
+let testEnvironment = RunEnvironment(
+    app: "tmt", appVersion: "1.0", appBuild: "1", deviceModel: "iPad16,3", system: "iPadOS", systemVersion: "27.0",
+    displayHz: 120, onsetClock: "frame", responseClock: "touch")
+
+/// A session of the standard test in which every circle is tapped one second
+/// after the one before, with one mistake in part B.
+func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval = 1_800_000_000,
+             finishPartB: Bool = true) throws -> TrailSessionRecord {
+    let definition = try standard()
+    let plan = try TrailPlan(definition: definition, language: "en", seed: seed)
+    var runs: [TrailRun] = []
+    for sheet in plan.sheets {
+        var run = TrailRun(sheet: sheet, input: .tap)
+        run.appeared(at: 50)
+        var time = 50.0
+        for (index, target) in sheet.targets.enumerated() {
+            if sheet.partID == "B", !sheet.isPractice {
+                if index == 3 {
+                    time += 0.5
+                    _ = run.tap(at: sheet.targets[6].point, time: time)
+                }
+                if index == 20, !finishPartB { break }
+            }
+            time += sheet.partID == "B" ? 2 : 1
+            _ = run.tap(at: target.point, time: time)
+        }
+        runs.append(run)
+    }
+    return TrailSessionRecord(
+        runs: runs, participant: participant, startedAt: Date(timeIntervalSince1970: start),
+        finishedAt: Date(timeIntervalSince1970: start + 200), 
+        test: .init(id: definition.id, version: definition.version, name: definition.displayName(in: "en"),
+                    language: "en", fileSHA256: nil),
+        settings: .init(input: .tap, seed: seed, seedFixed: true, marksReached: true, soundOnMistake: false,
+                        soundOnReached: false, vibrationOnMistake: false, resultShown: false),
+        display: .init(sheetWidthPoints: 700, circleDiameter: 0.1, aspectRatio: 0.75),
+        environment: testEnvironment)
+}
+
+@Test func theSummaryGivesBothPartsTheirDifferenceAndTheirRatio() throws {
+    let record = try session()
+    #expect(record.sheets.count == 4)
+    #expect(record.summary.parts.map(\.id) == ["A", "B"])
+    #expect(record.summary.parts[0].totalMs == 25_000)
+    #expect(record.summary.parts[1].totalMs == 50_500)
+    #expect(record.summary.parts[1].mistakes == 1)
+    #expect(record.summary.differenceMs == 25_500)
+    #expect(record.summary.ratio == 2.02)
+    #expect(abs(record.display.sheetHeightPoints - 933.333) < 0.001)
+    #expect(record.display.circleDiameterPoints == 70)
+}
+
+@Test func anUnfinishedPartHasNoTimeAndNoDifference() throws {
+    let record = try session(finishPartB: false)
+    #expect(record.summary.parts[1].completed == false)
+    #expect(record.summary.parts[1].totalMs == nil)
+    #expect(record.summary.differenceMs == nil && record.summary.ratio == nil)
+    #expect(record.sheets[3].reachedMs.count == 20)
+}
+
+@Test func aRecordReadsBackUnchanged() throws {
+    let record = try session()
+    let data = try record.jsonData()
+    #expect(try TrailSessionRecord.load(from: data) == record)
+    let text = String(decoding: data, as: UTF8.self)
+    #expect(text.contains("\"format\" : \"open-tests/trail-session\""))
+    #expect(text.contains("\"startedAt\" : \"2027-01-15T08:00:00.000Z\""))
+    #expect(text.contains("\"generator\" : \"untangle-1\""))
+
+    let both = [try session(participant: "P02", start: 1_800_000_500), record]
+    let all = try TrailSessionRecord.loadAll(from: TrailSessionRecord.jsonData(for: both))
+    #expect(all.map(\.participant) == ["P01", "P02"])   // oldest first
+}
+
+@Test func recordsOfAnotherFormatAreRefused() throws {
+    var record = try session()
+    record.formatVersion = 2
+    let data = try RecordCoding.encoder().encode(record)
+    #expect(throws: TrailSessionRecord.RecordError.unsupportedFormat("open-tests/trail-session", 2)) {
+        try TrailSessionRecord.load(from: data)
+    }
+    #expect(throws: TrailSessionRecord.RecordError.unsupportedFormat("open-tests/trail-session", 2)) {
+        try TrailSessionRecord.loadAll(from: RecordCoding.encoder().encode([record]))
+    }
+    #expect(throws: (any Error).self) { try TrailSessionRecord.load(from: Data("[]".utf8)) }
+}
+
+/// Reads CSV text back into rows, with quoted fields.
+func rows(_ csv: String) -> [[String]] {
+    var rows: [[String]] = [], row: [String] = [], field = "", quoted = false
+    var characters = Array(csv)[...]
+    while let character = characters.popFirst() {
+        if quoted {
+            if character == "\"" {
+                if characters.first == "\"" { field.append("\""); characters.removeFirst() } else { quoted = false }
+            } else { field.append(character) }
+        } else if character == "\"" { quoted = true
+        } else if character == "," { row.append(field); field = ""
+        } else if character == "\n" { row.append(field); rows.append(row); row = []; field = ""
+        } else { field.append(character) }
+    }
+    return rows
+}
+
+@Test func theSessionsFileHasOneRowPerSession() throws {
+    let csv = TrailSessionRecord.sessionsCSV([try session(participant: "P02", start: 1_800_000_500), try session()])
+    let table = rows(csv)
+    #expect(table.count == 3)
+    #expect(table[0] == TrailSessionRecord.sessionColumns)
+    #expect(table.allSatisfy { $0.count == TrailSessionRecord.sessionColumns.count })
+    let row = Dictionary(uniqueKeysWithValues: zip(table[0], table[1]))
+    #expect(row["participant"] == "P01")
+    #expect(row["input"] == "tap")
+    #expect(row["seed"] == "5" && row["seed_fixed"] == "1")
+    #expect(row["part_1"] == "A" && row["part_1_total_ms"] == "25000.0" && row["part_1_mistakes"] == "0")
+    #expect(row["part_2"] == "B" && row["part_2_total_ms"] == "50500.0" && row["part_2_mistakes"] == "1")
+    #expect(row["difference_ms"] == "25500.0" && row["ratio"] == "2.0200")
+    #expect(row["circle_diameter_pt"] == "70.0" && row["display_hz"] == "120")
+    #expect(row["test_file_sha256"] == "")
+    #expect(row["device_model"] == "iPad16,3")
+    #expect(row["duration_s"] == "200.0")
+}
+
+@Test func theTargetsFileHasOneRowPerCircle() throws {
+    let record = try session(finishPartB: false)
+    let table = rows(TrailSessionRecord.targetsCSV([record]))
+    #expect(table[0] == TrailSessionRecord.targetColumns)
+    #expect(table.count == 1 + 8 + 25 + 8 + 25)
+    #expect(table.allSatisfy { $0.count == TrailSessionRecord.targetColumns.count })
+    let named = table.dropFirst().map { Dictionary(uniqueKeysWithValues: zip(table[0], $0)) }
+
+    let first = named[0]
+    #expect(first["part"] == "A" && first["practice"] == "1" && first["position"] == "1" && first["label"] == "1")
+    #expect(first["distance"] == "" && first["reached_ms"] == "1000.0" && first["segment_ms"] == "1000.0")
+    let second = named[1]
+    #expect(second["segment_ms"] == "1000.0")
+    #expect(Double(second["distance"]!)! > 0.15)
+
+    let partB = named.filter { $0["part"] == "B" && $0["practice"] == "0" }
+    #expect(partB.count == 25)
+    #expect(partB[1]["label"] == "A")
+    // The mistake was made while the fourth circle was due, and cost half a second.
+    #expect(partB[3]["mistakes_before"] == "1" && partB[3]["segment_ms"] == "2500.0")
+    #expect(partB.filter { $0["mistakes_before"] == "1" }.count == 1)
+    // The part stopped after 20 circles: the rest have no times.
+    #expect(partB[19]["reached_ms"] != "" && partB[20]["reached_ms"] == "" && partB[20]["segment_ms"] == "")
+    #expect(partB[24]["x"] != "")
+}
+
+@Test func sessionsAreKeptInTheSharedArchive() throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let archive = RecordArchive<TrailSessionRecord>(directory: directory)
+    let older = try session()
+    let newer = try session(participant: "P02", start: 1_800_000_500)
+    try archive.save(older)
+    try archive.save(newer)
+    #expect(archive.loadAll() == [newer, older])
+    try archive.delete(id: older.id)
+    #expect(archive.loadAll().map(\.participant) == ["P02"])
+}
+
+@Test func aDrawnSessionKeepsItsPath() throws {
+    let definition = try standard()
+    let sheet = try TrailPlan(definition: definition, language: "en", seed: 3).sheets[0]
+    var run = TrailRun(sheet: sheet, input: .draw)
+    run.appeared(at: 0)
+    _ = run.strokeBegan(at: sheet.targets[0].point, time: 1)
+    for (index, target) in sheet.targets.enumerated().dropFirst() {
+        _ = run.strokeMoved(to: target.point, time: 1 + Double(index))
+    }
+    run.strokeEnded(at: 9)
+    let entry = TrailSessionRecord.Sheet(run: run)
+    #expect(entry.path.count == 8 && entry.taps.isEmpty)
+    #expect(entry.result.completed && entry.result.pathLength != nil)
+    let data = try RecordCoding.encoder().encode(entry)
+    #expect(try RecordCoding.decoder().decode(TrailSessionRecord.Sheet.self, from: data) == entry)
+}
