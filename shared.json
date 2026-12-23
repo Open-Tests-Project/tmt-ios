@@ -1,0 +1,56 @@
+{
+  "repository": "open-tests-spec",
+  "commit": "d6f82274231e178ed92b5c3d5bc7ea9a3addf542",
+  "files": [
+    {
+      "from": "trail-making/spec.md",
+      "to": "TMTCore/SPEC.md",
+      "sha256": "75121aaacf66d8d3532b6888915e4f3b36f155dcf56b6d2250de7cd4e74ae8c6"
+    },
+    {
+      "from": "trail-making/definitions/trail-making.json",
+      "to": "TMTCore/Sources/TMTCore/Definitions/trail-making.json",
+      "sha256": "c61353813a4ef8bda808aaac0cb012f6b64e2dd6095480f47e4b1426e996f656"
+    },
+    {
+      "from": "trail-making/definitions/trail-making-short.json",
+      "to": "TMTCore/Sources/TMTCore/Definitions/trail-making-short.json",
+      "sha256": "ad8a75dff2e6752be781702edaed46ceecdafea16c33175473bd2c4a1de1ea83"
+    },
+    {
+      "from": "trail-making/vectors/layout-vectors.json",
+      "to": "TMTCore/Tests/TMTCoreTests/Resources/layout-vectors.json",
+      "sha256": "8ddfbbdb810ce199f5939ccc31542419f7292b7e9ee183e5cfa8659eefe06552"
+    },
+    {
+      "from": "trail-making/reference/reference_layout.py",
+      "to": "scripts/reference_layout.py",
+      "sha256": "f0d1509db251487144aef5d882cb16db7dd47b9ba61fa7ca150ac19031d2d85f"
+    },
+    {
+      "from": "trail-making/features/Forms.feature",
+      "to": "Features/Forms.feature",
+      "sha256": "15465dd46c4e126451b1412283271a34a8f2931053fefd5d6de4bb052af2a684"
+    },
+    {
+      "from": "trail-making/features/Research.feature",
+      "to": "Features/Research.feature",
+      "sha256": "572d4e6ec445409651351a2543e1fb212483276fc9ee0be81cd2106298e55793"
+    },
+    {
+      "from": "trail-making/features/Session.feature",
+      "to": "Features/Session.feature",
+      "sha256": "1748e4003ad4d2bd96d524af66789443f923a7eb1ccff9ab8a665d10d3b8732e"
+    },
+    {
+      "from": "trail-making/features/StartAndInfo.feature",
+      "to": "Features/StartAndInfo.feature",
+      "sha256": "0f96096ebf9536baba54a86d59f552c7ad871d072a9a5c7cb61a04e964449ed6"
+    },
+    {
+      "from": "scripts/shared_files.py",
+      "to": "scripts/shared_files.py",
+      "sha256": "15c5caec3f99a47cc3babf404d399125571ca8781d8929364bab8160d0f4a7a1"
+    }
+  ]
+}

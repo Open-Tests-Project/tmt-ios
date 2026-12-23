@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """Reference implementation of the sheet generator "untangle-2".
 
-It is written independently of the Swift code in TMTCore, from the description
-in TMTCore/README.md, and produces the test vectors that the Swift generator
-must reproduce exactly (Tests/TMTCoreTests/Resources/layout-vectors.json).
-Another client (Android, web) should pass the same vectors.
+It is written independently of any app, from the description in spec.md, and
+produces the test vectors that every app's generator must reproduce exactly
+(vectors/layout-vectors.json). Its home is the folder trail-making/reference/
+of the shared repository; an app may keep a copy.
 
 Only +, -, *, / and comparisons on IEEE 754 doubles are used, so the result is
 the same on every platform.
 
-    python3 scripts/reference_layout.py vectors > layout-vectors.json
-    python3 scripts/reference_layout.py svg SEED COUNT ASPECT DIAMETER [FROM TO] > sheet.svg
-    python3 scripts/reference_layout.py survey SHEETS COUNT ASPECT DIAMETER [FROM TO]
+    python3 reference_layout.py vectors > layout-vectors.json
+    python3 reference_layout.py svg SEED COUNT ASPECT DIAMETER [FROM TO] > sheet.svg
+    python3 reference_layout.py survey SHEETS COUNT ASPECT DIAMETER [FROM TO]
 
 "survey" makes many sheets and prints how long their trails are and how many
 circles lie near them: the figures a test file's trailLength band is chosen
-from (see TMTCore/README.md).
+from (see spec.md).
 """
 import json
 import math

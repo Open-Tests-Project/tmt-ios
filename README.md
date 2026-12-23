@@ -18,6 +18,7 @@ participants and is not in the App Store.
 | `Features/`, `tmtUITests/` | What the app does, written as Gherkin scenarios, and the steps that run them on a simulator |
 | `tmtTests/` | Unit tests of the app's own logic |
 | `scripts/reference_layout.py` | A second, independent implementation of the sheet generator, which produces the test vectors the Swift one must match |
+| `shared.json`, `scripts/shared_files.py` | Which files come from the project's shared repository, and the check that they are unchanged (see "Shared files") |
 
 What it does differently from a paper sheet, and from the Android app:
 
@@ -69,7 +70,7 @@ is saved on the device with a participant code, finished or stopped, and the
 saved sessions are exported as three files: one row per session
 (`tmt-sessions-….csv`), one row per circle (`tmt-targets-….csv`), and the full
 records with every touch (`tmt-sessions-….json`). Nothing is sent anywhere.
-The columns are described in [`TMTCore/README.md`](TMTCore/README.md).
+The columns are described in [`TMTCore/SPEC.md`](TMTCore/SPEC.md).
 
 ## Build and test
 
@@ -83,6 +84,27 @@ scripts/ci-test.sh smoke   # unit tests and the Gherkin scenarios
 
 If `xcode-select` points at the Command Line Tools, prefix the commands with
 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
+
+## Shared files
+
+What makes this the same test on every platform is not kept here but in the
+project's shared repository (`open-tests-spec`): the description of the test
+([`TMTCore/SPEC.md`](TMTCore/SPEC.md)), the two test files, the layout
+vectors, the reference script, and the scenarios `Forms`, `Research`,
+`Session` and `StartAndInfo` in `Features/`. This repository holds copies,
+taken from one commit; [`shared.json`](shared.json) records the commit, each
+file and its SHA-256. **Do not edit those files here.** Change them in the
+shared repository, commit there, then:
+
+```sh
+python3 scripts/shared_files.py update   # take the shared repository's latest commit
+python3 scripts/shared_files.py check    # are the copies the recorded ones?
+```
+
+Both test scripts run the check first. It looks for the shared repository in
+the folder `open-tests-spec` next to this one; without it, the copies are
+compared with the recorded hashes only. The scenarios `Accessibility` and
+`Screens` belong to this app and are not shared.
 
 ## Licence
 
