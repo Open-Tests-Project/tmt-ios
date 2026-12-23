@@ -16,6 +16,8 @@ final class SessionModel {
     enum Step: Equatable {
         /// The text before the sheet with this index.
         case instructions(Int)
+        /// The seconds counted down before the sheet with this index appears.
+        case countdown(Int)
         case sheet(Int)
         case finished
     }
@@ -40,6 +42,11 @@ final class SessionModel {
     private(set) var finishedAt: Date?
     /// Drawing: the label of the circle the line has to come back to, if any.
     private(set) var returnLabel: String?
+    /// The sheet that is showing has run out of time.
+    private(set) var timeIsUp = false
+    /// A pencil has been used in this session. From then on only the pencil
+    /// counts: the hand that holds it rests on the screen.
+    @ObservationIgnored var pencilSeen = false
     /// The sheet being worked on, as it stands; kept for a session that is stopped.
     @ObservationIgnored private var current: TrailRun?
     /// The width of the sheet on screen, in points, once it has been laid out.
@@ -67,11 +74,27 @@ final class SessionModel {
             text: TrailDefinition.fill(sheet.isPractice ? part.practice : part.trial, labels: labels))
     }
 
-    /// The participant read the instructions: show the sheet.
-    func showSheet() {
+    /// The participant read the instructions: count down, when the session
+    /// does, and then show the sheet.
+    func begin() {
         guard case let .instructions(index) = step else { return }
+        if settings.countdownSeconds > 0 {
+            step = .countdown(index)
+        } else {
+            showSheet()
+        }
+    }
+
+    /// Shows the sheet the instructions or the countdown were for.
+    func showSheet() {
+        let index: Int
+        switch step {
+        case let .instructions(next), let .countdown(next): index = next
+        case .sheet, .finished: return
+        }
         current = nil
         returnLabel = nil
+        timeIsUp = false
         step = .sheet(index)
     }
 
@@ -80,14 +103,16 @@ final class SessionModel {
         current = run
         let label = run.needsReturn ? run.sheet.targets[run.nextIndex - 1].label : nil
         if label != returnLabel { returnLabel = label }
+        if run.timedOut != timeIsUp { timeIsUp = run.timedOut }
     }
 
-    /// The last circle of the sheet was reached.
+    /// The sheet is over: its last circle was reached, or its time ran out.
     func complete(_ run: TrailRun) {
         guard case let .sheet(index) = step, run.sheet.sheetIndex == index else { return }
         runs.append(run)
         current = nil
         returnLabel = nil
+        timeIsUp = false
         if index + 1 < plan.sheets.count {
             step = .instructions(index + 1)
         } else {

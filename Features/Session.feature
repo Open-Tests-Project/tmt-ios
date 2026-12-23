@@ -50,6 +50,29 @@ Feature: Taking the test
     When I draw from circle 1 to circle 2
     Then I am not asked to go back
 
+  Scenario: A countdown comes before each sheet
+    Given the app runs short sessions in English with the countdown
+    When I open the settings
+    Then the settings offer a countdown before each sheet, turned on
+    When I close the settings
+    And I start the test
+    And I begin the sheet without waiting for it
+    Then a countdown comes before the sheet
+    When I complete the sheet by drawing from circle 2
+    And I complete every sheet by drawing
+    Then the result page shows "Part B"
+
+  Scenario: A sheet ends when its time is up, and the test goes on
+    Given the app runs short sessions in English with a time limit of 2 seconds
+    When I start the test
+    And I complete 1 sheet by drawing
+    And I begin the sheet
+    Then I am told that the time is up
+    And I see the text "Part B"
+    When I complete every sheet by drawing
+    Then the result page shows "not completed"
+    And the result page shows "Part B"
+
   Scenario: The test can be stopped
     Given the app runs short sessions in English
     When I start the test

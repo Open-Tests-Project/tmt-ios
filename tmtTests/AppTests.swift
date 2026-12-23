@@ -110,6 +110,7 @@ private func freshDefaults() -> UserDefaults {
             #expect(AppStrings.fill(strings.goBack, ["label": "7"]).contains("7"))
             #expect(AppStrings.fill(strings.circle, ["label": "B"]).hasSuffix("B"))
             #expect(!AppStrings.fill(strings.goBack, ["label": "7"]).contains("{"))
+            #expect(Set([TrailTool.finger, .pencil, .pointer, .assistive].map(strings.name(of:))).count == 4)
         }
         #expect(AppStrings.english.seconds(25349, language: "en") == "25.3 s")
         #expect(AppStrings.italian.seconds(25349, language: "it") == "25,3 s")
@@ -123,6 +124,7 @@ private func freshDefaults() -> UserDefaults {
         #expect(research.input == .draw)
         #expect(research.marksReached)
         #expect(!research.soundOnReached && !research.soundOnMistake && !research.vibrationOnMistake)
+        #expect(research.countdown && research.settingsForNextSession().countdownSeconds == 3)
         #expect(!research.isEnabled)
         #expect(research.showsResult)
         #expect(research.sessions.isEmpty)
@@ -133,6 +135,7 @@ private func freshDefaults() -> UserDefaults {
         research.input = .tap
         research.marksReached = false
         research.soundOnMistake = true
+        research.countdown = false
         research.isEnabled = true
         research.showsResultToParticipant = true
         research.sameSheets = true
@@ -142,6 +145,7 @@ private func freshDefaults() -> UserDefaults {
         #expect(again.input == .tap)
         #expect(!again.marksReached)
         #expect(again.soundOnMistake)
+        #expect(!again.countdown && again.settingsForNextSession().countdownSeconds == 0)
         #expect(again.isEnabled && again.showsResultToParticipant && again.sameSheets)
         #expect(again.seed == 4_294_967_295)
     }
@@ -250,6 +254,79 @@ private func freshDefaults() -> UserDefaults {
         #expect(record.settings.seed == 7)
         #expect(record.summary.parts.map(\.id) == ["A", "B"])
         #expect(record.summary.parts.allSatisfy { $0.completed })
+    }
+
+    @Test func countsDownBeforeEachSheetWhenTheSessionDoes() throws {
+        var counting = settings
+        counting.countdownSeconds = 3
+        let session = try session(settings: counting)
+        session.begin()
+        #expect(session.step == .countdown(0))
+        session.begin()   // a second touch on the button changes nothing
+        #expect(session.step == .countdown(0))
+        session.showSheet()
+        #expect(session.step == .sheet(0))
+        session.complete(finishedRun(session.plan.sheets[0]))
+        #expect(session.step == .instructions(1))
+        #expect(session.record(environment: environment).settings.countdownSeconds == 3)
+
+        // Without a countdown the sheet comes at once.
+        let plain = try self.session(settings: settings)
+        plain.begin()
+        #expect(plain.step == .sheet(0))
+
+        // Stopped during the countdown: nothing was done, nothing to save.
+        let stopped = try self.session(settings: counting)
+        stopped.begin()
+        stopped.stop()
+        #expect(stopped.step == .finished && !stopped.hasData)
+    }
+
+    @Test func aSheetThatRunsOutOfTimeGivesWayToTheNext() throws {
+        let session = try session(settings: settings)
+        session.showSheet()
+        session.complete(finishedRun(session.plan.sheets[0]))
+        session.showSheet()
+        let sheet = session.plan.sheets[1]
+        #expect(sheet.timeLimitSeconds == 300)
+        var run = TrailRun(sheet: sheet, input: .tap)
+        run.appeared(at: 0)
+        _ = run.tap(at: sheet.targets[0].point, time: 2)
+        session.update(run)
+        #expect(!session.timeIsUp)
+        let ended = run.timeRanOut()
+        session.update(run)
+        #expect(ended && session.timeIsUp)
+        session.complete(run)
+        #expect(session.step == .instructions(2) && !session.timeIsUp)
+
+        session.stop()
+        let part = try #require(session.record(environment: environment).summary.parts.first)
+        #expect(part.timedOut && !part.completed && part.reached == 1 && part.totalMs == nil)
+    }
+
+    @Test func onceAPencilIsUsedOnlyThePencilCounts() {
+        var gate = TouchGate()
+        #expect(gate.began(.finger) == .begin)
+        #expect(gate.began(.finger) == .ignore)   // a second finger while the first is down
+        gate.ended()
+        #expect(gate.began(.finger) == .begin)
+        // The pencil lands while the hand is on the screen: it takes over.
+        #expect(gate.began(.pencil) == .replace)
+        #expect(gate.pencilSeen)
+        #expect(gate.began(.finger) == .ignore)
+        gate.ended()
+        // From now on the hand is not an answer, on this sheet or the next.
+        #expect(gate.began(.finger) == .ignore)
+        #expect(gate.began(.pencil) == .begin)
+        #expect(gate.began(.pencil) == .ignore)
+        var next = TouchGate(pencilSeen: gate.pencilSeen)
+        #expect(next.began(.finger) == .ignore)
+        #expect(next.began(.pencil) == .begin)
+
+        #expect(SheetSurface.tool(of: .direct) == .finger)
+        #expect(SheetSurface.tool(of: .pencil) == .pencil)
+        #expect(SheetSurface.tool(of: .indirectPointer) == .pointer)
     }
 
     @Test func aSheetCompletesOnlyOnce() throws {

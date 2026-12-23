@@ -40,7 +40,9 @@ extension Cucumber: @retroactive StepImplementation {
 
         // MARK: Helpers
 
-        func launch(in name: String, extraArguments: [String] = []) {
+        /// - Parameter countdown: the three seconds before each sheet. Most
+        ///   scenarios do without them, to be done sooner.
+        func launch(in name: String, extraArguments: [String] = [], countdown: Bool = false) {
             guard let code = languages[name] else {
                 return XCTFail("Unknown language \(name); add it to `languages` in StepDefinitions.swift")
             }
@@ -50,6 +52,7 @@ extension Cucumber: @retroactive StepImplementation {
             app.launchArguments += ["-AppleLanguages", "(\(code))", "-AppleLocale", region]
             // Every scenario starts from a clean app: default settings, no saved sessions.
             app.launchArguments += ["-UITestReset", "YES"]
+            if !countdown { app.launchArguments += ["-countdown", "NO"] }
             app.launchArguments += extraArguments
             app.launch()
             XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 15), "start screen did not appear")
@@ -165,6 +168,16 @@ extension Cucumber: @retroactive StepImplementation {
         // Sheets of 4 circles (practice: 3) instead of 25 and 8.
         Given("the app runs short sessions in {word}") { match, _ in
             launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES"])
+        }
+
+        Given("the app runs short sessions in {word} with the countdown") { match, _ in
+            launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES"], countdown: true)
+        }
+
+        // The limit is on the first part's timed sheet only.
+        Given("the app runs short sessions in {word} with a time limit of {int} seconds") { match, _ in
+            launch(in: try match.first(\.word),
+                   extraArguments: ["-UITestShortSession", "YES", "-UITestTimeLimit", "\(try match.first(\.int))"])
         }
 
         // MARK: Around the test
@@ -316,6 +329,29 @@ extension Cucumber: @retroactive StepImplementation {
             complete(sheets: try match.first(\.int), drawing: try match.first(\.word) == "drawing")
         }
 
+        When("I begin the sheet without waiting for it") { _, _ in
+            let start = app.buttons["startSheet"]
+            XCTAssertTrue(start.waitForExistence(timeout: 10), "no instructions with a start button")
+            start.tap()
+        }
+
+        Then("a countdown comes before the sheet") { _, _ in
+            XCTAssertTrue(any("countdown").waitForExistence(timeout: 2), "no countdown")
+            XCTAssertFalse(circle(1).exists, "the sheet is showing during the countdown")
+            XCTAssertTrue(circle(1).waitForExistence(timeout: 10), "the sheet did not appear after the countdown")
+            XCTAssertFalse(any("countdown").exists, "the countdown is still showing")
+        }
+
+        Then("the settings offer a countdown before each sheet, turned on") { _, _ in
+            let toggle = app.switches["countdownToggle"]
+            XCTAssertTrue(reveal(toggle), "no switch for the countdown")
+            XCTAssertEqual(toggle.value as? String, "1")
+        }
+
+        Then("I am told that the time is up") { _, _ in
+            XCTAssertTrue(any("timeIsUpHint").waitForExistence(timeout: 10), "nothing says that the time is up")
+        }
+
         When("I touch circle {int}") { match, _ in
             circle(try match.first(\.int)).tap()
         }
@@ -432,6 +468,13 @@ extension Cucumber: @retroactive StepImplementation {
             XCTAssertTrue(row.waitForExistence(timeout: 10), "no saved session of \(code)")
         }
 
+        // A row of the settings by its words, wherever it is on the screen.
+        Then("the settings show {string}") { match, _ in
+            let text = try match.first(\.string)
+            let row = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch
+            XCTAssertTrue(reveal(row), "the settings do not show: \(text)")
+        }
+
         Then("the settings offer the same sheets for everyone") { _, _ in
             XCTAssertTrue(reveal(app.switches["sameSheetsToggle"]), "no switch for the same sheets")
         }
@@ -476,7 +519,7 @@ extension Cucumber: @retroactive StepImplementation {
                 // The bar above the sheet keeps one height, so that the sheet has the
                 // same size at every text size: its two texts grow only up to a point.
                 if issue.auditType == .dynamicType,
-                   ["sheetTitle", "goBackHint"].contains(issue.element?.identifier ?? "") { return true }
+                   ["sheetTitle", "goBackHint", "timeIsUpHint"].contains(issue.element?.identifier ?? "") { return true }
                 issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
                 return true // collect them all, then fail once with the list
             }

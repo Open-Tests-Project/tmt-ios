@@ -10,8 +10,8 @@ let plan = try TrailPlan(definition: definition, language: "en", seed: 2026)
 
 var run = TrailRun(sheet: plan.sheets[0], input: .draw)
 run.appeared(at: frameTime)                       // the sheet is on screen
-_ = run.strokeBegan(at: point, time: touch.timestamp)
-for outcome in run.strokeMoved(to: point, time: touch.timestamp) { … }   // .reached, .mistake, .finished
+_ = run.strokeBegan(at: point, time: touch.timestamp, tool: .finger)
+for outcome in run.strokeMoved(to: point, time: touch.timestamp) { … }   // .reached, .mistake, .finished, .timeRanOut
 run.strokeEnded(at: touch.timestamp)
 
 let record = TrailSessionRecord(runs: runs, participant: "P01", …)
@@ -37,14 +37,17 @@ on the other, and nothing here says how they relate.
 | `id`, `version`, `name`, `license`, `sources` | Identity, the licence of the texts and where the content comes from |
 | `defaultLanguage` | Used when none of the participant's languages is available |
 | `series` | Named lists of labels. `{"numbersFrom": 1}` is 1, 2, 3 …; `{"labels": {"en": ["A", "B", …], "it": […]}}` writes them out for each language (`"*"` serves every language without its own list). A label has 1 to 3 characters |
-| `parts` | In order. Each has an `id`, the `series` it takes labels from in turn (`["numbers"]` gives 1, 2, 3 …; `["numbers", "letters"]` gives 1, A, 2, B …), the number of `targets`, and `practiceTargets` for the practice sheet shown before it (0 for none). Optional: `trailLength`, `{"from": 5.95, "to": 6.25}`, the shortest and longest trail a timed sheet of the part may have, in sheet widths (see Sheets) |
-| `sheet` | `aspectRatio`: the sheet's width divided by its height; the sheet keeps this shape on every device. `circleDiameter`: in units of the sheet's width |
+| `parts` | In order. Each has an `id`, the `series` it takes labels from in turn (`["numbers"]` gives 1, 2, 3 …; `["numbers", "letters"]` gives 1, A, 2, B …), the number of `targets`, and `practiceTargets` for the practice sheet shown before it (0 for none). Optional: `trailLength`, `{"from": 5.95, "to": 6.25}`, the shortest and longest trail a timed sheet of the part may have, in sheet widths (see Sheets); `timeLimitSeconds`, after which the timed sheet ends, finished or not (practice sheets have no limit) |
+| `sheet` | `aspectRatio`: the sheet's width divided by its height; the sheet keeps this shape on every device. `circleDiameter`: in units of the sheet's width. Optional: `reachMargin`, how far outside its edge the circle that is due is still reached, in circle diameters, from 0 to 0.2 (see What a touch means) |
 | `texts` | Per language: `howToTap` and `howToDraw`, and for each part a `title`, the text before the `practice` sheet and the text before the `trial`. In those, `{sequence}` becomes the sheet's first labels ("1, A, 2, B, 3, C"; fewer on a sheet of fewer than eight circles), `{first}` and `{last}` its first and last label. `finished` is shown at the end |
 
 `TrailDefinition.load(from:)` reads and checks a file; `problems()` lists
 everything that is wrong with it in words: a series that is too short for the
 number of circles, a label that appears twice, a missing text, circles that
 cannot fit the sheet, a band for the trail's length that no sheet meets.
+
+Both bundled tests set a `reachMargin` of 0.1 and a `timeLimitSeconds` of 300
+on each part.
 
 ## Sheets
 
@@ -139,6 +142,20 @@ evenly.
 Times are the system's time stamps of the touches, stored in milliseconds
 since the sheet appeared.
 
+**The margin.** The circle that is due is reached a little outside its edge:
+by `reachMargin`, which in the bundled tests is a tenth of a diameter, so the
+circle counts up to 1.2 times its radius (about 1.5 mm beyond the edge on an
+11-inch iPad). A line or a touch that stops just short of the circle it was
+aimed at is then not lost. The same holds for the circle a line has to come
+back to. It does not hold for any other circle: a mistake needs the wrong
+circle itself to be entered. Published tablet versions do the same in their
+own ways. One added a tolerance of 5 pixels around every circle, after
+finding lines that "looked extremely close to entering the circle but were not
+actually inside" (Dahmen et al., 2017); another makes the active area of the
+last circle 20% larger when it is the next to be reached (Lunardini et al.,
+2020). The margin is not drawn. Circles are at least one and a half
+diameters apart, so two margins never meet.
+
 **Tapping.** A touch inside the next circle reaches it. A touch inside a
 circle further along the trail is a mistake; the participant goes on by
 touching the right one. A touch on a circle already reached changes nothing,
@@ -161,14 +178,37 @@ and so does a touch outside every circle, which is counted as a miss.
 A mistake never adds a penalty: it costs the time it takes to correct, as on
 paper.
 
+**The time limit.** A sheet with a `timeLimitSeconds` ends when that time has
+passed since it appeared. What counts is the time stamp of each touch, not the
+moment the app noticed: a circle touched after the limit is not reached, and
+the touch is not saved. The sheet is then not completed: it has no `totalMs`,
+`timedOut` is true and `reached` says how many circles were connected. The
+limit is never written in place of a time. (Data sets of the paper test differ
+in this: some store 300 for an unfinished part B, some 301, some 300 plus a
+count.) Five minutes is the limit most often used for part B on paper; the
+bundled tests give it to both parts, as the point where a sheet is given up,
+not as a score. The session goes on with the next part.
+
+Practice sheets have no limit and have to be finished: there is no way to the
+timed sheet except through the practice sheet's last circle. A session that
+is stopped during practice is saved as it stands, in research mode, and shows
+which sheet it stopped on.
+
+**What touched the screen.** Every tap and every stroke carries its tool:
+`finger`, `pencil` (Apple Pencil), `pointer` (mouse or trackpad) or
+`assistive` (the circle was activated through VoiceOver or a similar aid). A
+stylus without electronics is a `finger` to the screen and cannot be told
+apart. The sheet's result lists the tools that were used on it.
+
 ## What is saved (`open-tests/trail-session`, version 1)
 
 For each sheet, practice sheets included: the sheet itself, when each circle
 was reached, every mistake (which circle, when, which one was due), every lift,
 every tap with its position, and in drawing mode the whole line as points with
 their times. For the session: the participant code, the test's id, version and
-language, the settings it was run with (input, seed, feedback options, whether
-the result was shown), the size of the sheet and of a circle on the screen, in
+language, the settings it was run with (input, seed, feedback options, the
+seconds counted down before each sheet, whether the result was shown), the
+size of the sheet and of a circle on the screen, in
 points and in millimetres, the device, the system and how time was measured.
 
 iOS does not tell an app how large its screen is. The millimetres come from
@@ -182,20 +222,25 @@ The result of a sheet:
 
 | Field | Meaning |
 |---|---|
-| `totalMs` | From the sheet's appearance to the last circle. This corresponds to the paper test, where the clock starts at "begin" |
+| `completed`, `timedOut`, `reached` | Whether the last circle was reached; whether the time limit passed first; how many circles were reached |
+| `totalMs` | From the sheet's appearance to the last circle. This corresponds to the paper test, where the clock starts at "begin". Empty for a sheet that was not completed |
 | `firstTargetMs`, `fromFirstMs` | The time to the first circle, and from the first circle to the last |
 | `mistakes`, `lifts`, `misses` | Counts; lifts in drawing, misses in tapping |
 | `trailLength`, `pathLength` | The straight lines from the first circle to the last, and the line that was actually drawn, in sheet widths |
+| `tools` | What touched the screen, in the order of first use |
 
 For a test with two parts the summary adds `differenceMs` (B − A) and `ratio`
 (B / A).
 
 Two CSV files, UTF-8 with a header row and a dot as decimal separator:
 
-- **sessions**: one row per session. The columns `part_1…` and `part_2…` hold
-  the first two parts (A and B in the standard test), each with its time, its
-  mistakes and its sheet's `trail_length` and `near_trail`; then the
-  difference and the ratio, the settings, the sheet's and the circle's size in
+- **sessions**: one row per session. `tools` lists what touched the screen
+  ("finger", or "finger pencil" when both did). The columns `part_1…` and
+  `part_2…` hold the first two parts (A and B in the standard test), each with
+  `completed`, `timed_out`, `reached` of `targets`, its `time_limit_s`, its
+  time (empty when not completed), its mistakes and its sheet's `trail_length`
+  and `near_trail`; then the difference and the ratio, the settings with
+  `countdown_s` and `reach_margin`, the sheet's and the circle's size in
   points and millimetres, and the device.
 - **targets**: one row per circle of every sheet. The sheet's `trail_length`
   and `near_trail`; `reached_ms`; `segment_ms`,
@@ -213,6 +258,15 @@ test and which device it came from.
 
 ## References
 
+- Dahmen, J., Cook, D., Fellows, R., & Schmitter-Edgecombe, M. (2017). An
+  analysis of a digital variant of the Trail Making Test using machine
+  learning techniques. *Technology and Health Care, 25*(2), 251–264.
+  https://doi.org/10.3233/THC-161274
+- Lunardini, F., Luperto, M., Romeo, M., Basilico, N., Daniele, K., Azzolino,
+  D., Damanti, S., Abbate, C., Mari, D., Cesari, M., Borghese, N. A., &
+  Ferrante, S. (2020). Supervised digital neuropsychological tests for
+  cognitive decline in older adults: Usability and clinical validity study.
+  *JMIR mHealth and uHealth, 8*(9), e17963. https://doi.org/10.2196/17963
 - Gaudino, E. A., Geisler, M. W., & Squires, N. K. (1995). Construct validity
   in the Trail Making Test: What makes Part B harder? *Journal of Clinical and
   Experimental Neuropsychology, 17*(4), 529–535.

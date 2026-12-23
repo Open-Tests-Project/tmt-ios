@@ -36,8 +36,19 @@ What it does differently from a paper sheet, and from the Android app:
   millimetres.
 - **Two ways to answer**: touching each circle, or drawing one line through
   them without lifting the finger.
+- **A near miss is not a miss**: the circle that is due counts a little
+  outside its edge, by a margin the test file sets and every session saves. A
+  wrong circle is a mistake only when the circle itself is entered.
+- **The clock starts when the participant is looking**: three seconds are
+  counted down between the instructions and each sheet (a study can turn this
+  off). The time runs from the sheet's appearance.
+- **A sheet that is given up ends as "not completed"**: after five minutes,
+  with the number of circles reached and no time, never with the limit
+  written in place of a time.
 - **Everything is timed in milliseconds and saved**: when each circle was
-  reached, every mistake, every lift of the finger, and the drawn line.
+  reached, every mistake, every lift of the finger, the drawn line, and
+  whether a finger or an Apple Pencil drew it. Once a pencil is used, the hand
+  resting on the screen no longer counts.
 - **The test is a file**: sequences in any alphabet, the number of circles,
   the texts in each language.
 

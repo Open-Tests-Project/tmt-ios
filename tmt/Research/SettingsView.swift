@@ -88,6 +88,13 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle(strings.countdown, isOn: $research.countdown)
+                        .accessibilityIdentifier("countdownToggle")
+                } footer: {
+                    Text(strings.countdownFooter).foregroundStyle(.readableSecondary)
+                }
+
+                Section {
                     Toggle(strings.researchMode, isOn: $research.isEnabled)
                         .accessibilityIdentifier("researchModeToggle")
                 } footer: {

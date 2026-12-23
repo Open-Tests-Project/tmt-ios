@@ -8,9 +8,10 @@ let testEnvironment = RunEnvironment(
     displayHz: 120, onsetClock: "frame", responseClock: "touch")
 
 /// A session of the standard test in which every circle is tapped one second
-/// after the one before, with one mistake in part B.
+/// after the one before, with one mistake in part B. Part B can stop after 20
+/// circles: left there, or tried again with the pencil after its five minutes.
 func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval = 1_800_000_000,
-             finishPartB: Bool = true) throws -> TrailSessionRecord {
+             finishPartB: Bool = true, partBRunsOutOfTime: Bool = false) throws -> TrailSessionRecord {
     let definition = try standard()
     let plan = try TrailPlan(definition: definition, language: "en", seed: seed)
     var runs: [TrailRun] = []
@@ -23,6 +24,10 @@ func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval 
                 if index == 3 {
                     time += 0.5
                     _ = run.tap(at: sheet.targets[6].point, time: time)
+                }
+                if index == 20, partBRunsOutOfTime {
+                    _ = run.tap(at: target.point, time: 50 + 300.5, tool: .pencil)
+                    break
                 }
                 if index == 20, !finishPartB { break }
             }
@@ -37,7 +42,7 @@ func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval 
         test: .init(id: definition.id, version: definition.version, name: definition.displayName(in: "en"),
                     language: "en", fileSHA256: nil),
         settings: .init(input: .tap, seed: seed, seedFixed: true, marksReached: true, soundOnMistake: false,
-                        soundOnReached: false, vibrationOnMistake: false, resultShown: false),
+                        soundOnReached: false, vibrationOnMistake: false, resultShown: false, countdownSeconds: 3),
         display: .init(sheetWidthPoints: 700, circleDiameter: 0.1, aspectRatio: 0.75, pointsPerInch: 132,
                        densityBasis: .deviceType),
         environment: testEnvironment)
@@ -72,6 +77,23 @@ func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval 
     #expect(record.summary.parts[1].totalMs == nil)
     #expect(record.summary.differenceMs == nil && record.summary.ratio == nil)
     #expect(record.sheets[3].reachedMs.count == 20)
+    #expect(record.summary.parts[1].reached == 20 && record.summary.parts[1].targets == 25)
+    #expect(record.summary.parts[1].timedOut == false)
+    #expect(record.summary.parts[0].reached == 25 && record.summary.parts[0].completed)
+}
+
+@Test func aPartThatRanOutOfTimeSaysSoAndHasNoTime() throws {
+    let record = try session(partBRunsOutOfTime: true)
+    let part = record.summary.parts[1]
+    #expect(part.timedOut && !part.completed && part.reached == 20 && part.timeLimitSeconds == 300)
+    #expect(part.totalMs == nil && record.summary.differenceMs == nil)
+    // The touch that came too late is not in the data.
+    #expect(record.sheets[3].taps.count == 21 && record.sheets[3].result.tools == [.finger])
+    let table = rows(TrailSessionRecord.sessionsCSV([record]))
+    let row = Dictionary(uniqueKeysWithValues: zip(table[0], table[1]))
+    #expect(row["part_2_completed"] == "0" && row["part_2_timed_out"] == "1" && row["part_2_reached"] == "20")
+    #expect(row["part_2_total_ms"] == "" && row["part_2_time_limit_s"] == "300")
+    #expect(row["part_1_completed"] == "1" && row["part_1_timed_out"] == "0" && row["part_1_reached"] == "25")
 }
 
 @Test func aRecordReadsBackUnchanged() throws {
@@ -84,6 +106,8 @@ func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval 
     #expect(text.contains("\"generator\" : \"untangle-2\""))
     #expect(text.contains("\"trailLengthBand\" : {"))
     #expect(text.contains("\"densityBasis\" : \"device-type\""))
+    #expect(text.contains("\"tool\" : \"finger\"") && text.contains("\"reachMargin\" : 0.1"))
+    #expect(text.contains("\"timeLimitSeconds\" : 300") && text.contains("\"countdownSeconds\" : 3"))
 
     let both = [try session(participant: "P02", start: 1_800_000_500), record]
     let all = try TrailSessionRecord.loadAll(from: TrailSessionRecord.jsonData(for: both))
@@ -128,7 +152,9 @@ func rows(_ csv: String) -> [[String]] {
     #expect(table.allSatisfy { $0.count == TrailSessionRecord.sessionColumns.count })
     let row = Dictionary(uniqueKeysWithValues: zip(table[0], table[1]))
     #expect(row["participant"] == "P01")
-    #expect(row["input"] == "tap")
+    #expect(row["input"] == "tap" && row["tools"] == "finger")
+    #expect(row["countdown_s"] == "3" && row["reach_margin"] == "0.100")
+    #expect(row["part_1_targets"] == "25" && row["part_1_reached"] == "25" && row["part_1_time_limit_s"] == "300")
     #expect(row["seed"] == "5" && row["seed_fixed"] == "1")
     #expect(row["part_1"] == "A" && row["part_1_total_ms"] == "25000.0" && row["part_1_mistakes"] == "0")
     #expect(row["part_2"] == "B" && row["part_2_total_ms"] == "50500.0" && row["part_2_mistakes"] == "1")
@@ -196,6 +222,7 @@ func rows(_ csv: String) -> [[String]] {
     run.strokeEnded(at: 9)
     let entry = TrailSessionRecord.Sheet(run: run)
     #expect(entry.path.count == 8 && entry.taps.isEmpty)
+    #expect(entry.strokeTools == [.finger] && entry.result.tools == [.finger])
     #expect(entry.result.completed && entry.result.pathLength != nil)
     let data = try RecordCoding.encoder().encode(entry)
     #expect(try RecordCoding.decoder().decode(TrailSessionRecord.Sheet.self, from: data) == entry)

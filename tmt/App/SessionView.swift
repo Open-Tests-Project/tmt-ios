@@ -23,9 +23,19 @@ struct SessionView: View {
             switch session.step {
             case let .instructions(index):
                 InstructionsPage(page: session.page(for: index), strings: strings,
-                                 stop: { confirmsStop = true }, start: session.showSheet)
+                                 stop: { confirmsStop = true }, start: session.begin)
+            case let .countdown(index):
+                underBar(index, strings: strings) {
+                    // Starts again when the question about stopping is answered with "no".
+                    CountdownView(seconds: session.settings.countdownSeconds, label: strings.getReady,
+                                  isPaused: confirmsStop, done: session.showSheet)
+                }
             case let .sheet(index):
-                sheet(index, strings: strings)
+                underBar(index, strings: strings) {
+                    SheetView(sheet: session.plan.sheets[index], session: session, strings: strings)
+                        .id(index)
+                        .ignoresSafeArea(edges: .bottom)
+                }
             case .finished:
                 ResultView(session: session, record: record, strings: strings, onClose: onClose)
             }
@@ -50,8 +60,8 @@ struct SessionView: View {
         }
     }
 
-    private func sheet(_ index: Int, strings: AppStrings) -> some View {
-        let sheet = session.plan.sheets[index]
+    /// The bar above a sheet, and under it the sheet or the countdown to it.
+    private func underBar(_ index: Int, strings: AppStrings, @ViewBuilder content: () -> some View) -> some View {
         let page = session.page(for: index)
         return VStack(spacing: 0) {
             // The bar keeps one height whatever the text size and whether or not
@@ -65,25 +75,69 @@ struct SessionView: View {
                     .minimumScaleFactor(0.6)
                     .accessibilityIdentifier("sheetTitle")
                 Spacer(minLength: 0)
-                if let label = session.returnLabel {
-                    Text(AppStrings.fill(strings.goBack, ["label": label]))
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(.tint.opacity(0.15), in: Capsule())
-                        .accessibilityIdentifier("goBackHint")
+                if session.timeIsUp {
+                    BarHint(text: strings.timeIsUp, identifier: "timeIsUpHint")
+                } else if let label = session.returnLabel {
+                    BarHint(text: AppStrings.fill(strings.goBack, ["label": label]), identifier: "goBackHint")
                 }
             }
             .padding(.horizontal, 16)
             .frame(height: 52)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            SheetView(sheet: sheet, session: session, strings: strings)
-                .id(index)
-                .ignoresSafeArea(edges: .bottom)
+            content()
         }
         .background(Color(uiColor: .systemGroupedBackground))
+    }
+}
+
+/// A few words at the end of the bar above the sheet.
+private struct BarHint: View {
+    let text: String
+    let identifier: String
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(.tint.opacity(0.15), in: Capsule())
+            .accessibilityIdentifier(identifier)
+    }
+}
+
+/// The seconds before a sheet appears: time to look at where it will be. The
+/// sheet's clock starts when the sheet shows, after the count.
+private struct CountdownView: View {
+    let seconds: Int
+    let label: String
+    let isPaused: Bool
+    let done: () -> Void
+    @State private var remaining = 0
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text(label)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.readableSecondary)
+            Text("\(remaining > 0 ? remaining : seconds)")
+                .font(.system(size: 120, weight: .bold, design: .rounded).monospacedDigit())
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("countdown")
+        .task(id: isPaused) {
+            remaining = seconds
+            guard !isPaused else { return }
+            for second in stride(from: seconds, to: 0, by: -1) {
+                remaining = second
+                AccessibilityNotification.Announcement("\(second)").post()
+                try? await Task.sleep(for: .seconds(1))
+                if Task.isCancelled { return }
+            }
+            done()
+        }
     }
 }
 

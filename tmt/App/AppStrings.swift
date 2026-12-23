@@ -8,6 +8,7 @@
 //
 
 import Foundation
+import TMTCore
 
 struct AppStrings {
     var start: String
@@ -29,6 +30,10 @@ struct AppStrings {
     /// VoiceOver: "Circle {label}".
     var circle: String
     var reached: String
+    /// Above the number counted down before a sheet.
+    var getReady: String
+    /// On a sheet whose time limit has passed.
+    var timeIsUp: String
 
     var result: String
     var time: String
@@ -63,6 +68,8 @@ struct AppStrings {
     var soundOnMistake: String
     var vibrationOnMistake: String
     var feedbackFooter: String
+    var countdown: String
+    var countdownFooter: String
     var researchMode: String
     var researchModeFooter: String
     var showResult: String
@@ -92,6 +99,14 @@ struct AppStrings {
     var sheets: String
     var sheetSize: String
     var circleSize: String
+    /// What touched the screen: a finger, a pencil.
+    var answeredWith: String
+    var finger: String
+    var pencil: String
+    var pointer: String
+    var assistive: String
+    /// A sheet that ended at its time limit, in the list of a session's sheets.
+    var timeRanOut: String
 
     /// The warranty disclaimer is part of the MIT License, so it stays in
     /// English as the licence is written.
@@ -108,6 +123,15 @@ struct AppStrings {
     /// Seconds with one decimal, in the language's own notation: "25.3 s".
     func seconds(_ ms: Double, language: String) -> String {
         (ms / 1000).formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: language))) + " s"
+    }
+
+    func name(of tool: TrailTool) -> String {
+        switch tool {
+        case .finger: finger
+        case .pencil: pencil
+        case .pointer: pointer
+        case .assistive: assistive
+        }
     }
 
     static func `for`(_ language: String) -> AppStrings {
@@ -131,6 +155,8 @@ struct AppStrings {
         goBack: "Go back to {label}",
         circle: "Circle {label}",
         reached: "reached",
+        getReady: "Get ready",
+        timeIsUp: "Time is up",
         result: "Result",
         time: "Time",
         mistakes: "Mistakes",
@@ -146,7 +172,8 @@ struct AppStrings {
         howItWorks: [
             "Every sheet is made anew. The printed sheets of the classic test are not used: the circles are placed by a published method from a number that is saved with the session, so a study can give everyone the same sheets or new ones each time.",
             "A mistake adds no penalty. It costs the time it takes to correct, as on paper.",
-            "The clock runs from the moment a sheet appears to the last circle.",
+            "The clock runs from the moment a sheet appears to the last circle. A short countdown comes first, so that you are looking at the sheet when it appears. A sheet that is not finished after five minutes ends there, and is saved as not completed.",
+            "The circle that is due counts a little outside its edge, so that a line or a touch that stops just short of it is not lost. A wrong circle is a mistake only when the circle itself is entered.",
             "The sheets differ, but their trails are of nearly the same length, which is what most changes the time a sheet takes.",
             "A phone gives a short form with 13 larger circles; an iPad the test with 25. They are two tests: a time on one says nothing about the other.",
         ],
@@ -167,6 +194,8 @@ struct AppStrings {
         soundOnMistake: "Sound on a mistake",
         vibrationOnMistake: "Vibration on a mistake",
         feedbackFooter: "These choices are saved with every session.",
+        countdown: "Countdown before each sheet",
+        countdownFooter: "Three seconds between the instructions and the sheet, so that the participant is looking at the sheet when it appears and its clock starts. Saved with every session.",
         researchMode: "Research mode",
         researchModeFooter: "Saves every session on this device, finished or stopped, with the time of every circle. Nothing is sent anywhere: you export the files yourself.",
         showResult: "Show the result to the participant",
@@ -193,7 +222,13 @@ struct AppStrings {
         appVersion: "App version",
         sheets: "Sheets",
         sheetSize: "Sheet on screen",
-        circleSize: "Circle on screen")
+        circleSize: "Circle on screen",
+        answeredWith: "Answered with",
+        finger: "Finger",
+        pencil: "Apple Pencil",
+        pointer: "Pointer",
+        assistive: "Assistive technology",
+        timeRanOut: "time ran out")
 
     static let italian = AppStrings(
         start: "Inizia",
@@ -212,6 +247,8 @@ struct AppStrings {
         goBack: "Torna a {label}",
         circle: "Cerchio {label}",
         reached: "raggiunto",
+        getReady: "Preparati",
+        timeIsUp: "Tempo scaduto",
         result: "Risultato",
         time: "Tempo",
         mistakes: "Errori",
@@ -227,7 +264,8 @@ struct AppStrings {
         howItWorks: [
             "Ogni foglio è nuovo. I fogli stampati del test classico non sono usati: i cerchi sono disposti con un metodo pubblicato a partire da un numero salvato con la sessione, così uno studio può dare a tutti gli stessi fogli o fogli nuovi ogni volta.",
             "Un errore non aggiunge penalità. Costa il tempo necessario a correggerlo, come su carta.",
-            "Il tempo corre da quando il foglio compare fino all'ultimo cerchio.",
+            "Il tempo corre da quando il foglio compare fino all'ultimo cerchio. Prima c'è un breve conto alla rovescia, così stai già guardando il foglio quando compare. Un foglio non terminato dopo cinque minuti finisce lì, ed è salvato come non completato.",
+            "Il cerchio da raggiungere conta anche poco oltre il suo bordo, così una linea o un tocco che si ferma appena prima non va perso. Un cerchio sbagliato è un errore solo se si entra nel cerchio stesso.",
             "I fogli sono diversi tra loro, ma i percorsi hanno quasi la stessa lunghezza, che è ciò che più cambia il tempo richiesto da un foglio.",
             "Un telefono propone una forma breve con 13 cerchi più grandi; un iPad il test con 25. Sono due test diversi: un tempo ottenuto con l'uno non dice nulla sull'altro.",
         ],
@@ -248,6 +286,8 @@ struct AppStrings {
         soundOnMistake: "Suono in caso di errore",
         vibrationOnMistake: "Vibrazione in caso di errore",
         feedbackFooter: "Queste scelte sono salvate con ogni sessione.",
+        countdown: "Conto alla rovescia prima di ogni foglio",
+        countdownFooter: "Tre secondi tra le istruzioni e il foglio, così il partecipante sta guardando il foglio quando compare e parte il tempo. Salvato con ogni sessione.",
         researchMode: "Modalità ricerca",
         researchModeFooter: "Salva ogni sessione su questo dispositivo, completata o interrotta, con il tempo di ogni cerchio. Nulla viene inviato: i file li esporti tu.",
         showResult: "Mostra il risultato al partecipante",
@@ -274,5 +314,11 @@ struct AppStrings {
         appVersion: "Versione dell'app",
         sheets: "Fogli",
         sheetSize: "Foglio sullo schermo",
-        circleSize: "Cerchio sullo schermo")
+        circleSize: "Cerchio sullo schermo",
+        answeredWith: "Risposte date con",
+        finger: "Dito",
+        pencil: "Apple Pencil",
+        pointer: "Puntatore",
+        assistive: "Tecnologia assistiva",
+        timeRanOut: "tempo scaduto")
 }

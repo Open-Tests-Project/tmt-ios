@@ -8,9 +8,48 @@
 //  with this file.
 //
 
+import CoreText
 import SwiftUI
 import TMTCore
 import UIKit
+
+/// Which touches count: one at a time, and once a pencil has been used in the
+/// session only the pencil, because the hand that holds it rests on the screen.
+struct TouchGate: Equatable {
+    enum Decision: Equatable {
+        case ignore
+        case begin
+        /// A pencil came down while a finger was counting: the finger's
+        /// stroke ends here and the pencil's begins.
+        case replace
+    }
+
+    private(set) var pencilSeen: Bool
+    private(set) var active: TrailTool?
+
+    init(pencilSeen: Bool = false) {
+        self.pencilSeen = pencilSeen
+    }
+
+    mutating func began(_ tool: TrailTool) -> Decision {
+        if tool == .pencil {
+            pencilSeen = true
+            if let active, active != .pencil {
+                self.active = .pencil
+                return .replace
+            }
+        } else if pencilSeen {
+            return .ignore
+        }
+        guard active == nil else { return .ignore }
+        active = tool
+        return .begin
+    }
+
+    mutating func ended() {
+        active = nil
+    }
+}
 
 final class SheetSurface: UIView {
     private(set) var run: TrailRun
@@ -21,27 +60,35 @@ final class SheetSurface: UIView {
 
     /// After every touch that changed the run.
     var onUpdate: ((TrailRun) -> Void)?
-    /// When the last circle was reached.
+    /// When the sheet is over: the last circle was reached, or the time ran out.
     var onFinished: ((TrailRun) -> Void)?
+    /// When a pencil touched the sheet for the first time.
+    var onPencil: (() -> Void)?
     /// The width of the sheet in points, whenever it is laid out.
     var onLayout: ((Double) -> Void)?
 
     private var sheetRect = CGRect.zero
     private var activeTouch: UITouch?
+    private var gate: TouchGate
+    private var timeLimitStarted = false
+    private var isOver = false
     private var mistakeIndex: Int?
     private var mistakeToken = 0
     private var onsetLink: CADisplayLink?
 
-    init(run: TrailRun, settings: TrailSessionRecord.Settings, circleName: @escaping (String) -> String,
-         reachedWord: String) {
+    init(run: TrailRun, settings: TrailSessionRecord.Settings, pencilSeen: Bool = false,
+         circleName: @escaping (String) -> String, reachedWord: String) {
         self.run = run
+        self.gate = TouchGate(pencilSeen: pencilSeen)
         self.marksReached = settings.marksReached
         self.circleName = circleName
         self.reachedWord = reachedWord
         self.feedback = Feedback(settings: settings)
         super.init(frame: .zero)
         backgroundColor = .systemGroupedBackground
-        isMultipleTouchEnabled = false
+        // Every touch arrives, so that a pencil can take over from the hand
+        // that landed before it; the gate lets one through at a time.
+        isMultipleTouchEnabled = true
         isOpaque = true
         contentMode = .redraw
         isAccessibilityElement = false
@@ -95,6 +142,21 @@ final class SheetSurface: UIView {
         run.appeared(at: link.targetTimestamp)
         link.invalidate()
         onsetLink = nil
+        startTimeLimit()
+    }
+
+    /// The sheet ends when its limit has passed since it appeared, also when
+    /// nobody is touching it. A touch that comes after the limit ends it too,
+    /// by its own time stamp (see `TrailRun`).
+    private func startTimeLimit() {
+        guard !timeLimitStarted, let limit = run.sheet.timeLimitSeconds, let onset = run.onset else { return }
+        timeLimitStarted = true
+        let remaining = max(0, onset + limit - ProcessInfo.processInfo.systemUptime)
+        DispatchQueue.main.asyncAfter(deadline: .now() + remaining) { [weak self] in
+            // Not for a sheet that has gone (the test was stopped) or is over.
+            guard let self, self.window != nil, self.run.timeRanOut() else { return }
+            self.handle([.timeRanOut])
+        }
     }
 
     override func willMove(toWindow newWindow: UIWindow?) {
@@ -107,24 +169,40 @@ final class SheetSurface: UIView {
 
     // MARK: Touches
 
+    static func tool(of type: UITouch.TouchType) -> TrailTool {
+        switch type {
+        case .pencil: .pencil
+        case .indirectPointer, .indirect: .pointer
+        default: .finger
+        }
+    }
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard activeTouch == nil, let touch = touches.first, sheetRect.width > 0 else { return }
-        let point = sheetPoint(touch.location(in: self))
-        switch run.input {
-        case .tap:
-            handle([run.tap(at: point, time: touch.timestamp)])
-        case .draw:
+        guard sheetRect.width > 0, !isOver else { return }
+        // The pencil first, when it lands together with the hand that holds it.
+        for touch in touches.sorted(by: { $0.type == .pencil && $1.type != .pencil }) {
+            let tool = Self.tool(of: touch.type)
+            let decision = gate.began(tool)
+            if tool == .pencil { onPencil?() }
+            if decision == .ignore { continue }
+            if decision == .replace { run.strokeEnded(at: touch.timestamp) }
             activeTouch = touch
-            handle([run.strokeBegan(at: point, time: touch.timestamp)])
+            let point = sheetPoint(touch.preciseLocation(in: self))
+            switch run.input {
+            case .tap:
+                handle([run.tap(at: point, time: touch.timestamp, tool: tool)])
+            case .draw:
+                handle([run.strokeBegan(at: point, time: touch.timestamp, tool: tool)])
+            }
         }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let touch = activeTouch, touches.contains(touch) else { return }
+        guard let touch = activeTouch, touches.contains(touch), run.input == .draw else { return }
         // Every sample the system collected since the last event, not only the latest.
         var outcomes: [TrailRun.Outcome] = []
         for sample in event?.coalescedTouches(for: touch) ?? [touch] {
-            outcomes += run.strokeMoved(to: sheetPoint(sample.location(in: self)), time: sample.timestamp)
+            outcomes += run.strokeMoved(to: sheetPoint(sample.preciseLocation(in: self)), time: sample.timestamp)
         }
         handle(outcomes)
     }
@@ -141,10 +219,12 @@ final class SheetSurface: UIView {
         guard let touch = activeTouch, touches.contains(touch) else { return }
         run.strokeEnded(at: touch.timestamp)
         activeTouch = nil
+        gate.ended()
         handle([])
     }
 
     private func handle(_ outcomes: [TrailRun.Outcome]) {
+        guard !isOver else { return }
         var finished = false
         for outcome in outcomes {
             switch outcome {
@@ -158,9 +238,17 @@ final class SheetSurface: UIView {
             case let .mistake(index):
                 showMistake(index)
                 feedback.mistake()
+            case .timeRanOut:
+                mistakeIndex = nil
+                finished = true
             case .none, .detached:
                 break
             }
+        }
+        if finished {
+            isOver = true
+            activeTouch = nil
+            gate.ended()
         }
         if run.input == .draw, mistakeIndex != nil, !run.needsReturn { mistakeIndex = nil }
         setNeedsDisplay()
@@ -225,6 +313,7 @@ final class SheetSurface: UIView {
         context.restoreGState()
 
         let font = UIFont.systemFont(ofSize: radius * 0.95, weight: .semibold)
+        let letterFont = Self.letterFont(from: font)
         for (index, target) in sheet.targets.enumerated() {
             let centre = viewPoint(target.point)
             let circle = UIBezierPath(arcCenter: centre, radius: radius - 1, startAngle: 0, endAngle: .pi * 2, clockwise: true)
@@ -250,10 +339,47 @@ final class SheetSurface: UIView {
             }
             circle.stroke()
 
-            let text = NSAttributedString(string: target.label, attributes: [.font: font, .foregroundColor: textColour])
+            let labelFont = target.label.contains(where: \.isNumber) ? font : letterFont
+            let text = NSAttributedString(string: target.label, attributes: [.font: labelFont, .foregroundColor: textColour])
             let size = text.size()
             text.draw(at: CGPoint(x: centre.x - size.width / 2, y: centre.y - size.height / 2))
         }
+
+        // A cross as well as the colour: red alone says nothing to someone
+        // who does not see it as red.
+        if let mistakeIndex, sheet.targets.indices.contains(mistakeIndex) {
+            let centre = viewPoint(sheet.targets[mistakeIndex].point)
+            let badgeRadius = max(9, radius * 0.4)
+            let middle = CGPoint(x: centre.x + radius * 0.72, y: centre.y - radius * 0.72)
+            let badge = UIBezierPath(arcCenter: middle, radius: badgeRadius, startAngle: 0, endAngle: .pi * 2, clockwise: true)
+            UIColor.systemBackground.setFill()
+            badge.fill()
+            UIColor.systemRed.setStroke()
+            badge.lineWidth = 2
+            badge.stroke()
+            let arm = badgeRadius * 0.42
+            let cross = UIBezierPath()
+            cross.move(to: CGPoint(x: middle.x - arm, y: middle.y - arm))
+            cross.addLine(to: CGPoint(x: middle.x + arm, y: middle.y + arm))
+            cross.move(to: CGPoint(x: middle.x + arm, y: middle.y - arm))
+            cross.addLine(to: CGPoint(x: middle.x - arm, y: middle.y + arm))
+            cross.lineWidth = max(2.5, badgeRadius * 0.26)
+            cross.lineCapStyle = .round
+            cross.stroke()
+        }
+    }
+
+    /// The font of the labels that are letters: the system font with its
+    /// high-legibility forms, in which a capital I has bars and cannot be
+    /// taken for the digit 1. The numbers keep the usual forms.
+    private static func letterFont(from font: UIFont) -> UIFont {
+        let descriptor = font.fontDescriptor.addingAttributes([
+            .featureSettings: [[
+                UIFontDescriptor.FeatureKey.type: kStylisticAlternativesType,
+                UIFontDescriptor.FeatureKey.selector: kStylisticAltSixOnSelector,
+            ]],
+        ])
+        return UIFont(descriptor: descriptor, size: font.pointSize)
     }
 
     /// Light enough, in both appearances, for the label to stay readable on it.
@@ -283,7 +409,8 @@ final class SheetSurface: UIView {
             element.accessibilityTraits = .button
             element.activate = { [weak self] in
                 guard let self, self.run.input == .tap else { return false }
-                self.handle([self.run.tap(at: target.point, time: ProcessInfo.processInfo.systemUptime)])
+                self.handle([self.run.tap(at: target.point, time: ProcessInfo.processInfo.systemUptime,
+                                          tool: .assistive)])
                 return true
             }
             return element
@@ -308,13 +435,16 @@ struct SheetView: UIViewRepresentable {
     func makeUIView(context: Context) -> SheetSurface {
         let surface = SheetSurface(
             run: TrailRun(sheet: sheet, input: session.settings.input), settings: session.settings,
+            pencilSeen: session.pencilSeen,
             circleName: { [strings] in AppStrings.fill(strings.circle, ["label": $0]) },
             reachedWord: strings.reached)
         surface.onLayout = { [session] width in session.sheetWidthPoints = width }
         surface.onUpdate = { [session] run in session.update(run) }
+        surface.onPencil = { [session] in session.pencilSeen = true }
         surface.onFinished = { [session] run in
-            // A moment to see the last circle reached, then on.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { session.complete(run) }
+            // A moment to see the last circle reached, or to read that the
+            // time is up, then on.
+            DispatchQueue.main.asyncAfter(deadline: .now() + (run.timedOut ? 2 : 0.7)) { session.complete(run) }
         }
         return surface
     }

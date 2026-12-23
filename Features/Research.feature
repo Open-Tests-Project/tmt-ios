@@ -63,6 +63,6 @@ Feature: Research mode
   Scenario: The settings speak the device language
     Given the app is launched in Italian
     When I open the settings
-    Then I see the text "Modalità ricerca"
+    Then the settings show "Modalità ricerca"
     When I turn on research mode
     Then I see the text "Mostra il risultato al partecipante"

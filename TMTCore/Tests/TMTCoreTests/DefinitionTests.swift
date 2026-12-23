@@ -112,6 +112,11 @@ func standard() throws -> TrailDefinition { try TrailDefinition.bundled("trail-m
     #expect(problems { $0.parts[0].trailLength = .init(from: 6.3, to: 6.1) } == [.trailLengthOutOfOrder(part: "A")])
     #expect(problems { $0.parts[0].trailLength = .init(from: 0, to: 6.1) } == [.trailLengthOutOfOrder(part: "A")])
     #expect(problems { $0.parts[1].trailLength = .init(from: 12, to: 13) } == [.trailLengthCannotBeMet(part: "B")])
+    #expect(problems { $0.sheet.reachMargin = 0.3 } == [.reachMarginOutOfRange])
+    #expect(problems { $0.sheet.reachMargin = -0.1 } == [.reachMarginOutOfRange])
+    #expect(problems { $0.parts[1].timeLimitSeconds = 0 } == [.timeLimitOutOfRange(part: "B")])
+    // Neither a margin nor a time limit is required.
+    #expect(problems { $0.sheet.reachMargin = nil; $0.parts[0].timeLimitSeconds = nil }.isEmpty)
     // A band is not required.
     #expect(problems { $0.parts[0].trailLength = nil; $0.parts[1].trailLength = nil }.isEmpty)
     // A part without practice needs no practice text.
@@ -151,6 +156,11 @@ func standard() throws -> TrailDefinition { try TrailDefinition.bundled("trail-m
     #expect(plan.sheets[3].targets.suffix(2).map(\.label) == ["N", "13"])
     #expect(try TrailPlan(definition: definition, language: "it", seed: 2026) == plan)
     #expect(try TrailPlan(definition: definition, language: "it", seed: 2027) != plan)
+
+    // The timed sheets carry the part's time limit, the practice sheets none;
+    // every sheet carries the margin.
+    #expect(plan.sheets.map(\.timeLimitSeconds) == [nil, 300, nil, 300])
+    #expect(plan.sheets.allSatisfy { $0.reachMargin == 0.1 && abs($0.reachRadius - 0.06) < 1e-12 })
 
     var short = definition
     short.parts[0].practiceTargets = 0

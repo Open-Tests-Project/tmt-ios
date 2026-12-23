@@ -20,6 +20,7 @@ final class ResearchModel {
         static let soundOnReached = "soundOnReached"
         static let soundOnMistake = "soundOnMistake"
         static let vibrationOnMistake = "vibrationOnMistake"
+        static let countdown = "countdown"
         static let isEnabled = "researchMode"
         static let showsResult = "researchShowsResult"
         static let sameSheets = "researchSameSheets"
@@ -43,6 +44,13 @@ final class ResearchModel {
     var vibrationOnMistake: Bool {
         didSet { defaults.set(vibrationOnMistake, forKey: Key.vibrationOnMistake) }
     }
+    /// Whether a few seconds are counted down between the instructions and
+    /// each sheet, so that the participant is looking when the clock starts.
+    var countdown: Bool {
+        didSet { defaults.set(countdown, forKey: Key.countdown) }
+    }
+    /// How long the countdown lasts, in seconds.
+    static let countdownSeconds = 3
 
     // MARK: Research mode
 
@@ -76,6 +84,7 @@ final class ResearchModel {
         self.soundOnReached = defaults.bool(forKey: Key.soundOnReached)
         self.soundOnMistake = defaults.bool(forKey: Key.soundOnMistake)
         self.vibrationOnMistake = defaults.bool(forKey: Key.vibrationOnMistake)
+        self.countdown = defaults.object(forKey: Key.countdown) == nil || defaults.bool(forKey: Key.countdown)
         self.isEnabled = defaults.bool(forKey: Key.isEnabled)
         self.showsResultToParticipant = defaults.bool(forKey: Key.showsResult)
         self.sameSheets = defaults.bool(forKey: Key.sameSheets)
@@ -99,7 +108,8 @@ final class ResearchModel {
         return TrailSessionRecord.Settings(
             input: input, seed: fixed ? seed : UInt32.random(in: 0...UInt32.max), seedFixed: fixed,
             marksReached: marksReached, soundOnMistake: soundOnMistake, soundOnReached: soundOnReached,
-            vibrationOnMistake: vibrationOnMistake, resultShown: showsResult)
+            vibrationOnMistake: vibrationOnMistake, resultShown: showsResult,
+            countdownSeconds: countdown ? Self.countdownSeconds : 0)
     }
 
     // MARK: Saved sessions

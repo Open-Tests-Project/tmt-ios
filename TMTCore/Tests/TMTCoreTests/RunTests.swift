@@ -8,9 +8,10 @@ import Testing
 ///     1 . . 2
 ///     . . 5 .      (5 is at the centre)
 ///     4 . . 3
-func square(input: TrailInput = .tap) -> TrailRun {
+func square(input: TrailInput = .tap, reachMargin: Double = 0, timeLimit: Double? = nil) -> TrailRun {
     let places: [(String, Double, Double)] = [("1", 0.2, 0.2), ("2", 0.8, 0.2), ("3", 0.8, 0.8), ("4", 0.2, 0.8), ("5", 0.5, 0.5)]
     let sheet = TrailSheet(partID: "A", isPractice: false, seed: 0, sheetIndex: 0, aspectRatio: 1, circleDiameter: 0.1,
+                           reachMargin: reachMargin, timeLimitSeconds: timeLimit,
                            targets: places.map { TrailSheet.Target(label: $0.0, x: $0.1, y: $0.2) })
     return TrailRun(sheet: sheet, input: input)
 }
@@ -199,6 +200,145 @@ extension TrailRun {
     #expect(TrailRun.entry(into: centre, radius: 0.1, from: at(0.5, 0.5), to: at(0.9, 0.5)) == nil)   // starts inside
     #expect(TrailRun.entry(into: centre, radius: 0.1, from: at(0.7, 0.5), to: at(0.9, 0.5)) == nil)   // moves away
     #expect(TrailRun.entry(into: centre, radius: 0.1, from: at(0.3, 0.3), to: at(0.3, 0.3)) == nil)   // no movement
+}
+
+// MARK: The margin
+
+@Test func aTouchJustOutsideTheCircleThatIsDueReachesIt() {
+    // A margin of 0.2 of the diameter: the circle of radius 0.05 is reached up to 0.07.
+    var run = square(reachMargin: 0.2)
+    run.appeared(at: 0)
+    #expect(run.tap(at: at(0.269, 0.2), time: 1) == .reached(0))
+    #expect(run.taps[0].target == 0)
+    // Outside the margin: a touch on the empty sheet.
+    #expect(run.tap(at: at(0.729, 0.2), time: 2) == .none)
+    #expect(run.taps[1].target == nil)
+    // The margin belongs only to the circle that is due: next to a circle
+    // further along the trail it is no mistake, and next to one already
+    // reached it is nothing.
+    #expect(run.tap(at: at(0.8, 0.735), time: 3) == .none)
+    #expect(run.tap(at: at(0.2, 0.265), time: 4) == .none)
+    #expect(run.mistakes.isEmpty && run.result.misses == 3)
+    // A mistake needs the wrong circle itself.
+    #expect(run.tap(at: at(0.8, 0.752), time: 5) == .mistake(2))
+    #expect(run.tap(at: at(0.735, 0.2), time: 6) == .reached(1))
+}
+
+@Test func aLineIsMetAtTheMarginOfTheCircleThatIsDue() {
+    var run = square(input: .draw, reachMargin: 0.2)
+    run.appeared(at: 0)
+    #expect(run.strokeBegan(at: run.centre(0), time: 1) == .reached(0))
+    // From the centre of circle 1 towards circle 2, stopping short of its
+    // edge (0.75) but inside its margin (0.73): reached, where the margin begins.
+    #expect(run.strokeMoved(to: at(0.74, 0.2), time: 2) == [.reached(1)])
+    #expect(abs(run.reachedMs[1] - (1000 + 1000 * (0.53 / 0.54))) < 0.06)
+    // The next sample starts inside the margin of circle 2, which is now the
+    // one to come back to: nothing happens, and the line goes on to circle 3.
+    #expect(run.strokeMoved(to: at(0.8, 0.5), time: 3).isEmpty)
+    // Passing through the margin of circle 5, which is not due, is no mistake…
+    #expect(run.strokeMoved(to: at(0.565, 0.5), time: 4).isEmpty)
+    #expect(run.mistakes.isEmpty && !run.needsReturn)
+    // …entering it is, and then the margin of circle 2 is enough to be back.
+    #expect(run.strokeMoved(to: at(0.54, 0.5), time: 5) == [.mistake(4)])
+    #expect(run.needsReturn)
+    #expect(run.strokeMoved(to: at(0.8, 0.265), time: 6).isEmpty)
+    #expect(!run.needsReturn)
+    #expect(run.strokeMoved(to: at(0.8, 0.735), time: 7) == [.reached(2)])
+}
+
+@Test func oneFastMoveMeetsTwoCirclesAtTheirMargins() {
+    var run = square(input: .draw, reachMargin: 0.2)
+    run.appeared(at: 0)
+    #expect(run.strokeBegan(at: at(0.05, 0.2), time: 1) == .none)
+    // One sample that ends in the margin of circle 2 without entering it.
+    #expect(run.strokeMoved(to: at(0.74, 0.2), time: 2) == [.reached(0), .reached(1)])
+    #expect(abs(run.reachedMs[0] - (1000 + 1000 * (0.08 / 0.69))) < 0.06)
+    #expect(abs(run.reachedMs[1] - (1000 + 1000 * (0.68 / 0.69))) < 0.06)
+}
+
+@Test func aStrokeMayStartInTheMarginOfTheLastCorrectCircle() {
+    var run = square(input: .draw, reachMargin: 0.2)
+    run.appeared(at: 0)
+    _ = run.strokeBegan(at: run.centre(0), time: 1)
+    _ = run.strokeMoved(to: at(0.5, 0.2), time: 2)
+    run.strokeEnded(at: 2.1)
+    #expect(run.strokeBegan(at: at(0.2, 0.135), time: 3) == .none)   // in the margin of circle 1
+    #expect(!run.needsReturn)
+    run.strokeEnded(at: 3.1)
+    // Outside it, and more than a diameter from where the line was lifted.
+    #expect(run.strokeBegan(at: at(0.2, 0.28), time: 4) == .detached)
+}
+
+// MARK: The time limit
+
+@Test func aSheetEndsWhenItsTimeIsUp() {
+    var run = square(timeLimit: 10)
+    run.appeared(at: 100)
+    #expect(run.tap(at: run.centre(0), time: 101) == .reached(0))
+    #expect(run.tap(at: run.centre(1), time: 109.999) == .reached(1))
+    // A touch at the limit or after it ends the sheet and does not count.
+    #expect(run.tap(at: run.centre(2), time: 110) == .timeRanOut)
+    #expect(run.timedOut && run.isOver && !run.isFinished)
+    #expect(run.tap(at: run.centre(2), time: 111) == .none)
+    #expect(run.taps.count == 2)
+    let result = run.result
+    #expect(!result.completed && result.timedOut && result.reached == 2)
+    #expect(result.totalMs == nil)   // never the limit in place of a time
+    let again = run.timeRanOut()
+    #expect(again == false)   // already over
+}
+
+@Test func theAppsClockEndsASheetNobodyIsTouching() {
+    var run = square(input: .draw, timeLimit: 10)
+    run.appeared(at: 0)
+    #expect(run.strokeBegan(at: run.centre(0), time: 1) == .reached(0))
+    #expect(run.strokeMoved(to: at(0.5, 0.2), time: 2).isEmpty)
+    let ended = run.timeRanOut()
+    #expect(ended && run.timedOut && !run.needsReturn)
+    // The finger is still down: what it does now changes nothing.
+    #expect(run.strokeMoved(to: run.centre(1), time: 10.5).isEmpty)
+    run.strokeEnded(at: 11)
+    #expect(run.strokeBegan(at: run.centre(1), time: 12) == .none)
+    #expect(run.nextIndex == 1 && run.path.count == 2 && run.liftsMs.isEmpty)
+}
+
+@Test func aLineThatIsStillMovingAtTheLimitStops() {
+    var run = square(input: .draw, timeLimit: 10)
+    run.appeared(at: 0)
+    _ = run.strokeBegan(at: run.centre(0), time: 9)
+    #expect(run.strokeMoved(to: run.centre(1), time: 10.2) == [.timeRanOut])
+    #expect(run.result.reached == 1 && run.path.count == 1)
+}
+
+@Test func aFinishedSheetDoesNotRunOutOfTime() {
+    var run = square(timeLimit: 10)
+    run.appeared(at: 0)
+    for index in 0..<5 { _ = run.tap(at: run.centre(index), time: Double(index + 1)) }
+    #expect(run.isFinished)
+    let ended = run.timeRanOut()
+    #expect(!ended && !run.timedOut && run.result.completed && run.result.reached == 5)
+}
+
+// MARK: The tool
+
+@Test func whatTouchedTheScreenIsKept() {
+    var tapping = square()
+    tapping.appeared(at: 0)
+    _ = tapping.tap(at: tapping.centre(0), time: 1, tool: .pencil)
+    _ = tapping.tap(at: at(0.5, 0.9), time: 2)
+    _ = tapping.tap(at: tapping.centre(1), time: 3, tool: .pencil)
+    #expect(tapping.taps.map(\.tool) == [.pencil, .finger, .pencil])
+    #expect(tapping.result.tools == [.pencil, .finger])
+
+    var drawing = square(input: .draw)
+    drawing.appeared(at: 0)
+    _ = drawing.strokeBegan(at: at(0.5, 0.9), time: 1)   // the hand, resting
+    drawing.strokeEnded(at: 1.2)
+    _ = drawing.strokeBegan(at: drawing.centre(0), time: 2, tool: .pencil)
+    _ = drawing.strokeMoved(to: drawing.centre(1), time: 3)
+    #expect(drawing.strokeTools == [.finger, .pencil])
+    #expect(drawing.result.tools == [.finger, .pencil])
+    #expect(square().result.tools.isEmpty)
 }
 
 @Test func aLineStraightAlongAGeneratedTrailMakesNoMistakes() throws {

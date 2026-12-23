@@ -8,6 +8,18 @@ public enum TrailInput: String, Codable, Sendable, CaseIterable {
     case draw
 }
 
+/// What touched the screen.
+public enum TrailTool: String, Codable, Sendable {
+    /// A finger, or a stylus without electronics: the screen cannot tell them apart.
+    case finger
+    /// Apple Pencil.
+    case pencil
+    /// The pointer of a mouse or trackpad.
+    case pointer
+    /// The circle was activated through an assistive technology such as VoiceOver.
+    case assistive
+}
+
 /// One sheet being worked on: it takes the touches, decides what each one
 /// means, and keeps everything that will be saved.
 ///
@@ -27,6 +39,15 @@ public enum TrailInput: String, Codable, Sendable, CaseIterable {
 /// circle, or within one circle diameter of where the finger was lifted.
 /// A stroke that starts anywhere else reaches nothing. Before the first
 /// circle is reached, a stroke may start anywhere.
+///
+/// **The margin.** The circle that is due is reached a little outside its
+/// edge, by the sheet's `reachMargin`, and so is the circle the line has to
+/// come back to: a touch or a line that stops just short of the circle it was
+/// aimed at counts. A mistake needs the wrong circle itself to be entered.
+///
+/// **The time limit.** A sheet with a limit ends when the limit has passed
+/// since it appeared. Nothing that happens later counts, by the time stamps
+/// of the touches and not by when the app noticed.
 public struct TrailRun: Sendable {
     public enum Outcome: Equatable, Sendable {
         /// Nothing changed.
@@ -40,6 +61,8 @@ public struct TrailRun: Sendable {
         /// Drawing only: this stroke cannot reach anything, because it did not
         /// start from the last correct circle or from where the finger was lifted.
         case detached
+        /// The sheet's time limit has passed: the sheet is over, unfinished.
+        case timeRanOut
     }
 
     public struct Mistake: Codable, Sendable, Equatable {
@@ -54,8 +77,10 @@ public struct TrailRun: Sendable {
         public var ms: Double
         public var x: Double
         public var y: Double
-        /// Index of the circle touched, if any.
+        /// Index of the circle touched, if any. The circle that was due
+        /// counts as touched within its margin.
         public var target: Int?
+        public var tool: TrailTool
     }
 
     public struct PathPoint: Codable, Sendable, Equatable {
@@ -77,6 +102,10 @@ public struct TrailRun: Sendable {
     public private(set) var path: [PathPoint] = []
     /// Drawing: when the finger was lifted after the first circle and before the last.
     public private(set) var liftsMs: [Double] = []
+    /// Drawing: what drew each stroke, in order (stroke 1 first).
+    public private(set) var strokeTools: [TrailTool] = []
+    /// The time limit passed before the last circle was reached.
+    public private(set) var timedOut = false
 
     // Drawing state.
     private var stroke = 0
@@ -94,11 +123,13 @@ public struct TrailRun: Sendable {
     /// Index of the circle that is due next.
     public var nextIndex: Int { reachedMs.count }
     public var isFinished: Bool { reachedMs.count == sheet.targets.count }
+    /// Finished, or out of time: nothing more can happen on the sheet.
+    public var isOver: Bool { isFinished || timedOut }
     /// Drawing: whether the line has to come back to the last correct circle
     /// before it can go on: after a mistake, until it has, and during a
     /// stroke that started somewhere it could not go on from.
     public var needsReturn: Bool {
-        guard input == .draw, nextIndex > 0, !isFinished else { return false }
+        guard input == .draw, nextIndex > 0, !isOver else { return false }
         return mustReturn || (lastPoint != nil && !attached)
     }
 
@@ -116,13 +147,52 @@ public struct TrailRun: Sendable {
         return isFinished ? .finished : .reached(reachedMs.count - 1)
     }
 
+    // MARK: Time limit
+
+    /// The sheet's time limit has passed. The app calls this when its own
+    /// clock says so and no touch has said it first. Returns whether this
+    /// ended the sheet.
+    @discardableResult
+    public mutating func timeRanOut() -> Bool {
+        guard !isOver else { return false }
+        timedOut = true
+        lastPoint = nil
+        liftPoint = nil
+        attached = false
+        return true
+    }
+
+    /// Ends the sheet when `time` is at or past its limit.
+    private mutating func runsOut(at time: TimeInterval) -> Bool {
+        guard let limit = sheet.timeLimitSeconds, let onset, time - onset >= limit else { return false }
+        return timeRanOut()
+    }
+
+    // MARK: The margin
+
+    /// The circle that is due and the one to come back to are met at the
+    /// margin; every other circle at its edge.
+    private func meetingRadius(_ index: Int) -> Double {
+        index == nextIndex || index == nextIndex - 1 ? sheet.reachRadius : sheet.radius
+    }
+
+    /// The circle a point is in. In the margin of the circle that is due, or
+    /// of the one to come back to, it is in that circle.
+    private func circle(at point: SheetPoint, returning: Bool) -> Int? {
+        if let hit = sheet.target(at: point) { return hit }
+        if sheet.reaches(point, target: nextIndex) { return nextIndex }
+        if returning, sheet.reaches(point, target: nextIndex - 1) { return nextIndex - 1 }
+        return nil
+    }
+
     // MARK: Tapping
 
-    public mutating func tap(at point: SheetPoint, time: TimeInterval) -> Outcome {
-        guard input == .tap, !isFinished else { return .none }
+    public mutating func tap(at point: SheetPoint, time: TimeInterval, tool: TrailTool = .finger) -> Outcome {
+        guard input == .tap, !isOver else { return .none }
         if onset == nil { onset = time }
-        let hit = sheet.target(at: point)
-        taps.append(Tap(ms: ms(time), x: point.x, y: point.y, target: hit))
+        if runsOut(at: time) { return .timeRanOut }
+        let hit = circle(at: point, returning: false)
+        taps.append(Tap(ms: ms(time), x: point.x, y: point.y, target: hit, tool: tool))
         guard let hit else { return .none }
         if hit == nextIndex { return reach(at: time) }
         guard hit > nextIndex else { return .none }
@@ -133,14 +203,17 @@ public struct TrailRun: Sendable {
     // MARK: Drawing
 
     /// The finger touched down. Returns what the touch itself did.
-    public mutating func strokeBegan(at point: SheetPoint, time: TimeInterval) -> Outcome {
-        guard input == .draw, !isFinished else { return .none }
+    public mutating func strokeBegan(at point: SheetPoint, time: TimeInterval,
+                                     tool: TrailTool = .finger) -> Outcome {
+        guard input == .draw, !isOver else { return .none }
         if onset == nil { onset = time }
+        if runsOut(at: time) { return .timeRanOut }
         stroke += 1
+        strokeTools.append(tool)
         path.append(PathPoint(stroke: stroke, ms: ms(time), x: point.x, y: point.y))
         lastPoint = point
         lastTime = time
-        let hit = sheet.target(at: point)
+        let hit = circle(at: point, returning: true)
 
         if nextIndex == 0 {
             attached = true
@@ -163,31 +236,40 @@ public struct TrailRun: Sendable {
     /// between two samples, so every circle the straight line from the last
     /// position enters is handled, in the order it is met.
     public mutating func strokeMoved(to point: SheetPoint, time: TimeInterval) -> [Outcome] {
-        guard input == .draw, !isFinished, let from = lastPoint else { return [] }
+        guard input == .draw, !isOver, let start = lastPoint else { return [] }
+        if runsOut(at: time) { return [.timeRanOut] }
         path.append(PathPoint(stroke: stroke, ms: ms(time), x: point.x, y: point.y))
-        let fromTime = lastTime
+        let startTime = lastTime
         lastPoint = point
         lastTime = time
 
-        var entries: [(t: Double, index: Int)] = []
-        for (index, target) in sheet.targets.enumerated() {
-            if let t = Self.entry(into: target.point, radius: sheet.radius, from: from, to: point) {
-                entries.append((t, index))
-            }
-        }
-        entries.sort { ($0.t, $0.index) < ($1.t, $1.index) }
-
+        // The line is followed from one circle met to the next, because
+        // reaching a circle changes which circle is met at its margin. A
+        // straight line enters a circle once at most.
         var outcomes: [Outcome] = []
-        for entry in entries where !isFinished {
-            let when = fromTime + entry.t * (time - fromTime)
-            if nextIndex > 0, entry.index == nextIndex - 1 {
+        var from = start
+        var fromTime = startTime
+        var met: Set<Int> = []
+        while !isFinished {
+            var first: (t: Double, index: Int)?
+            for (index, target) in sheet.targets.enumerated() where !met.contains(index) {
+                guard let t = Self.entry(into: target.point, radius: meetingRadius(index), from: from, to: point)
+                else { continue }
+                if first == nil || (t, index) < (first!.t, first!.index) { first = (t, index) }
+            }
+            guard let first else { break }
+            met.insert(first.index)
+            let when = fromTime + first.t * (time - fromTime)
+            from = SheetPoint(x: from.x + first.t * (point.x - from.x), y: from.y + first.t * (point.y - from.y))
+            fromTime = when
+            if nextIndex > 0, first.index == nextIndex - 1 {
                 // Back in the last correct circle: the line may go on.
                 attached = true
                 mustReturn = false
                 continue
             }
             guard attached, !mustReturn else { continue }
-            let outcome = enter(entry.index, at: when)
+            let outcome = enter(first.index, at: when)
             if outcome != .none { outcomes.append(outcome) }
         }
         return outcomes
@@ -196,7 +278,7 @@ public struct TrailRun: Sendable {
     /// The finger was lifted (or the touch was cancelled).
     public mutating func strokeEnded(at time: TimeInterval) {
         guard input == .draw, let point = lastPoint else { return }
-        if nextIndex > 0, !isFinished {
+        if nextIndex > 0, !isOver {
             liftsMs.append(ms(time))
         }
         liftPoint = attached && !mustReturn ? point : nil
@@ -237,6 +319,11 @@ extension TrailRun {
     /// What one sheet gave.
     public struct Result: Codable, Sendable, Equatable {
         public var completed: Bool
+        /// The sheet's time limit passed before the last circle. The time
+        /// limit itself is in the sheet; it is never given as a time taken.
+        public var timedOut: Bool
+        /// Circles reached: all of them on a completed sheet.
+        public var reached: Int
         /// From the sheet's appearance to the last circle. This is the time
         /// that corresponds to the paper test, where the clock starts at
         /// "begin". Missing when the sheet was not completed.
@@ -254,6 +341,8 @@ extension TrailRun {
         public var trailLength: Double
         /// Drawing: the length of the line that was drawn, in sheet widths.
         public var pathLength: Double?
+        /// What touched the screen on this sheet, in the order of first use.
+        public var tools: [TrailTool]
     }
 
     public var result: Result {
@@ -267,11 +356,15 @@ extension TrailRun {
         }
         let first = reachedMs.first
         let last = isFinished ? reachedMs.last : nil
+        var tools: [TrailTool] = []
+        for tool in input == .draw ? strokeTools : taps.map(\.tool) where !tools.contains(tool) {
+            tools.append(tool)
+        }
         return Result(
-            completed: isFinished, totalMs: last, firstTargetMs: first,
+            completed: isFinished, timedOut: timedOut, reached: reachedMs.count, totalMs: last, firstTargetMs: first,
             fromFirstMs: last.flatMap { last in first.map { ((last - $0) * 10).rounded() / 10 } },
             mistakes: mistakes.count, lifts: liftsMs.count,
             misses: taps.filter { $0.target == nil }.count,
-            trailLength: sheet.trailLength, pathLength: drawn)
+            trailLength: sheet.trailLength, pathLength: drawn, tools: tools)
     }
 }

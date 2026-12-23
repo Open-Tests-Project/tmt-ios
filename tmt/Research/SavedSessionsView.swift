@@ -128,6 +128,10 @@ struct SessionDetailView: View {
                                    .formatted(.time(pattern: .minuteSecond)))
                 LabeledContent(strings.answering,
                                value: record.settings.input == .tap ? strings.inputTap : strings.inputDraw)
+                if !record.tools.isEmpty {
+                    LabeledContent(strings.answeredWith,
+                                   value: record.tools.map(strings.name(of:)).joined(separator: ", "))
+                }
                 LabeledContent(strings.sheetNumber, value: "\(record.settings.seed)")
             }
             Section(strings.sheets) {
@@ -135,7 +139,8 @@ struct SessionDetailView: View {
                     LabeledContent(
                         entry.sheet.isPractice ? "\(entry.sheet.partID) · \(strings.practice)" : entry.sheet.partID,
                         value: (entry.result.totalMs.map { strings.seconds($0, language: record.test.language) }
-                            ?? strings.notCompleted) + " · \(strings.mistakes): \(entry.result.mistakes)")
+                            ?? (entry.result.timedOut ? strings.timeRanOut : strings.notCompleted))
+                            + " · \(strings.mistakes): \(entry.result.mistakes)")
                 }
             }
             Section {

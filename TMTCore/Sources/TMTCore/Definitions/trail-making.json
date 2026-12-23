@@ -22,12 +22,13 @@
     }
   },
   "parts": [
-    { "id": "A", "series": ["numbers"], "targets": 25, "practiceTargets": 8, "trailLength": { "from": 5.95, "to": 6.25 } },
-    { "id": "B", "series": ["numbers", "letters"], "targets": 25, "practiceTargets": 8, "trailLength": { "from": 5.95, "to": 6.25 } }
+    { "id": "A", "series": ["numbers"], "targets": 25, "practiceTargets": 8, "trailLength": { "from": 5.95, "to": 6.25 }, "timeLimitSeconds": 300 },
+    { "id": "B", "series": ["numbers", "letters"], "targets": 25, "practiceTargets": 8, "trailLength": { "from": 5.95, "to": 6.25 }, "timeLimitSeconds": 300 }
   ],
   "sheet": {
     "aspectRatio": 0.75,
-    "circleDiameter": 0.1
+    "circleDiameter": 0.1,
+    "reachMargin": 0.1
   },
   "texts": {
     "en": {

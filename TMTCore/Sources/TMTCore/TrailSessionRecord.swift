@@ -61,9 +61,11 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
         public var vibrationOnMistake: Bool
         /// Whether the participant saw the result at the end.
         public var resultShown: Bool
+        /// Seconds counted down on screen before each sheet appeared; 0 for none.
+        public var countdownSeconds: Int
 
         public init(input: TrailInput, seed: UInt32, seedFixed: Bool, marksReached: Bool, soundOnMistake: Bool,
-                    soundOnReached: Bool, vibrationOnMistake: Bool, resultShown: Bool) {
+                    soundOnReached: Bool, vibrationOnMistake: Bool, resultShown: Bool, countdownSeconds: Int = 0) {
             self.input = input
             self.seed = seed
             self.seedFixed = seedFixed
@@ -72,6 +74,7 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
             self.soundOnReached = soundOnReached
             self.vibrationOnMistake = vibrationOnMistake
             self.resultShown = resultShown
+            self.countdownSeconds = countdownSeconds
         }
     }
 
@@ -84,6 +87,8 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
         public var liftsMs: [Double]
         public var taps: [TrailRun.Tap]
         public var path: [TrailRun.PathPoint]
+        /// Drawing: what drew each stroke of `path`, stroke 1 first.
+        public var strokeTools: [TrailTool]
 
         public init(run: TrailRun) {
             sheet = run.sheet
@@ -93,6 +98,7 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
             liftsMs = run.liftsMs
             taps = run.taps
             path = run.path
+            strokeTools = run.strokeTools
         }
     }
 
@@ -101,6 +107,13 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
         public struct Part: Codable, Sendable, Equatable {
             public var id: String
             public var completed: Bool
+            /// The sheet's time limit passed before the last circle.
+            public var timedOut: Bool
+            /// Circles reached, of `targets`.
+            public var reached: Int
+            public var targets: Int
+            /// The sheet's time limit, when it had one.
+            public var timeLimitSeconds: Double?
             public var totalMs: Double?
             public var mistakes: Int
             /// The sheet's trail length, in sheet widths, and how crowded its
@@ -170,7 +183,9 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
         self.environment = environment
 
         let parts = sheets.filter { !$0.sheet.isPractice }.map {
-            Summary.Part(id: $0.sheet.partID, completed: $0.result.completed, totalMs: $0.result.totalMs,
+            Summary.Part(id: $0.sheet.partID, completed: $0.result.completed, timedOut: $0.result.timedOut,
+                         reached: $0.result.reached, targets: $0.sheet.targets.count,
+                         timeLimitSeconds: $0.sheet.timeLimitSeconds, totalMs: $0.result.totalMs,
                          mistakes: $0.result.mistakes, trailLength: $0.sheet.trailLength,
                          nearTrail: $0.sheet.nearTrail)
         }
@@ -184,6 +199,13 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
     }
 
     public var durationSeconds: Double { finishedAt.timeIntervalSince(startedAt) }
+
+    /// What touched the screen during the session, in the order of first use.
+    public var tools: [TrailTool] {
+        var tools: [TrailTool] = []
+        for tool in sheets.flatMap(\.result.tools) where !tools.contains(tool) { tools.append(tool) }
+        return tools
+    }
 }
 
 // MARK: - JSON
@@ -235,11 +257,14 @@ extension TrailSessionRecord {
 extension TrailSessionRecord {
     public static let sessionColumns = [
         "session_id", "participant", "test_id", "test_version", "language", "started_at", "finished_at",
-        "duration_s", "input", "seed", "seed_fixed",
-        "part_1", "part_1_completed", "part_1_total_ms", "part_1_mistakes", "part_1_trail_length", "part_1_near_trail",
-        "part_2", "part_2_completed", "part_2_total_ms", "part_2_mistakes", "part_2_trail_length", "part_2_near_trail",
+        "duration_s", "input", "tools", "seed", "seed_fixed",
+        "part_1", "part_1_completed", "part_1_timed_out", "part_1_reached", "part_1_targets", "part_1_time_limit_s",
+        "part_1_total_ms", "part_1_mistakes", "part_1_trail_length", "part_1_near_trail",
+        "part_2", "part_2_completed", "part_2_timed_out", "part_2_reached", "part_2_targets", "part_2_time_limit_s",
+        "part_2_total_ms", "part_2_mistakes", "part_2_trail_length", "part_2_near_trail",
         "difference_ms", "ratio",
         "marks_reached", "sound_on_mistake", "sound_on_reached", "vibration_on_mistake", "result_shown",
+        "countdown_s", "reach_margin",
         "sheet_width_pt", "sheet_height_pt", "circle_diameter_pt",
         "sheet_width_mm", "sheet_height_mm", "circle_diameter_mm", "density_basis",
         "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
@@ -255,9 +280,12 @@ extension TrailSessionRecord {
 
     /// One row per session. The columns `part_1…` and `part_2…` hold the first
     /// two parts of the test (A and B in the standard test); a test with more
-    /// parts has them all in the JSON file and in the targets file. The
-    /// lengths are in sheet widths; the sizes in millimetres are empty when
-    /// the screen's density is not known.
+    /// parts has them all in the JSON file and in the targets file. A part
+    /// that was not completed has an empty time, never the time limit:
+    /// `timed_out` and `reached` say how it ended. `tools` lists what touched
+    /// the screen ("finger", or "finger pencil" when both did). The lengths
+    /// are in sheet widths, `reach_margin` in circle diameters; the sizes in
+    /// millimetres are empty when the screen's density is not known.
     public static func sessionsCSV(_ records: [TrailSessionRecord]) -> String {
         var rows = [sessionColumns]
         for record in records.sorted(by: { $0.startedAt < $1.startedAt }) {
@@ -267,21 +295,26 @@ extension TrailSessionRecord {
                 record.id.uuidString, record.participant, record.test.id, record.test.version,
                 record.test.language, Timestamp.string(record.startedAt), Timestamp.string(record.finishedAt),
                 CSV.number(record.durationSeconds, decimals: 1), settings.input.rawValue,
+                record.tools.map(\.rawValue).joined(separator: " "),
                 String(settings.seed), CSV.flag(settings.seedFixed),
             ]
             for index in 0..<2 {
                 if record.summary.parts.indices.contains(index) {
                     let part = record.summary.parts[index]
-                    row += [part.id, CSV.flag(part.completed), CSV.number(part.totalMs, decimals: 1), String(part.mistakes),
+                    row += [part.id, CSV.flag(part.completed), CSV.flag(part.timedOut), String(part.reached),
+                            String(part.targets), CSV.number(part.timeLimitSeconds, decimals: 0),
+                            CSV.number(part.totalMs, decimals: 1), String(part.mistakes),
                             CSV.number(part.trailLength, decimals: 4), String(part.nearTrail)]
                 } else {
-                    row += ["", "", "", "", "", ""]
+                    row += Array(repeating: "", count: 10)
                 }
             }
             row += [
                 CSV.number(record.summary.differenceMs, decimals: 1), CSV.number(record.summary.ratio, decimals: 4),
                 CSV.flag(settings.marksReached), CSV.flag(settings.soundOnMistake), CSV.flag(settings.soundOnReached),
                 CSV.flag(settings.vibrationOnMistake), CSV.flag(settings.resultShown),
+                String(settings.countdownSeconds),
+                CSV.number(record.sheets.first?.sheet.reachMargin, decimals: 3),
                 CSV.number(record.display.sheetWidthPoints, decimals: 1),
                 CSV.number(record.display.sheetHeightPoints, decimals: 1),
                 CSV.number(record.display.circleDiameterPoints, decimals: 1),

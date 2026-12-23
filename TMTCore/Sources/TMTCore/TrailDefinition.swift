@@ -71,14 +71,18 @@ public struct TrailDefinition: Codable, Sendable, Equatable {
         /// is inside this band. Parts that are to be compared (A and B) should
         /// have the same band.
         public var trailLength: LengthBand?
+        /// When given, the timed sheet of the part ends this many seconds
+        /// after it appeared, finished or not. Practice sheets have no limit.
+        public var timeLimitSeconds: Double?
 
         public init(id: String, series: [String], targets: Int, practiceTargets: Int,
-                    trailLength: LengthBand? = nil) {
+                    trailLength: LengthBand? = nil, timeLimitSeconds: Double? = nil) {
             self.id = id
             self.series = series
             self.targets = targets
             self.practiceTargets = practiceTargets
             self.trailLength = trailLength
+            self.timeLimitSeconds = timeLimitSeconds
         }
     }
 
@@ -103,10 +107,16 @@ public struct TrailDefinition: Codable, Sendable, Equatable {
         public var aspectRatio: Double
         /// A circle's diameter, in units of the sheet's width.
         public var circleDiameter: Double
+        /// How far outside its edge the circle that is due is still reached,
+        /// in units of the circle's diameter; nothing when absent. A touch or
+        /// a line that stops just short of the circle then counts. A wrong
+        /// circle is a mistake only when the circle itself is entered.
+        public var reachMargin: Double?
 
-        public init(aspectRatio: Double, circleDiameter: Double) {
+        public init(aspectRatio: Double, circleDiameter: Double, reachMargin: Double? = nil) {
             self.aspectRatio = aspectRatio
             self.circleDiameter = circleDiameter
+            self.reachMargin = reachMargin
         }
     }
 
@@ -208,6 +218,8 @@ extension TrailDefinition {
         case emptyText(language: String, text: String)
         case sheetShapeOutOfRange
         case circleSizeOutOfRange
+        case reachMarginOutOfRange
+        case timeLimitOutOfRange(part: String)
         case trailLengthOutOfOrder(part: String)
         case sheetCannotBeMade(part: String, targets: Int)
         case trailLengthCannotBeMet(part: String)
@@ -249,6 +261,10 @@ extension TrailDefinition {
                 "The sheet's aspectRatio must be between 0.5 and 2."
             case .circleSizeOutOfRange:
                 "The sheet's circleDiameter must be between 0.04 and 0.2 of its width."
+            case .reachMarginOutOfRange:
+                "The sheet's reachMargin must be between 0 and 0.2 of a circle's diameter."
+            case let .timeLimitOutOfRange(part):
+                "The timeLimitSeconds of part \(part) must be at least 1."
             case let .trailLengthOutOfOrder(part):
                 "The trailLength of part \(part) needs a positive \"from\" that is not larger than its \"to\"."
             case let .sheetCannotBeMade(part, targets):
@@ -307,6 +323,9 @@ extension TrailDefinition {
         if !(0.5...2.0).contains(sheet.aspectRatio) { found.append(.sheetShapeOutOfRange) }
         if !(0.04...0.2).contains(sheet.circleDiameter) { found.append(.circleSizeOutOfRange) }
         let sheetIsSound = found.allSatisfy { $0 != .sheetShapeOutOfRange && $0 != .circleSizeOutOfRange }
+        // Circles are at least one and a half diameters apart, so up to 0.2 the
+        // margins of two circles in a row cannot meet.
+        if let margin = sheet.reachMargin, !(0...0.2).contains(margin) { found.append(.reachMarginOutOfRange) }
 
         for (name, series) in series.sorted(by: { $0.key < $1.key })
         where (series.numbersFrom == nil) == (series.labels == nil) {
@@ -360,6 +379,9 @@ extension TrailDefinition {
                 } catch let problem as Problem {
                     if !found.contains(problem) { found.append(problem) }
                 } catch {}
+            }
+            if let limit = part.timeLimitSeconds, !(limit >= 1) {
+                found.append(.timeLimitOutOfRange(part: part.id))
             }
             var bandIsSound = true
             if let band = part.trailLength, !(band.from > 0 && band.from <= band.to) {
