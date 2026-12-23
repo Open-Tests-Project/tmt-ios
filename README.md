@@ -39,6 +39,10 @@ What it does differently from a paper sheet, and from the Android app:
 - **A near miss is not a miss**: the circle that is due counts a little
   outside its edge, by a margin the test file sets and every session saves. A
   wrong circle is a mistake only when the circle itself is entered.
+- **The instructions show it, too**: before each part's practice a small
+  moving example connects that sheet's first three circles, by a line or by
+  touches as the session is set. It stands still when the device asks for
+  reduced motion.
 - **The clock starts when the participant is looking**: three seconds are
   counted down between the instructions and each sheet (a study can turn this
   off). The time runs from the sheet's appearance.

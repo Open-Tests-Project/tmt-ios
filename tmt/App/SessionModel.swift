@@ -27,6 +27,8 @@ final class SessionModel {
         var isPractice: Bool
         /// How to answer; shown before the first sheet of each part.
         var how: String?
+        /// The sheet's first labels, for the moving example that goes with `how`.
+        var example: [String]?
         var text: String
     }
 
@@ -76,6 +78,7 @@ final class SessionModel {
         return Page(
             title: part.title, isPractice: sheet.isPractice,
             how: firstOfPart ? (settings.input == .tap ? texts.howToTap : texts.howToDraw) : nil,
+            example: firstOfPart ? Array(labels.prefix(3)) : nil,
             text: TrailDefinition.fill(sheet.isPractice ? part.practice : part.trial, labels: labels))
     }
 

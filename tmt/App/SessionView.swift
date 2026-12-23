@@ -22,7 +22,7 @@ struct SessionView: View {
         Group {
             switch session.step {
             case let .instructions(index):
-                InstructionsPage(page: session.page(for: index), strings: strings,
+                InstructionsPage(page: session.page(for: index), input: session.settings.input, strings: strings,
                                  stop: { confirmsStop = true }, start: session.begin)
             case let .countdown(index):
                 underBar(index, strings: strings) {
@@ -160,6 +160,7 @@ private struct StopButton: View {
 
 private struct InstructionsPage: View {
     let page: SessionModel.Page
+    let input: TrailInput
     let strings: AppStrings
     let stop: () -> Void
     let start: () -> Void
@@ -174,28 +175,37 @@ private struct InstructionsPage: View {
             .frame(minHeight: 52)
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if page.isPractice {
-                            Text(strings.practice)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.readableSecondary)
-                                .textCase(.uppercase)
+                    // The texts have one identifier between them; the example
+                    // has its own, so it stands outside their group.
+                    VStack(alignment: .leading, spacing: 20) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            if page.isPractice {
+                                Text(strings.practice)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.readableSecondary)
+                                    .textCase(.uppercase)
+                            }
+                            Text(page.title)
+                                .font(.largeTitle.bold())
+                                .accessibilityAddTraits(.isHeader)
                         }
-                        Text(page.title)
-                            .font(.largeTitle.bold())
-                            .accessibilityAddTraits(.isHeader)
-                    }
-                    Text(page.text)
-                        .font(.title3)
-                    if let how = page.how {
-                        Text(how)
+                        Text(page.text)
                             .font(.title3)
+                        if let how = page.how {
+                            Text(how)
+                                .font(.title3)
+                        }
+                    }
+                    .accessibilityIdentifier("instructions")
+                    if let example = page.example, example.count >= 2 {
+                        DemoView(labels: example, input: input,
+                                 description: AppStrings.fill(input == .tap ? strings.exampleTap : strings.exampleDraw,
+                                                              ["sequence": example.joined(separator: ", ")]))
                     }
                 }
                 .frame(maxWidth: 600, alignment: .leading)
                 .frame(maxWidth: .infinity)
                 .padding(24)
-                .accessibilityIdentifier("instructions")
             }
             Button(action: start) {
                 Text(page.isPractice ? strings.startPractice : strings.startSheet)

@@ -379,6 +379,17 @@ extension Cucumber: @retroactive StepImplementation {
             XCTAssertEqual(toggle.value as? String, "1")
         }
 
+        // The moving example comes with the instructions of each part's first sheet.
+        Then("the instructions show an example of how to answer") { _, _ in
+            XCTAssertTrue(app.buttons["startSheet"].waitForExistence(timeout: 10), "no instructions")
+            XCTAssertTrue(any("demo").waitForExistence(timeout: 5), "no example with the instructions")
+        }
+
+        Then("the instructions show no example") { _, _ in
+            XCTAssertTrue(app.buttons["startSheet"].waitForExistence(timeout: 10), "no instructions")
+            XCTAssertFalse(any("demo").exists, "an example where none belongs")
+        }
+
         Then("I am told that the time is up") { _, _ in
             XCTAssertTrue(any("timeIsUpHint").waitForExistence(timeout: 10), "nothing says that the time is up")
         }

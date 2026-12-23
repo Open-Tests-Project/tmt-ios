@@ -383,7 +383,7 @@ final class SheetSurface: UIView {
     }
 
     /// Light enough, in both appearances, for the label to stay readable on it.
-    private static let reachedFill = UIColor { traits in
+    static let reachedFill = UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0.10, green: 0.32, blue: 0.22, alpha: 1)
             : UIColor(red: 0.78, green: 0.93, blue: 0.84, alpha: 1)

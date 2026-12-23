@@ -8,6 +8,9 @@ Feature: Taking the test
     When I start the test
     Then I see the text "Part A"
     And I see the text "Practice"
+    And the instructions show an example of how to answer
+    When I complete 1 sheet by drawing
+    Then the instructions show no example
     When I complete every sheet by drawing
     Then the result page shows "Part A"
     And the result page shows "Part B"

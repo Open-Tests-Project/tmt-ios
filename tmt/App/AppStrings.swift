@@ -30,6 +30,9 @@ struct AppStrings {
     /// VoiceOver: "Circle {label}".
     var circle: String
     var reached: String
+    /// What the moving example shows, for VoiceOver: "{sequence}" is "1, 2, 3".
+    var exampleDraw: String
+    var exampleTap: String
     /// Above the number counted down before a sheet.
     var getReady: String
     /// On a sheet whose time limit has passed.
@@ -164,6 +167,8 @@ struct AppStrings {
         goBack: "Go back to {label}",
         circle: "Circle {label}",
         reached: "reached",
+        exampleDraw: "Example: one line through the circles {sequence}, in this order",
+        exampleTap: "Example: the circles {sequence} touched one after the other, in this order",
         getReady: "Get ready",
         timeIsUp: "Time is up",
         result: "Result",
@@ -264,6 +269,8 @@ struct AppStrings {
         goBack: "Torna a {label}",
         circle: "Cerchio {label}",
         reached: "raggiunto",
+        exampleDraw: "Esempio: una sola linea attraverso i cerchi {sequence}, in quest'ordine",
+        exampleTap: "Esempio: i cerchi {sequence} toccati uno dopo l'altro, in quest'ordine",
         getReady: "Preparati",
         timeIsUp: "Tempo scaduto",
         result: "Risultato",

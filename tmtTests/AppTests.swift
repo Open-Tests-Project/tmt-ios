@@ -358,12 +358,40 @@ private func freshDefaults() -> UserDefaults {
         #expect(session.step == .instructions(1))
     }
 
+    @Test func theMovingExampleGoesFromTheFirstCircleToTheLast() {
+        // Drawing: the finger stays down and the line follows it.
+        let waiting = DemoFrame(phase: 0, circles: 3, input: .draw)
+        #expect(waiting.progress == 0 && waiting.reached == 0 && !waiting.fingerDown)
+        let onFirst = DemoFrame(phase: 0.1, circles: 3, input: .draw)
+        #expect(onFirst.progress == 0 && onFirst.reached == 1 && onFirst.fingerDown)
+        let halfway = DemoFrame(phase: 0.42, circles: 3, input: .draw)
+        #expect(abs(halfway.progress - 1) < 1e-9 && halfway.reached == 2 && halfway.fingerDown)
+        let between = DemoFrame(phase: 0.5, circles: 3, input: .draw)
+        #expect(between.progress > 1 && between.progress < 2 && between.reached == 2)
+        let done = DemoFrame(phase: 0.9, circles: 3, input: .draw)
+        #expect(done.progress == 2 && done.reached == 3)
+        #expect(DemoFrame.finished(circles: 3, input: .draw) == DemoFrame(phase: 1, circles: 3, input: .draw))
+
+        // Touching: the finger is lifted between two circles.
+        #expect(DemoFrame(phase: 0.1, circles: 3, input: .tap).fingerDown)
+        #expect(!DemoFrame(phase: 0.27, circles: 3, input: .tap).fingerDown)
+        #expect(DemoFrame(phase: 0.42, circles: 3, input: .tap).fingerDown)
+        #expect(DemoFrame(phase: 0.9, circles: 3, input: .tap).fingerDown)
+
+        // Two circles: one step.
+        #expect(DemoFrame(phase: 0.9, circles: 2, input: .draw).progress == 1)
+        #expect(DemoFrame(phase: 0.9, circles: 2, input: .draw).reached == 2)
+    }
+
     @Test func saysHowToAnswerBeforeTheFirstSheetOfEachPart() throws {
         let session = try session(settings: settings)
         let pages = session.plan.sheets.indices.map(session.page(for:))
         #expect(pages.map(\.isPractice) == [true, false, true, false])
         #expect(pages.map { $0.how != nil } == [true, false, true, false])
         #expect(pages[0].how == session.texts.howToDraw)
+        // The example shows the first circles of the sheet that follows.
+        #expect(pages.map { $0.example != nil } == [true, false, true, false])
+        #expect(pages[0].example == ["1", "2", "3"] && pages[2].example == ["1", "A", "2"])
         #expect(pages.allSatisfy { !$0.text.contains("{") })
         #expect(pages[2].text.contains("1") && pages[2].text.contains("A"))
     }
