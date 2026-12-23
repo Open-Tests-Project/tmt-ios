@@ -20,6 +20,37 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
+                    ForEach(model.tests, id: \.id) { test in
+                        Button {
+                            model.testID = test.id
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(test.displayName(in: model.language))
+                                        .foregroundStyle(Color.primary)
+                                    Text(AppStrings.fill(strings.circlesOnEachSheet,
+                                                         ["count": "\(test.parts.map(\.targets).max() ?? 0)"]))
+                                        .font(.footnote)
+                                        .foregroundStyle(.readableSecondary)
+                                }
+                                Spacer()
+                                if model.testID == test.id {
+                                    Image(systemName: "checkmark")
+                                        .fontWeight(.semibold)
+                                        .accessibilityHidden(true)
+                                }
+                            }
+                        }
+                        .accessibilityAddTraits(model.testID == test.id ? .isSelected : [])
+                        .accessibilityIdentifier("test-\(test.id)")
+                    }
+                } header: {
+                    Text(strings.test)
+                } footer: {
+                    Text(strings.testFooter).foregroundStyle(.readableSecondary)
+                }
+
+                Section {
                     ForEach([TrailInput.draw, .tap], id: \.self) { input in
                         Button {
                             research.input = input

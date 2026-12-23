@@ -38,7 +38,8 @@ func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval 
                     language: "en", fileSHA256: nil),
         settings: .init(input: .tap, seed: seed, seedFixed: true, marksReached: true, soundOnMistake: false,
                         soundOnReached: false, vibrationOnMistake: false, resultShown: false),
-        display: .init(sheetWidthPoints: 700, circleDiameter: 0.1, aspectRatio: 0.75),
+        display: .init(sheetWidthPoints: 700, circleDiameter: 0.1, aspectRatio: 0.75, pointsPerInch: 132,
+                       densityBasis: .deviceType),
         environment: testEnvironment)
 }
 
@@ -53,6 +54,16 @@ func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval 
     #expect(record.summary.ratio == 2.02)
     #expect(abs(record.display.sheetHeightPoints - 933.333) < 0.001)
     #expect(record.display.circleDiameterPoints == 70)
+    // 132 points to the inch: 70 points are 13.5 mm.
+    #expect(record.display.circleDiameterMm == 13.5 && record.display.sheetWidthMm == 134.7)
+    #expect(record.summary.parts[0].trailLength == record.sheets[1].sheet.trailLength)
+    #expect(record.summary.parts[1].nearTrail == record.sheets[3].sheet.nearTrail)
+}
+
+@Test func withoutAKnownDensityThereAreNoMillimetres() {
+    let display = TrailSessionRecord.Display(sheetWidthPoints: 700, circleDiameter: 0.1, aspectRatio: 0.75)
+    #expect(display.pointsPerInch == nil && display.densityBasis == nil)
+    #expect(display.circleDiameterMm == nil && display.sheetWidthMm == nil && display.sheetHeightMm == nil)
 }
 
 @Test func anUnfinishedPartHasNoTimeAndNoDifference() throws {
@@ -70,7 +81,9 @@ func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval 
     let text = String(decoding: data, as: UTF8.self)
     #expect(text.contains("\"format\" : \"open-tests/trail-session\""))
     #expect(text.contains("\"startedAt\" : \"2027-01-15T08:00:00.000Z\""))
-    #expect(text.contains("\"generator\" : \"untangle-1\""))
+    #expect(text.contains("\"generator\" : \"untangle-2\""))
+    #expect(text.contains("\"trailLengthBand\" : {"))
+    #expect(text.contains("\"densityBasis\" : \"device-type\""))
 
     let both = [try session(participant: "P02", start: 1_800_000_500), record]
     let all = try TrailSessionRecord.loadAll(from: TrailSessionRecord.jsonData(for: both))
@@ -121,6 +134,11 @@ func rows(_ csv: String) -> [[String]] {
     #expect(row["part_2"] == "B" && row["part_2_total_ms"] == "50500.0" && row["part_2_mistakes"] == "1")
     #expect(row["difference_ms"] == "25500.0" && row["ratio"] == "2.0200")
     #expect(row["circle_diameter_pt"] == "70.0" && row["display_hz"] == "120")
+    #expect(row["circle_diameter_mm"] == "13.5" && row["sheet_width_mm"] == "134.7" && row["sheet_height_mm"] == "179.6")
+    #expect(row["density_basis"] == "device-type")
+    let lengthA = try #require(Double(row["part_1_trail_length"]!)), lengthB = try #require(Double(row["part_2_trail_length"]!))
+    #expect((5.95...6.25).contains(lengthA) && (5.95...6.25).contains(lengthB))
+    #expect(Int(row["part_1_near_trail"]!) != nil && Int(row["part_2_near_trail"]!) != nil)
     #expect(row["test_file_sha256"] == "")
     #expect(row["device_model"] == "iPad16,3")
     #expect(row["duration_s"] == "200.0")
@@ -137,6 +155,7 @@ func rows(_ csv: String) -> [[String]] {
     let first = named[0]
     #expect(first["part"] == "A" && first["practice"] == "1" && first["position"] == "1" && first["label"] == "1")
     #expect(first["distance"] == "" && first["reached_ms"] == "1000.0" && first["segment_ms"] == "1000.0")
+    #expect(Double(first["trail_length"]!)! > 1 && Int(first["near_trail"]!) != nil)
     let second = named[1]
     #expect(second["segment_ms"] == "1000.0")
     #expect(Double(second["distance"]!)! > 0.15)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference implementation of the sheet generator "untangle-1".
+"""Reference implementation of the sheet generator "untangle-2".
 
 It is written independently of the Swift code in TMTCore, from the description
 in TMTCore/README.md, and produces the test vectors that the Swift generator
@@ -10,9 +10,15 @@ Only +, -, *, / and comparisons on IEEE 754 doubles are used, so the result is
 the same on every platform.
 
     python3 scripts/reference_layout.py vectors > layout-vectors.json
-    python3 scripts/reference_layout.py svg SEED COUNT ASPECT DIAMETER > sheet.svg
+    python3 scripts/reference_layout.py svg SEED COUNT ASPECT DIAMETER [FROM TO] > sheet.svg
+    python3 scripts/reference_layout.py survey SHEETS COUNT ASPECT DIAMETER [FROM TO]
+
+"survey" makes many sheets and prints how long their trails are and how many
+circles lie near them: the figures a test file's trailLength band is chosen
+from (see TMTCore/README.md).
 """
 import json
+import math
 import sys
 
 MASK = (1 << 64) - 1
@@ -41,7 +47,7 @@ def sheet_seed(seed, sheet):
 
 
 MAX_THROWS = 4000    # random points tried for one sheet's circles
-MAX_ATTEMPTS = 3000  # whole sheets tried before giving up
+MAX_ATTEMPTS = 20000  # whole sheets tried before giving up
 MAX_CROWDED = 50     # attempts in a row whose circles could not even be placed
 
 
@@ -80,9 +86,36 @@ def segments_cross(a, b, c, d):
            ((d3 > 0.0 and d4 < 0.0) or (d3 < 0.0 and d4 > 0.0))
 
 
-def generate(seed, count, aspect, diameter):
+def trail_length(points):
+    """The straight lines from the first circle to the last, added in order."""
+    total = 0.0
+    for i in range(len(points) - 1):
+        total += math.sqrt(dist2(points[i], points[i + 1]))
+    return total
+
+
+NEAR_DIAMETERS = 1.5  # "near the trail": centre within this many diameters of a line
+
+
+def near_trail(points, diameter):
+    """How many times a circle lies near a line it does not belong to: for
+    every line of the trail, the circles other than its two ends whose centre
+    is within one and a half diameters of it, added over the lines."""
+    near2 = (NEAR_DIAMETERS * diameter) * (NEAR_DIAMETERS * diameter)
+    total = 0
+    for i in range(len(points) - 1):
+        for k in range(len(points)):
+            if k != i and k != i + 1 and \
+                    point_segment_dist2(points[k], points[i], points[i + 1]) < near2:
+                total += 1
+    return total
+
+
+def generate(seed, count, aspect, diameter, length_from=None, length_to=None):
     """Returns (points, attempts). Points are (x, y) in units of the sheet's
-    width: x in 0...1, y in 0...1/aspect. The trail visits them in order."""
+    width: x in 0...1, y in 0...1/aspect. The trail visits them in order.
+    With length_from and length_to, only a sheet whose trail length is
+    between them (both included) is accepted."""
     rng = SplitMix64(seed)
     height = 1.0 / aspect
     radius = diameter / 2.0
@@ -155,6 +188,12 @@ def generate(seed, count, aspect, diameter):
                 break
         if not clear:
             continue
+
+        # 5. The trail is as long as the test asks.
+        if length_from is not None:
+            length = trail_length(points)
+            if length < length_from or length > length_to:
+                continue
         return points, attempt
     raise ValueError("no sheet found")
 
@@ -176,26 +215,76 @@ def svg(points, aspect, diameter, labels=None):
 
 def vectors():
     cases = []
-    for seed, sheet, count, aspect, diameter in [
-        (1, 0, 8, 0.75, 0.1), (1, 1, 25, 0.75, 0.1), (1, 2, 8, 0.75, 0.1), (1, 3, 25, 0.75, 0.1),
-        (2026, 1, 25, 0.75, 0.1), (4294967295, 3, 25, 0.75, 0.1), (0, 0, 25, 0.75, 0.1),
-        (7, 1, 25, 0.6, 0.11), (7, 1, 25, 1.3333333333333333, 0.07), (99, 0, 2, 0.75, 0.1),
-        (12345, 1, 30, 0.75, 0.09),
+    for seed, sheet, count, aspect, diameter, band in [
+        (1, 0, 8, 0.75, 0.1, None), (1, 1, 25, 0.75, 0.1, None), (1, 2, 8, 0.75, 0.1, None),
+        (1, 3, 25, 0.75, 0.1, None), (0, 0, 25, 0.75, 0.1, None), (99, 0, 2, 0.75, 0.1, None),
+        (7, 1, 25, 0.6, 0.11, None), (7, 1, 25, 1.3333333333333333, 0.07, None), (12345, 1, 30, 0.75, 0.09, None),
+        # The bundled test: 25 circles, trail between 5.95 and 6.25.
+        (1, 1, 25, 0.75, 0.1, (5.95, 6.25)), (1, 3, 25, 0.75, 0.1, (5.95, 6.25)),
+        (2026, 1, 25, 0.75, 0.1, (5.95, 6.25)), (4294967295, 3, 25, 0.75, 0.1, (5.95, 6.25)),
+        # The bundled short form: 13 larger circles on a narrow sheet.
+        (1, 0, 6, 0.55, 0.19, None), (1, 1, 13, 0.55, 0.19, (4.71, 4.95)), (1, 3, 13, 0.55, 0.19, (4.71, 4.95)),
+        (2026, 3, 13, 0.55, 0.19, (4.71, 4.95)),
     ]:
         generator_seed = sheet_seed(seed, sheet)
-        points, attempts = generate(generator_seed, count, aspect, diameter)
-        cases.append({
+        if band:
+            points, attempts = generate(generator_seed, count, aspect, diameter, band[0], band[1])
+        else:
+            points, attempts = generate(generator_seed, count, aspect, diameter)
+        case = {
             "seed": seed, "sheet": sheet, "generatorSeed": str(generator_seed),
             "count": count, "aspectRatio": aspect, "circleDiameter": diameter,
+        }
+        if band:
+            case["trailLengthFrom"] = band[0]
+            case["trailLengthTo"] = band[1]
+        case.update({
             "attempts": attempts,
+            "trailLength": trail_length(points),
+            "nearTrail": near_trail(points, diameter),
             "points": [{"x": p[0], "y": p[1]} for p in points],
         })
+        cases.append(case)
     return {
-        "description": "Sheets of the generator untangle-1, computed by scripts/reference_layout.py. "
-                       "Coordinates are doubles printed with enough digits to read back exactly.",
-        "generator": "untangle-1",
+        "description": "Sheets of the generator untangle-2, computed by scripts/reference_layout.py. "
+                       "Coordinates and lengths are doubles printed with enough digits to read back exactly.",
+        "generator": "untangle-2",
         "cases": cases,
     }
+
+
+def survey(sheets, count, aspect, diameter, length_from=None, length_to=None):
+    """Makes `sheets` sheets (session seeds 0, 1, 2 ..., sheet 1) and prints
+    what a trailLength band is chosen from."""
+    lengths, near, attempts = [], [], []
+    for seed in range(sheets):
+        points, tried = generate(sheet_seed(seed, 1), count, aspect, diameter, length_from, length_to)
+        lengths.append(trail_length(points))
+        near.append(near_trail(points, diameter))
+        attempts.append(tried)
+    lengths.sort()
+    near.sort()
+
+    def at(values, share):
+        return values[min(len(values) - 1, int(share * len(values)))]
+
+    mean = sum(lengths) / len(lengths)
+    sd = math.sqrt(sum((x - mean) * (x - mean) for x in lengths) / (len(lengths) - 1)) if len(lengths) > 1 else 0.0
+    print("%d sheets of %d circles, aspect ratio %s, circle diameter %s%s" % (
+        sheets, count, aspect, diameter,
+        "" if length_from is None else ", trail length %s to %s" % (length_from, length_to)))
+    print("trail length (sheet widths): mean %.3f, standard deviation %.3f (%.1f%% of the mean)" % (mean, sd, 100.0 * sd / mean))
+    print("  5%%: %.3f   25%%: %.3f   median: %.3f   75%%: %.3f   95%%: %.3f" % (
+        at(lengths, 0.05), at(lengths, 0.25), at(lengths, 0.5), at(lengths, 0.75), at(lengths, 0.95)))
+    median = at(lengths, 0.5)
+    for width in (0.02, 0.025, 0.05):
+        inside = sum(1 for x in lengths if median * (1.0 - width) <= x <= median * (1.0 + width))
+        print("  within %.1f%% of the median (%.2f to %.2f): %.0f%% of the sheets" % (
+            100.0 * width, median * (1.0 - width), median * (1.0 + width), 100.0 * inside / len(lengths)))
+    print("circles near the trail: mean %.1f, 5%%: %d, median: %d, 95%%: %d" % (
+        sum(near) / len(near), at(near, 0.05), at(near, 0.5), at(near, 0.95)))
+    print("sheets tried for one that is kept: mean %.0f, most %d (limit %d)" % (
+        sum(attempts) / len(attempts), max(attempts), MAX_ATTEMPTS))
 
 
 if __name__ == "__main__":
@@ -203,14 +292,11 @@ if __name__ == "__main__":
         print(json.dumps(vectors(), indent=1))
     elif sys.argv[1] == "svg":
         seed, count, aspect, diameter = int(sys.argv[2]), int(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5])
-        points, attempts = generate(sheet_seed(seed, 1), count, aspect, diameter)
-        sys.stderr.write("attempts: %d\n" % attempts)
+        band = [float(v) for v in sys.argv[6:8]] if len(sys.argv) >= 8 else [None, None]
+        points, attempts = generate(sheet_seed(seed, 1), count, aspect, diameter, band[0], band[1])
+        sys.stderr.write("attempts: %d, trail length: %.4f, near the trail: %d\n" % (
+            attempts, trail_length(points), near_trail(points, diameter)))
         print(svg(points, aspect, diameter))
-    elif sys.argv[1] == "stats":
-        import time
-        worst = 0
-        start = time.time()
-        for seed in range(int(sys.argv[2])):
-            _, attempts = generate(sheet_seed(seed, 1), int(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]))
-            worst = max(worst, attempts)
-        print("worst attempts:", worst, "seconds:", round(time.time() - start, 1))
+    elif sys.argv[1] == "survey":
+        band = [float(v) for v in sys.argv[6:8]] if len(sys.argv) >= 8 else [None, None]
+        survey(int(sys.argv[2]), int(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), band[0], band[1])

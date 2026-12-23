@@ -1,8 +1,8 @@
 @screens
 Feature: Pictures of every screen
   Not a test of behaviour: walks through the app and keeps a picture of each
-  screen, to look at after a change. The sheets here are the real ones, with
-  25 circles. Run with: scripts/ci-test.sh tags screens
+  screen, to look at after a change. The sheets here are the real ones: 13
+  circles on a phone, 25 on an iPad. Run with: scripts/ci-test.sh tags screens
 
   Scenario: Every screen in English
     Given the app is launched in English

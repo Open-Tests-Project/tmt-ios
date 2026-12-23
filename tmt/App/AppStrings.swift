@@ -50,6 +50,9 @@ struct AppStrings {
     var participantCodePrompt: String
 
     // Settings
+    /// "{count} circles on each sheet".
+    var circlesOnEachSheet: String
+    var testFooter: String
     var answering: String
     var answeringFooter: String
     var inputTap: String
@@ -88,6 +91,7 @@ struct AppStrings {
     var appVersion: String
     var sheets: String
     var sheetSize: String
+    var circleSize: String
 
     /// The warranty disclaimer is part of the MIT License, so it stays in
     /// English as the licence is written.
@@ -143,12 +147,16 @@ struct AppStrings {
             "Every sheet is made anew. The printed sheets of the classic test are not used: the circles are placed by a published method from a number that is saved with the session, so a study can give everyone the same sheets or new ones each time.",
             "A mistake adds no penalty. It costs the time it takes to correct, as on paper.",
             "The clock runs from the moment a sheet appears to the last circle.",
+            "The sheets differ, but their trails are of nearly the same length, which is what most changes the time a sheet takes.",
+            "A phone gives a short form with 13 larger circles; an iPad the test with 25. They are two tests: a time on one says nothing about the other.",
         ],
         openSource: "Free and open source",
         sourceCode: "Source code on GitHub",
         licence: "Licence",
         participantCode: "Participant code",
         participantCodePrompt: "Code",
+        circlesOnEachSheet: "{count} circles on each sheet",
+        testFooter: "The short form has fewer and larger circles, for a phone's screen. The two are different tests: their times cannot be compared, and each saved session says which one it was.",
         answering: "How to answer",
         answeringFooter: "Drawing is closer to the paper test. Touching asks less of the hand.",
         inputTap: "Touching each circle",
@@ -184,7 +192,8 @@ struct AppStrings {
         device: "Device",
         appVersion: "App version",
         sheets: "Sheets",
-        sheetSize: "Sheet on screen")
+        sheetSize: "Sheet on screen",
+        circleSize: "Circle on screen")
 
     static let italian = AppStrings(
         start: "Inizia",
@@ -219,12 +228,16 @@ struct AppStrings {
             "Ogni foglio è nuovo. I fogli stampati del test classico non sono usati: i cerchi sono disposti con un metodo pubblicato a partire da un numero salvato con la sessione, così uno studio può dare a tutti gli stessi fogli o fogli nuovi ogni volta.",
             "Un errore non aggiunge penalità. Costa il tempo necessario a correggerlo, come su carta.",
             "Il tempo corre da quando il foglio compare fino all'ultimo cerchio.",
+            "I fogli sono diversi tra loro, ma i percorsi hanno quasi la stessa lunghezza, che è ciò che più cambia il tempo richiesto da un foglio.",
+            "Un telefono propone una forma breve con 13 cerchi più grandi; un iPad il test con 25. Sono due test diversi: un tempo ottenuto con l'uno non dice nulla sull'altro.",
         ],
         openSource: "Gratuita e open source",
         sourceCode: "Codice sorgente su GitHub",
         licence: "Licenza",
         participantCode: "Codice del partecipante",
         participantCodePrompt: "Codice",
+        circlesOnEachSheet: "{count} cerchi per foglio",
+        testFooter: "La forma breve ha meno cerchi, più grandi, per lo schermo di un telefono. Sono due test diversi: i loro tempi non sono confrontabili, e ogni sessione salvata dice quale dei due era.",
         answering: "Come rispondere",
         answeringFooter: "Tracciare è più vicino al test su carta. Toccare richiede meno alla mano.",
         inputTap: "Toccando ogni cerchio",
@@ -260,5 +273,6 @@ struct AppStrings {
         device: "Dispositivo",
         appVersion: "Versione dell'app",
         sheets: "Fogli",
-        sheetSize: "Foglio sullo schermo")
+        sheetSize: "Foglio sullo schermo",
+        circleSize: "Cerchio sullo schermo")
 }

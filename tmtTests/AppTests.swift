@@ -38,20 +38,71 @@ private func finishedRun(_ sheet: TrailSheet) -> TrailRun {
 
 @MainActor
 private func session(participant: String = "P-1", settings: TrailSessionRecord.Settings) throws -> SessionModel {
-    try SessionModel(definition: AppModel.bundledTest(), language: "en", participant: participant, settings: settings)
+    try SessionModel(definition: AppModel.bundledTests()[0], language: "en", participant: participant,
+                     settings: settings)
+}
+
+private func freshDefaults() -> UserDefaults {
+    let name = "tmt-tests-\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: name)!
+    defaults.removePersistentDomain(forName: name)
+    return defaults
 }
 
 @MainActor
 @Suite struct AppModelTests {
     @Test func speaksTheDeviceLanguageWhenTheTestHasIt() {
-        #expect(AppModel(preferredLanguages: ["it-IT", "en-US"]).language == "it")
-        #expect(AppModel(preferredLanguages: ["en-GB"]).language == "en")
+        #expect(AppModel(defaults: freshDefaults(), preferredLanguages: ["it-IT", "en-US"]).language == "it")
+        #expect(AppModel(defaults: freshDefaults(), preferredLanguages: ["en-GB"]).language == "en")
     }
 
     @Test func fallsBackToTheTestsDefaultLanguage() {
-        let model = AppModel(preferredLanguages: ["ja-JP"])
+        let model = AppModel(defaults: freshDefaults(), preferredLanguages: ["ja-JP"])
         #expect(model.language == model.definition.defaultLanguage)
         #expect(!model.title.isEmpty)
+    }
+
+    @Test func aPhoneStartsWithTheShortFormAndAnIPadWithTheFullTest() {
+        let phone = AppModel(defaults: freshDefaults(), isPhone: true, preferredLanguages: ["en"])
+        #expect(phone.testID == AppModel.shortTestID)
+        #expect(phone.definition.parts.map(\.targets) == [13, 13])
+        #expect(phone.title == "Trail making, short form")
+
+        let pad = AppModel(defaults: freshDefaults(), isPhone: false, preferredLanguages: ["en"])
+        #expect(pad.testID == AppModel.fullTestID)
+        #expect(pad.definition.parts.map(\.targets) == [25, 25])
+        #expect(pad.tests.map(\.id) == [AppModel.fullTestID, AppModel.shortTestID])
+    }
+
+    @Test func theResearchersChoiceOfTestIsRemembered() {
+        let defaults = freshDefaults()
+        let phone = AppModel(defaults: defaults, isPhone: true, preferredLanguages: ["it"])
+        phone.testID = AppModel.fullTestID
+        #expect(phone.definition.id == AppModel.fullTestID)
+        #expect(AppModel(defaults: defaults, isPhone: true, preferredLanguages: ["it"]).testID == AppModel.fullTestID)
+        // A choice that names no test of this app is ignored.
+        defaults.set("another-test", forKey: "test")
+        #expect(AppModel(defaults: defaults, isPhone: true, preferredLanguages: ["it"]).testID == AppModel.shortTestID)
+    }
+
+    @Test func theSizeOfTheScreenComesFromWhatIsPublishedAboutTheDevice() {
+        // An 11-inch iPad: 264 pixels to the inch, two to the point.
+        #expect(ScreenDensity.of(model: "iPad16,3", isPad: true, isPhone: false, scale: 2, nativeScale: 2)
+            == ScreenDensity(pointsPerInch: 132, basis: .deviceType))
+        // A phone with three pixels to the point; a zoomed display has more pixels to the point.
+        let phone = ScreenDensity.of(model: "iPhone17,1", isPad: false, isPhone: true, scale: 3, nativeScale: 3)
+        #expect(phone?.basis == .deviceType && abs(phone!.pointsPerInch - 153.33) < 0.01)
+        let zoomed = ScreenDensity.of(model: "iPhone17,1", isPad: false, isPhone: true, scale: 3, nativeScale: 3.65625)
+        #expect(abs(zoomed!.pointsPerInch - 125.81) < 0.01)
+        #expect(ScreenDensity.of(model: "iPhone14,6", isPad: false, isPhone: true, scale: 2, nativeScale: 2)?
+            .pointsPerInch == 163)
+        // The mini models differ from their kind and are looked up.
+        #expect(ScreenDensity.of(model: "iPad14,1", isPad: true, isPhone: false, scale: 2, nativeScale: 2)
+            == ScreenDensity(pointsPerInch: 163, basis: .knownModel))
+        #expect(ScreenDensity.of(model: "iPhone14,4", isPad: false, isPhone: true, scale: 3, nativeScale: 3)?
+            .basis == .knownModel)
+        // Another kind of device: no guess.
+        #expect(ScreenDensity.of(model: "Mac16,1", isPad: false, isPhone: false, scale: 2, nativeScale: 2) == nil)
     }
 
     @Test func theAppTextsFillTheirPlaceholders() {
@@ -188,7 +239,13 @@ private func session(participant: String = "P-1", settings: TrailSessionRecord.S
         #expect(session.step == .finished)
         #expect(session.runs.count == 4)
 
-        let record = session.record(environment: environment)
+        session.sheetWidthPoints = 700
+        let record = session.record(environment: environment,
+                                    density: ScreenDensity(pointsPerInch: 132, basis: .deviceType))
+        #expect(record.display.circleDiameterMm == 13.5)
+        #expect(session.record(environment: environment).display.circleDiameterMm == nil)
+        #expect(record.test.id == AppModel.fullTestID)
+        #expect(record.sheets.filter { !$0.sheet.isPractice }.allSatisfy { $0.sheet.trailLengthBand != nil })
         #expect(record.participant == "P-1")
         #expect(record.settings.seed == 7)
         #expect(record.summary.parts.map(\.id) == ["A", "B"])

@@ -111,7 +111,9 @@ final class SessionModel {
     /// Whether anything was done that is worth saving.
     var hasData: Bool { !runs.isEmpty }
 
-    func record(environment: RunEnvironment) -> TrailSessionRecord {
+    /// - Parameter density: the screen's points per inch, when known, for the
+    ///   sizes in millimetres.
+    func record(environment: RunEnvironment, density: ScreenDensity? = nil) -> TrailSessionRecord {
         TrailSessionRecord(
             runs: runs, participant: participant.trimmingCharacters(in: .whitespacesAndNewlines),
             startedAt: startedAt, finishedAt: finishedAt ?? Date(),
@@ -119,7 +121,8 @@ final class SessionModel {
                         language: language),
             settings: settings,
             display: .init(sheetWidthPoints: sheetWidthPoints, circleDiameter: definition.sheet.circleDiameter,
-                           aspectRatio: definition.sheet.aspectRatio),
+                           aspectRatio: definition.sheet.aspectRatio, pointsPerInch: density?.pointsPerInch,
+                           densityBasis: density?.basis),
             environment: environment)
     }
 }

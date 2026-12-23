@@ -103,6 +103,10 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
             public var completed: Bool
             public var totalMs: Double?
             public var mistakes: Int
+            /// The sheet's trail length, in sheet widths, and how crowded its
+            /// trail is (see `TrailSheet`): what to adjust for when sheets differ.
+            public var trailLength: Double
+            public var nearTrail: Int
         }
 
         public var parts: [Part]
@@ -112,16 +116,41 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
         public var ratio: Double?
     }
 
-    /// The size of the sheet on the screen, in points, and of one circle.
+    /// The size of the sheet on the screen and of one circle: in points, and
+    /// in millimetres when the screen's density is known.
     public struct Display: Codable, Sendable, Equatable {
+        /// Where the screen's density comes from.
+        public enum DensityBasis: String, Codable, Sendable {
+            /// Looked up for this device model.
+            case knownModel = "known-model"
+            /// The usual density of this kind of device; a new kind of device
+            /// may differ. The device model is saved, so it can be checked.
+            case deviceType = "device-type"
+        }
+
         public var sheetWidthPoints: Double
         public var sheetHeightPoints: Double
         public var circleDiameterPoints: Double
+        /// Points per inch of the screen as it was set up (display zoom changes it).
+        public var pointsPerInch: Double?
+        public var densityBasis: DensityBasis?
+        public var sheetWidthMm: Double?
+        public var sheetHeightMm: Double?
+        public var circleDiameterMm: Double?
 
-        public init(sheetWidthPoints: Double, circleDiameter: Double, aspectRatio: Double) {
+        public init(sheetWidthPoints: Double, circleDiameter: Double, aspectRatio: Double,
+                    pointsPerInch: Double? = nil, densityBasis: DensityBasis? = nil) {
             self.sheetWidthPoints = sheetWidthPoints
             self.sheetHeightPoints = sheetWidthPoints / aspectRatio
             self.circleDiameterPoints = sheetWidthPoints * circleDiameter
+            if let pointsPerInch, pointsPerInch > 0, let densityBasis {
+                func millimetres(_ points: Double) -> Double { (points / pointsPerInch * 25.4 * 10).rounded() / 10 }
+                self.pointsPerInch = pointsPerInch
+                self.densityBasis = densityBasis
+                self.sheetWidthMm = millimetres(sheetWidthPoints)
+                self.sheetHeightMm = millimetres(sheetHeightPoints)
+                self.circleDiameterMm = millimetres(circleDiameterPoints)
+            }
         }
     }
 
@@ -142,7 +171,8 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
 
         let parts = sheets.filter { !$0.sheet.isPractice }.map {
             Summary.Part(id: $0.sheet.partID, completed: $0.result.completed, totalMs: $0.result.totalMs,
-                         mistakes: $0.result.mistakes)
+                         mistakes: $0.result.mistakes, trailLength: $0.sheet.trailLength,
+                         nearTrail: $0.sheet.nearTrail)
         }
         var difference: Double?
         var ratio: Double?
@@ -206,25 +236,28 @@ extension TrailSessionRecord {
     public static let sessionColumns = [
         "session_id", "participant", "test_id", "test_version", "language", "started_at", "finished_at",
         "duration_s", "input", "seed", "seed_fixed",
-        "part_1", "part_1_completed", "part_1_total_ms", "part_1_mistakes",
-        "part_2", "part_2_completed", "part_2_total_ms", "part_2_mistakes",
+        "part_1", "part_1_completed", "part_1_total_ms", "part_1_mistakes", "part_1_trail_length", "part_1_near_trail",
+        "part_2", "part_2_completed", "part_2_total_ms", "part_2_mistakes", "part_2_trail_length", "part_2_near_trail",
         "difference_ms", "ratio",
         "marks_reached", "sound_on_mistake", "sound_on_reached", "vibration_on_mistake", "result_shown",
         "sheet_width_pt", "sheet_height_pt", "circle_diameter_pt",
+        "sheet_width_mm", "sheet_height_mm", "circle_diameter_mm", "density_basis",
         "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
         "test_file_sha256",
     ]
 
     public static let targetColumns = [
         "session_id", "participant", "test_id", "test_version", "language", "started_at", "input",
-        "part", "practice", "sheet", "generator", "seed",
+        "part", "practice", "sheet", "generator", "seed", "trail_length", "near_trail",
         "position", "label", "x", "y", "distance",
         "reached_ms", "segment_ms", "mistakes_before",
     ]
 
     /// One row per session. The columns `part_1…` and `part_2…` hold the first
     /// two parts of the test (A and B in the standard test); a test with more
-    /// parts has them all in the JSON file and in the targets file.
+    /// parts has them all in the JSON file and in the targets file. The
+    /// lengths are in sheet widths; the sizes in millimetres are empty when
+    /// the screen's density is not known.
     public static func sessionsCSV(_ records: [TrailSessionRecord]) -> String {
         var rows = [sessionColumns]
         for record in records.sorted(by: { $0.startedAt < $1.startedAt }) {
@@ -239,9 +272,10 @@ extension TrailSessionRecord {
             for index in 0..<2 {
                 if record.summary.parts.indices.contains(index) {
                     let part = record.summary.parts[index]
-                    row += [part.id, CSV.flag(part.completed), CSV.number(part.totalMs, decimals: 1), String(part.mistakes)]
+                    row += [part.id, CSV.flag(part.completed), CSV.number(part.totalMs, decimals: 1), String(part.mistakes),
+                            CSV.number(part.trailLength, decimals: 4), String(part.nearTrail)]
                 } else {
-                    row += ["", "", "", ""]
+                    row += ["", "", "", "", "", ""]
                 }
             }
             row += [
@@ -251,6 +285,10 @@ extension TrailSessionRecord {
                 CSV.number(record.display.sheetWidthPoints, decimals: 1),
                 CSV.number(record.display.sheetHeightPoints, decimals: 1),
                 CSV.number(record.display.circleDiameterPoints, decimals: 1),
+                CSV.number(record.display.sheetWidthMm, decimals: 1),
+                CSV.number(record.display.sheetHeightMm, decimals: 1),
+                CSV.number(record.display.circleDiameterMm, decimals: 1),
+                record.display.densityBasis?.rawValue ?? "",
                 environment.deviceModel, environment.system, environment.systemVersion,
                 CSV.number(environment.displayHz, decimals: 0), environment.appVersion, environment.appBuild,
                 record.test.fileSHA256 ?? "",
@@ -281,7 +319,7 @@ extension TrailSessionRecord {
                         record.id.uuidString, record.participant, record.test.id, record.test.version,
                         record.test.language, Timestamp.string(record.startedAt), record.settings.input.rawValue,
                         sheet.partID, CSV.flag(sheet.isPractice), String(sheet.sheetIndex), sheet.generator,
-                        String(sheet.seed),
+                        String(sheet.seed), CSV.number(sheet.trailLength, decimals: 4), String(sheet.nearTrail),
                         String(index + 1), target.label, CSV.number(target.x, decimals: 4),
                         CSV.number(target.y, decimals: 4), CSV.number(distance, decimals: 4),
                         CSV.number(reached, decimals: 1), CSV.number(segment, decimals: 1),

@@ -22,8 +22,8 @@
     }
   },
   "parts": [
-    { "id": "A", "series": ["numbers"], "targets": 25, "practiceTargets": 8 },
-    { "id": "B", "series": ["numbers", "letters"], "targets": 25, "practiceTargets": 8 }
+    { "id": "A", "series": ["numbers"], "targets": 25, "practiceTargets": 8, "trailLength": { "from": 5.95, "to": 6.25 } },
+    { "id": "B", "series": ["numbers", "letters"], "targets": 25, "practiceTargets": 8, "trailLength": { "from": 5.95, "to": 6.25 } }
   ],
   "sheet": {
     "aspectRatio": 0.75,

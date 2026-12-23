@@ -24,13 +24,15 @@ enum UITestSupport {
 
     /// The definition a session should run. With the launch argument
     /// `-UITestShortSession YES` every sheet has 4 circles (and the practice
-    /// sheets 3), so a UI test can play a whole session quickly.
+    /// sheets 3), so a UI test can play a whole session quickly. Such sheets
+    /// have short trails, so the test's band for the trail's length is dropped.
     static func definitionForSession(_ definition: TrailDefinition) -> TrailDefinition {
         #if DEBUG
         guard UserDefaults.standard.bool(forKey: "UITestShortSession") else { return definition }
         var short = definition
         for index in short.parts.indices {
             short.parts[index].targets = 4
+            short.parts[index].trailLength = nil
             if short.parts[index].practiceTargets > 0 { short.parts[index].practiceTargets = 3 }
         }
         return short

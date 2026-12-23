@@ -33,7 +33,7 @@ struct SessionView: View {
         .onChange(of: session.step) { _, step in
             guard step == .finished else { return }
             if session.hasData {
-                let record = session.record(environment: .current)
+                let record = session.record(environment: .current, density: .current)
                 self.record = record
                 research.save(record)
             } else {

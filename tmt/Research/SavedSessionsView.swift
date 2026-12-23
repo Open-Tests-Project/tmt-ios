@@ -143,6 +143,10 @@ struct SessionDetailView: View {
                 LabeledContent(environment.system, value: environment.systemVersion)
                 LabeledContent(strings.sheetSize,
                                value: "\(Int(record.display.sheetWidthPoints)) × \(Int(record.display.sheetHeightPoints)) pt")
+                if let millimetres = record.display.circleDiameterMm {
+                    LabeledContent(strings.circleSize, value: millimetres.formatted(
+                        .number.precision(.fractionLength(1)).locale(Locale(identifier: record.test.language))) + " mm")
+                }
                 LabeledContent(strings.appVersion, value: "\(environment.appVersion) (\(environment.appBuild))")
             }
         }

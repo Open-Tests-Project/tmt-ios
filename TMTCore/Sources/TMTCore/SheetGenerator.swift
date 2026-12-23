@@ -25,7 +25,7 @@ public struct SheetPoint: Codable, Sendable, Equatable {
 /// and the same seed always gives the same sheet, so a study can give everyone
 /// the same one or a different one at each session.
 ///
-/// The method, `untangle-1`:
+/// The method, `untangle-2`:
 /// 1. Throw the circles: random points, each kept when its centre is at least
 ///    one and a half diameters from those already kept. The order in which
 ///    they are kept is the first trail.
@@ -35,21 +35,27 @@ public struct SheetPoint: Codable, Sendable, Equatable {
 ///    trail between them. Every reversal shortens the trail, so this ends.
 /// 4. Start again unless every line passes at least three quarters of a
 ///    diameter from the centre of each circle it does not join.
+/// 5. When the test asks for a trail of a given length, start again unless
+///    the trail's length is inside that band.
 ///
-/// It gives up after 3,000 sheets, or after 50 in a row whose circles could
+/// It gives up after 20,000 sheets, or after 50 in a row whose circles could
 /// not even be placed.
 ///
-/// So a sheet has no crossing lines, and a straight line from one circle to
-/// the next touches no other circle. Only additions, multiplications,
-/// divisions and comparisons of doubles are used, so the result is the same
-/// on every platform; `scripts/reference_layout.py` is a second
+/// So a sheet has no crossing lines, a straight line from one circle to the
+/// next touches no other circle, and the sheets of a test that sets a band
+/// have trails of nearly the same length: the property of a sheet best known
+/// to change the time it takes. Only additions, multiplications, divisions,
+/// square roots and comparisons of doubles are used, so the result is the
+/// same on every platform; `scripts/reference_layout.py` is a second
 /// implementation and the tests compare the two.
 public enum SheetGenerator {
     /// Saved with every sheet. A change to the method gets a new name.
-    public static let name = "untangle-1"
+    public static let name = "untangle-2"
 
     static let maximumThrows = 4000
-    static let maximumAttempts = 3000
+    static let maximumAttempts = 20000
+    /// "Near the trail" means a centre within this many diameters of a line.
+    public static let nearTrailDiameters = 1.5
     /// Attempts in a row whose circles could not even be placed: the sheet is too crowded.
     static let maximumCrowded = 50
 
@@ -77,8 +83,10 @@ public enum SheetGenerator {
     /// - Parameters:
     ///   - aspectRatio: the sheet's width divided by its height.
     ///   - circleDiameter: in units of the sheet's width.
-    public static func points(seed: UInt64, count: Int, aspectRatio: Double,
-                              circleDiameter: Double) throws -> (points: [SheetPoint], attempts: Int) {
+    ///   - trailLength: when given, only a sheet whose trail length is inside
+    ///     this band is accepted.
+    public static func points(seed: UInt64, count: Int, aspectRatio: Double, circleDiameter: Double,
+                              trailLength: ClosedRange<Double>? = nil) throws -> (points: [SheetPoint], attempts: Int) {
         var generator = SeededGenerator(seed: seed)
         let height = 1.0 / aspectRatio
         let radius = circleDiameter / 2.0
@@ -143,9 +151,36 @@ public enum SheetGenerator {
                     }
                 }
             }
+
+            // 5. The trail is as long as the test asks.
+            if let trailLength, !trailLength.contains(self.trailLength(of: points)) { continue }
             return (points, attempt)
         }
         throw GeneratorError.noSheetFound
+    }
+
+    /// The length of the straight lines from the first circle to the last,
+    /// added in order, in units of the sheet's width.
+    public static func trailLength(of points: [SheetPoint]) -> Double {
+        var total = 0.0
+        for i in 0..<max(0, points.count - 1) {
+            total += points[i].squaredDistance(to: points[i + 1]).squareRoot()
+        }
+        return total
+    }
+
+    /// How crowded the trail is: for every line of the trail, the circles
+    /// other than its two ends whose centre is within one and a half diameters
+    /// of the line, added over the lines. A circle near two lines counts twice.
+    public static func nearTrail(_ points: [SheetPoint], circleDiameter: Double) -> Int {
+        let near2 = (nearTrailDiameters * circleDiameter) * (nearTrailDiameters * circleDiameter)
+        var total = 0
+        for i in 0..<max(0, points.count - 1) {
+            for k in 0..<points.count where k != i && k != i + 1 {
+                if squaredDistance(from: points[k], toSegment: points[i], points[i + 1]) < near2 { total += 1 }
+            }
+        }
+        return total
     }
 
     static func squaredDistance(from p: SheetPoint, toSegment a: SheetPoint, _ b: SheetPoint) -> Double {

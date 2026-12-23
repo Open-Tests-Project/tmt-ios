@@ -66,6 +66,23 @@ extension Cucumber: @retroactive StepImplementation {
             return element.exists && element.isHittable
         }
 
+        /// Chooses a row near the top of the settings, which may have been
+        /// scrolled away: a form drops the rows that leave the screen, and a
+        /// row half under the bar counts as touchable while the touch lands
+        /// on the bar. So scroll back until the row is there and the touch takes.
+        func select(_ row: XCUIElement) -> Bool {
+            var swipes = 0
+            while swipes < 8 {
+                if row.waitForExistence(timeout: 1), row.isHittable {
+                    row.tap()
+                    if row.isSelected { return true }
+                }
+                app.swipeDown()
+                swipes += 1
+            }
+            return false
+        }
+
         func flip(_ identifier: String, to value: String) {
             let toggle = app.switches[identifier]
             XCTAssertTrue(reveal(toggle), "no switch \(identifier)")
@@ -195,17 +212,50 @@ extension Cucumber: @retroactive StepImplementation {
             XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 5))
         }
 
+        // The two tests are rows of the settings' first section.
+        func choose(test id: String) {
+            XCTAssertTrue(select(app.buttons["test-\(id)"]), "the test \(id) was not selected")
+        }
+
+        /// The test a device of this kind starts with, and its English name.
+        var usualTest: (id: String, name: String) {
+            UIDevice.current.userInterfaceIdiom == .phone
+                ? ("trail-making-short", "Trail making, short form") : ("trail-making", "Trail making")
+        }
+
+        When("I choose the test with 25 circles") { _, _ in
+            choose(test: "trail-making")
+        }
+
+        When("I choose the short form") { _, _ in
+            choose(test: "trail-making-short")
+        }
+
+        Then("the start screen names the test that suits this screen") { _, _ in
+            XCTAssertTrue(app.staticTexts[usualTest.name].firstMatch.waitForExistence(timeout: 10),
+                          "the start screen is not titled \(usualTest.name)")
+        }
+
+        Then("the start screen is titled {string}") { match, _ in
+            let title = try match.first(\.string)
+            XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 10),
+                          "the start screen is not titled \(title)")
+        }
+
+        Then("the settings have the test that suits this screen selected") { _, _ in
+            let usual = app.buttons["test-\(usualTest.id)"]
+            XCTAssertTrue(reveal(usual), "no row for the test \(usualTest.id)")
+            XCTAssertTrue(usual.isSelected, "\(usualTest.id) is not the selected test")
+            let other = usualTest.id == "trail-making" ? "trail-making-short" : "trail-making"
+            XCTAssertFalse(app.buttons["test-\(other)"].isSelected, "both tests are selected")
+        }
+
+        Then("the sheet has {int} circles") { match, _ in
+            XCTAssertEqual(circleCount(), try match.first(\.int))
+        }
+
         When("I choose to answer by touching each circle") { _, _ in
-            let option = app.buttons["inputTap"].firstMatch
-            XCTAssertTrue(option.waitForExistence(timeout: 5))
-            // The settings may have been scrolled: bring the option back.
-            var swipes = 0
-            while !option.isHittable, swipes < 6 {
-                app.swipeDown()
-                swipes += 1
-            }
-            option.tap()
-            XCTAssertTrue(option.isSelected, "touching was not chosen")
+            XCTAssertTrue(select(app.buttons["inputTap"].firstMatch), "touching was not chosen")
         }
 
         When("I turn on research mode") { _, _ in
@@ -391,7 +441,13 @@ extension Cucumber: @retroactive StepImplementation {
             let text = try match.first(\.string)
             let found = app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text)).firstMatch
-            XCTAssertTrue(found.waitForExistence(timeout: 10), "the session's page does not show: \(text)")
+            // The page is a list: its last rows exist only once they are scrolled to.
+            var swipes = 0
+            while !found.waitForExistence(timeout: 3), swipes < 4 {
+                app.swipeUp()
+                swipes += 1
+            }
+            XCTAssertTrue(found.exists, "the session's page does not show: \(text)")
         }
 
         // The system share sheet, with the three exported files.

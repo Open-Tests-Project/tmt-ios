@@ -5,7 +5,7 @@ Feature: The start screen and the page about the test
 
   Scenario: The start screen in English
     Given the app is launched in English
-    Then I see the text "Trail making"
+    Then the start screen names the test that suits this screen
     And the start button says "Start"
     And the start screen does not show research mode
 

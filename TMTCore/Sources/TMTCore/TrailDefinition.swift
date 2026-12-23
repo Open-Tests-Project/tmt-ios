@@ -67,13 +67,34 @@ public struct TrailDefinition: Codable, Sendable, Equatable {
         public var targets: Int
         /// Circles on the practice sheet shown before it; 0 for no practice.
         public var practiceTargets: Int
+        /// When given, every timed sheet of the part has a trail whose length
+        /// is inside this band. Parts that are to be compared (A and B) should
+        /// have the same band.
+        public var trailLength: LengthBand?
 
-        public init(id: String, series: [String], targets: Int, practiceTargets: Int) {
+        public init(id: String, series: [String], targets: Int, practiceTargets: Int,
+                    trailLength: LengthBand? = nil) {
             self.id = id
             self.series = series
             self.targets = targets
             self.practiceTargets = practiceTargets
+            self.trailLength = trailLength
         }
+    }
+
+    /// The shortest and the longest trail a sheet may have, both included, in
+    /// units of the sheet's width. The length is that of the straight lines
+    /// from the first circle to the last.
+    public struct LengthBand: Codable, Sendable, Equatable {
+        public var from: Double
+        public var to: Double
+
+        public init(from: Double, to: Double) {
+            self.from = from
+            self.to = to
+        }
+
+        var range: ClosedRange<Double>? { from <= to ? from...to : nil }
     }
 
     public struct SheetRules: Codable, Sendable, Equatable {
@@ -150,9 +171,12 @@ extension TrailDefinition {
         return (0..<count).map { lists[$0 % lists.count][$0 / lists.count] }
     }
 
-    /// The instruction text with its placeholders filled in.
+    /// The instruction text with its placeholders filled in. `{sequence}` is
+    /// the start of the trail: up to six labels, and never the last two, so
+    /// that "… and so on, up to …" still has somewhere to go.
     public static func fill(_ text: String, labels: [String]) -> String {
-        text.replacingOccurrences(of: "{sequence}", with: labels.prefix(6).joined(separator: ", "))
+        let shown = min(6, max(2, labels.count - 2))
+        return text.replacingOccurrences(of: "{sequence}", with: labels.prefix(shown).joined(separator: ", "))
             .replacingOccurrences(of: "{first}", with: labels.first ?? "")
             .replacingOccurrences(of: "{last}", with: labels.last ?? "")
     }
@@ -184,7 +208,9 @@ extension TrailDefinition {
         case emptyText(language: String, text: String)
         case sheetShapeOutOfRange
         case circleSizeOutOfRange
+        case trailLengthOutOfOrder(part: String)
         case sheetCannotBeMade(part: String, targets: Int)
+        case trailLengthCannotBeMet(part: String)
 
         public var description: String {
             switch self {
@@ -223,8 +249,12 @@ extension TrailDefinition {
                 "The sheet's aspectRatio must be between 0.5 and 2."
             case .circleSizeOutOfRange:
                 "The sheet's circleDiameter must be between 0.04 and 0.2 of its width."
+            case let .trailLengthOutOfOrder(part):
+                "The trailLength of part \(part) needs a positive \"from\" that is not larger than its \"to\"."
             case let .sheetCannotBeMade(part, targets):
                 "A sheet with \(targets) circles of this size cannot be made (part \(part)): use fewer or smaller circles."
+            case let .trailLengthCannotBeMet(part):
+                "No sheet of part \(part) has a trail inside its trailLength band, or too few have: widen the band or move it (scripts/reference_layout.py survey prints the lengths of many sheets)."
             }
         }
     }
@@ -331,15 +361,32 @@ extension TrailDefinition {
                     if !found.contains(problem) { found.append(problem) }
                 } catch {}
             }
+            var bandIsSound = true
+            if let band = part.trailLength, !(band.from > 0 && band.from <= band.to) {
+                found.append(.trailLengthOutOfOrder(part: part.id))
+                bandIsSound = false
+            }
             // One sheet of each size is made, to learn now and not in front
-            // of a participant that the circles do not fit.
+            // of a participant that the circles do not fit; and three sheets
+            // inside the band, to learn the same about the band.
             if sheetIsSound, part.targets >= 2 {
-                for count in Set([part.targets, part.practiceTargets]) where count >= 2 {
+                var fits = true
+                for count in Set([part.targets, part.practiceTargets]).sorted() where count >= 2 {
                     let seed = SheetGenerator.sheetSeed(seed: 0, sheet: 0)
                     if (try? SheetGenerator.points(seed: seed, count: count, aspectRatio: sheet.aspectRatio,
                                                    circleDiameter: sheet.circleDiameter)) == nil {
                         found.append(.sheetCannotBeMade(part: part.id, targets: count))
+                        if count == part.targets { fits = false }
                     }
+                }
+                if fits, bandIsSound, let band = part.trailLength {
+                    let met = (0..<3).allSatisfy { sheet in
+                        (try? SheetGenerator.points(
+                            seed: SheetGenerator.sheetSeed(seed: 0, sheet: sheet), count: part.targets,
+                            aspectRatio: self.sheet.aspectRatio, circleDiameter: self.sheet.circleDiameter,
+                            trailLength: band.range)) != nil
+                    }
+                    if !met { found.append(.trailLengthCannotBeMet(part: part.id)) }
                 }
             }
         }
@@ -350,7 +397,10 @@ extension TrailDefinition {
 // MARK: - Bundled tests
 
 extension TrailDefinition {
-    public static let bundledIDs = ["trail-making"]
+    /// The full test, with 25 circles on each sheet, and the short form with
+    /// 13 larger ones for small screens. They are two tests: their times
+    /// cannot be compared.
+    public static let bundledIDs = ["trail-making", "trail-making-short"]
 
     public static func bundled(_ id: String) throws -> TrailDefinition {
         guard let url = Bundle.module.url(forResource: id, withExtension: "json") else {

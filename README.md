@@ -24,6 +24,16 @@ What it does differently from a paper sheet, and from the Android app:
 - **Every sheet is generated**, from a seed that is saved with the session. A
   study can give everyone the same sheets or new ones at every session, so a
   retest is not the same sheet. No printed sheet is copied.
+- **Sheets differ, their trails hardly do**: every timed sheet has a trail
+  whose length is within 2.5% of the same value, because the length of the
+  trail is what is best known to change the time a sheet takes. The length
+  and a measure of how crowded the trail is are saved with every sheet.
+- **Two tests, by the size of the screen**: 25 circles on an iPad, where a
+  circle is about 15 mm across; a short form with 13 larger circles on an
+  iPhone, where the 25-circle sheet would give circles of about 6.5 mm. A
+  researcher can choose either on any device. They have two names and their
+  times cannot be compared. Every session saves the size of its circles in
+  millimetres.
 - **Two ways to answer**: touching each circle, or drawing one line through
   them without lifting the finger.
 - **Everything is timed in milliseconds and saved**: when each circle was

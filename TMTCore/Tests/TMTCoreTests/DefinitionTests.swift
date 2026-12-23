@@ -13,6 +13,25 @@ func standard() throws -> TrailDefinition { try TrailDefinition.bundled("trail-m
     let definition = try standard()
     #expect(definition.languages == ["en", "it"])
     #expect(definition.parts.map(\.id) == ["A", "B"])
+    #expect(definition.parts.map(\.targets) == [25, 25])
+}
+
+@Test func theShortFormIsATestOfItsOwn() throws {
+    let short = try TrailDefinition.bundled("trail-making-short")
+    let full = try standard()
+    #expect(short.id != full.id && short.displayName(in: "en") != full.displayName(in: "en"))
+    #expect(short.parts.map(\.targets) == [13, 13] && short.parts.map(\.practiceTargets) == [6, 6])
+    // Larger circles on a narrower sheet.
+    #expect(short.sheet.circleDiameter > 1.8 * full.sheet.circleDiameter)
+    #expect(short.sheet.aspectRatio < full.sheet.aspectRatio)
+    #expect(try short.labels(for: short.parts[1], count: 13, language: "en").suffix(3) == ["6", "F", "7"])
+    // The same instructions, with the short sheets' own labels.
+    #expect(short.texts["en"]!.parts == full.texts["en"]!.parts)
+    let practice = try short.labels(for: short.parts[1], count: 6, language: "en")
+    #expect(TrailDefinition.fill(short.texts["en"]!.parts["B"]!.practice, labels: practice)
+        .contains("1, A, 2, B and so on, up to C."))
+    let plan = try TrailPlan(definition: short, language: "it", seed: 11)
+    #expect(plan.sheets.map(\.targets.count) == [6, 13, 6, 13])
 }
 
 @Test func partATakesNumbersAndPartBTakesNumbersAndLettersInTurn() throws {
@@ -35,6 +54,9 @@ func standard() throws -> TrailDefinition { try TrailDefinition.bundled("trail-m
     let text = TrailDefinition.fill(definition.texts["en"]!.parts["B"]!.practice, labels: labels)
     #expect(text.contains("1, A, 2, B, 3, C and so on, up to D."))
     #expect(!text.contains("{"))
+    // A short sheet names fewer labels, never its last two.
+    #expect(TrailDefinition.fill("{sequence} … {last}", labels: ["1", "2", "3", "4"]) == "1, 2 … 4")
+    #expect(TrailDefinition.fill("{sequence} … {last}", labels: ["1", "2"]) == "1, 2 … 2")
 }
 
 @Test func theParticipantsLanguageIsChosen() throws {
@@ -87,6 +109,11 @@ func standard() throws -> TrailDefinition { try TrailDefinition.bundled("trail-m
     #expect(problems { $0.sheet.circleDiameter = 0.5 } == [.circleSizeOutOfRange])
     #expect(problems { $0.sheet.circleDiameter = 0.2 }
         == [.sheetCannotBeMade(part: "A", targets: 25), .sheetCannotBeMade(part: "B", targets: 25)])
+    #expect(problems { $0.parts[0].trailLength = .init(from: 6.3, to: 6.1) } == [.trailLengthOutOfOrder(part: "A")])
+    #expect(problems { $0.parts[0].trailLength = .init(from: 0, to: 6.1) } == [.trailLengthOutOfOrder(part: "A")])
+    #expect(problems { $0.parts[1].trailLength = .init(from: 12, to: 13) } == [.trailLengthCannotBeMet(part: "B")])
+    // A band is not required.
+    #expect(problems { $0.parts[0].trailLength = nil; $0.parts[1].trailLength = nil }.isEmpty)
     // A part without practice needs no practice text.
     #expect(problems { $0.parts[0].practiceTargets = 0; $0.texts["en"]!.parts["A"]!.practice = "" }.isEmpty)
     for problem in problems({ $0.parts[1].targets = 27; $0.sheet.aspectRatio = 3; $0.id = "" }) {
