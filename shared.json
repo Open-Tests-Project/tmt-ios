@@ -1,11 +1,11 @@
 {
   "repository": "open-tests-spec",
-  "commit": "d6f82274231e178ed92b5c3d5bc7ea9a3addf542",
+  "commit": "eb0221fdaf179168f7fb26650b14a3ed21134561",
   "files": [
     {
       "from": "trail-making/spec.md",
       "to": "TMTCore/SPEC.md",
-      "sha256": "75121aaacf66d8d3532b6888915e4f3b36f155dcf56b6d2250de7cd4e74ae8c6"
+      "sha256": "612c47e0e3c789fcb0a670811b0b03ae6be844e3c4eb1c066e672dc9d29e66e2"
     },
     {
       "from": "trail-making/definitions/trail-making.json",
@@ -23,9 +23,34 @@
       "sha256": "8ddfbbdb810ce199f5939ccc31542419f7292b7e9ee183e5cfa8659eefe06552"
     },
     {
+      "from": "trail-making/cases/definition-cases.json",
+      "to": "TMTCore/Tests/TMTCoreTests/Resources/definition-cases.json",
+      "sha256": "e1efe7ce370a606cc906c87675b8132e162be81fd8ecba3f7e04f12b7f328833"
+    },
+    {
       "from": "trail-making/reference/reference_layout.py",
       "to": "scripts/reference_layout.py",
       "sha256": "f0d1509db251487144aef5d882cb16db7dd47b9ba61fa7ca150ac19031d2d85f"
+    },
+    {
+      "from": "trail-making/export/sessions.json",
+      "to": "TMTCore/Tests/TMTCoreTests/Resources/export-sessions.json",
+      "sha256": "91a302ebf435a4098afdb7cb0bf177236f415eb08a58caec5c6df632330edc79"
+    },
+    {
+      "from": "trail-making/export/sessions.csv",
+      "to": "TMTCore/Tests/TMTCoreTests/Resources/export-sessions.csv",
+      "sha256": "fbe3d7ae3fd90174186378dfcb7ec39d84b7dde72976aff59a853188806b512c"
+    },
+    {
+      "from": "trail-making/export/targets.csv",
+      "to": "TMTCore/Tests/TMTCoreTests/Resources/export-targets.csv",
+      "sha256": "3ff68101540b3f91d0f1c252919c4a096778c68dc0f3d0ed08a8f96a4b1b42bf"
+    },
+    {
+      "from": "trail-making/reference/reference_export.py",
+      "to": "scripts/reference_export.py",
+      "sha256": "2754e9527da3b25b13a25eaefbbd60c9a7ee85d8d72e52346c07608896878018"
     },
     {
       "from": "trail-making/features/Forms.feature",
@@ -35,7 +60,7 @@
     {
       "from": "trail-making/features/Research.feature",
       "to": "Features/Research.feature",
-      "sha256": "572d4e6ec445409651351a2543e1fb212483276fc9ee0be81cd2106298e55793"
+      "sha256": "36c3dc756f1387128e7755c5a5fa4f0bee19f1d84f82d924d89e835840219051"
     },
     {
       "from": "trail-making/features/Session.feature",

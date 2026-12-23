@@ -56,6 +56,9 @@ final class SheetSurface: UIView {
     private let marksReached: Bool
     private let circleName: (String) -> String
     private let reachedWord: String
+    /// What VoiceOver says when a wrong circle is touched. A reached circle
+    /// says so by its value; a wrong one would otherwise say nothing.
+    var wrongCircleWord: String?
     private let feedback: Feedback
 
     /// After every touch that changed the run.
@@ -238,6 +241,10 @@ final class SheetSurface: UIView {
             case let .mistake(index):
                 showMistake(index)
                 feedback.mistake()
+                // Drawing has the words "Go back to …" above the sheet, which are announced.
+                if run.input == .tap, let wrongCircleWord {
+                    UIAccessibility.post(notification: .announcement, argument: wrongCircleWord)
+                }
             case .timeRanOut:
                 mistakeIndex = nil
                 finished = true
@@ -438,6 +445,7 @@ struct SheetView: UIViewRepresentable {
             pencilSeen: session.pencilSeen,
             circleName: { [strings] in AppStrings.fill(strings.circle, ["label": $0]) },
             reachedWord: strings.reached)
+        surface.wrongCircleWord = strings.wrongCircle
         surface.onLayout = { [session] width in session.sheetWidthPoints = width }
         surface.onUpdate = { [session] run in session.update(run) }
         surface.onPencil = { [session] in session.pencilSeen = true }

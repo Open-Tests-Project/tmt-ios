@@ -45,6 +45,7 @@ struct SavedSessionsView: View {
         }
         .navigationTitle(strings.savedSessions)
         .navigationBarTitleDisplayMode(.inline)
+        .barStaysWhenScrolling()
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button(strings.export, systemImage: "square.and.arrow.up", action: exportAll)
@@ -147,7 +148,9 @@ struct SessionDetailView: View {
                         entry.sheet.isPractice ? "\(entry.sheet.partID) · \(strings.practice)" : entry.sheet.partID,
                         value: (entry.result.totalMs.map { strings.seconds($0, language: record.test.language) }
                             ?? (entry.result.timedOut ? strings.timeRanOut : strings.notCompleted))
-                            + " · \(strings.mistakes): \(entry.result.mistakes)")
+                            + " · \(strings.mistakes): \(entry.result.mistakes)"
+                            + (entry.result.interruptions > 0
+                                ? " · \(strings.interruptions): \(entry.result.interruptions)" : ""))
                 }
             }
             Section {

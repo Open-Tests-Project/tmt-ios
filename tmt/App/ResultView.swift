@@ -54,6 +54,7 @@ struct ResultView: View {
             Button(action: onClose) {
                 Text(strings.done)
                     .font(.title3.weight(.semibold))
+                    .foregroundStyle(.onTint)
                     .frame(maxWidth: 420)
                     .padding(.vertical, 6)
             }
@@ -101,7 +102,9 @@ private struct ResultLine: View {
             if !typeSize.isAccessibilitySize { Spacer(minLength: 12) }
             Text(value)
                 .font(.body.monospacedDigit().weight(.semibold))
-                .accessibilityIdentifier(valueID)
         }
+        // One element for VoiceOver: "Time, 9.5 s", not two to find one after the other.
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(valueID)
     }
 }

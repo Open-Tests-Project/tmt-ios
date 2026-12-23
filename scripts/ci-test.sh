@@ -12,6 +12,8 @@
 # Environment:
 #   SIMULATOR_ID   simulator UDID to use (default: newest available iPhone)
 #   RESULTS_DIR    where to write tmt.xcresult (default: build/test-results)
+#   PICTURES_DIR   with "tags screens": a folder for each picture and for what
+#                  its screen offers to VoiceOver (default: only in the result)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -30,7 +32,10 @@ case "$mode" in
   *) echo "unknown mode: $mode" >&2; exit 2 ;;
 esac
 
-# Pick the iPhone simulator with the newest iOS runtime unless one is given.
+# Pick an iPhone simulator with the newest iOS runtime unless one is given:
+# the highest-numbered ordinary iPhone. Other kinds (the folding iPhone Duo,
+# the iPhone Air) are chosen only when there is no numbered one, so that the
+# choice does not change with the alphabet; run them with SIMULATOR_ID.
 if [[ -z "${SIMULATOR_ID:-}" ]]; then
   SIMULATOR_ID="$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
@@ -43,7 +48,8 @@ for runtime, items in devices.items():
     version = (int(m.group(1)), int(m.group(2)))
     for d in items:
         if d.get("isAvailable") and d["name"].startswith("iPhone"):
-            key = (version, d["name"])
+            number = re.match(r"iPhone (\d+)", d["name"])
+            key = (version, int(number.group(1)) if number else 0, d["name"])
             if best is None or key > best[0]:
                 best = (key, d["udid"])
 print(best[1] if best else "")
@@ -65,6 +71,11 @@ mkdir -p "$RESULTS_DIR"
 unset TEST_RUNNER_CUCUMBER_TAGS
 if [[ -n "$tags" ]]; then
   export TEST_RUNNER_CUCUMBER_TAGS="$tags"
+fi
+unset TEST_RUNNER_TMT_PICTURES_DIR
+if [[ -n "${PICTURES_DIR:-}" ]]; then
+  mkdir -p "$PICTURES_DIR"
+  export TEST_RUNNER_TMT_PICTURES_DIR="$(cd "$PICTURES_DIR" && pwd)"
 fi
 echo "Mode: $mode${tags:+ (tags: $tags)}"
 

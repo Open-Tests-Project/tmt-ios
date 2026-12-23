@@ -36,7 +36,14 @@ What it does differently from a paper sheet, and from the Android app:
   times cannot be compared. Every session saves the size of its circles in
   millimetres.
 - **Two ways to answer**: touching each circle, or drawing one line through
-  them without lifting the finger.
+  them without lifting the finger. These too are two tests: times from
+  touching and times from drawing are never to be pooled or compared, and
+  every session saves how it was answered and with what (finger or pencil).
+  Why is in [`TMTCore/SPEC.md`](TMTCore/SPEC.md), "What a touch means".
+- **The clock never stops**: a question about stopping that is answered
+  with "no", and the app leaving the front of the screen, are saved with the
+  sheet as interruptions, with when they began and ended. The time is not
+  corrected; the researcher decides what to do with such a sheet.
 - **A near miss is not a miss**: the circle that is due counts a little
   outside its edge, by a margin the test file sets and every session saves. A
   wrong circle is a mistake only when the circle itself is entered.
@@ -90,7 +97,8 @@ If `xcode-select` points at the Command Line Tools, prefix the commands with
 What makes this the same test on every platform is not kept here but in the
 project's shared repository (`open-tests-spec`): the description of the test
 ([`TMTCore/SPEC.md`](TMTCore/SPEC.md)), the two test files, the layout
-vectors, the reference script, and the scenarios `Forms`, `Research`,
+vectors, the files a test must refuse or accept, four saved sessions with
+the two tables they must give, the two reference scripts, and the scenarios `Forms`, `Research`,
 `Session` and `StartAndInfo` in `Features/`. This repository holds copies,
 taken from one commit; [`shared.json`](shared.json) records the commit, each
 file and its SHA-256. **Do not edit those files here.** Change them in the

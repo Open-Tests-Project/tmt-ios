@@ -23,7 +23,7 @@ struct SessionView: View {
             switch session.step {
             case let .instructions(index):
                 InstructionsPage(page: session.page(for: index), input: session.settings.input, strings: strings,
-                                 stop: { confirmsStop = true }, start: session.begin)
+                                 isAskingToStop: $confirmsStop, stop: { session.stop() }, start: session.begin)
             case let .countdown(index):
                 underBar(index, strings: strings) {
                     // Starts again when the question about stopping is answered with "no".
@@ -51,12 +51,21 @@ struct SessionView: View {
                 onClose()
             }
         }
-        .confirmationDialog(strings.stopTestQuestion, isPresented: $confirmsStop, titleVisibility: .visible) {
-            Button(strings.stopTest, role: .destructive, action: session.stop)
-                .accessibilityIdentifier("confirmStop")
-            Button(strings.cancel, role: .cancel) {}
-        } message: {
-            Text(strings.stopTestWarning)
+        // The sheet's clock runs on while the question is open and while the
+        // app is not in front. Both are saved with the sheet (see SPEC.md,
+        // "Interruptions").
+        .onChange(of: confirmsStop) { _, isOpen in
+            if isOpen {
+                session.interruptionBegan(.stopQuestion)
+            } else {
+                session.interruptionEnded(.stopQuestion)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            session.interruptionBegan(.appInactive)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            session.interruptionEnded(.appInactive)
         }
     }
 
@@ -68,7 +77,7 @@ struct SessionView: View {
             // the hint shows, so that the sheet under it always has the same
             // size on a given device and never moves under the finger.
             HStack(spacing: 12) {
-                StopButton(label: strings.stopTest) { confirmsStop = true }
+                StopButton(strings: strings, isAsking: $confirmsStop) { session.stop() }
                 Text(page.isPractice ? "\(page.title) · \(strings.practice)" : page.title)
                     .font(.headline)
                     .lineLimit(1)
@@ -104,6 +113,8 @@ private struct BarHint: View {
             .padding(.vertical, 5)
             .background(.tint.opacity(0.15), in: Capsule())
             .accessibilityIdentifier(identifier)
+            // The words appear away from where VoiceOver is, so they are said.
+            .onAppear { AccessibilityNotification.Announcement(text).post() }
     }
 }
 
@@ -141,20 +152,34 @@ private struct CountdownView: View {
     }
 }
 
+/// The button that stops the test, with the question it asks first. The
+/// question belongs to the button, so that where the system shows it as a
+/// small panel (an iPhone does, from iOS 26, with no "Cancel": a touch
+/// anywhere else closes it) the panel opens next to the button.
 private struct StopButton: View {
-    let label: String
-    let action: () -> Void
+    let strings: AppStrings
+    /// The question is open.
+    @Binding var isAsking: Bool
+    let stop: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button { isAsking = true } label: {
             Image(systemName: "xmark")
                 .font(.body.weight(.semibold))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .tint(.primary)
-        .accessibilityLabel(label)
+        .accessibilityLabel(strings.stopTest)
         .accessibilityIdentifier("stopButton")
+        .confirmationDialog(strings.stopTestQuestion, isPresented: $isAsking, titleVisibility: .visible) {
+            Button(strings.stopTest, role: .destructive, action: stop)
+                .accessibilityIdentifier("confirmStop")
+            Button(strings.cancel, role: .cancel) {}
+                .accessibilityIdentifier("cancelStop")
+        } message: {
+            Text(strings.stopTestWarning)
+        }
     }
 }
 
@@ -162,13 +187,14 @@ private struct InstructionsPage: View {
     let page: SessionModel.Page
     let input: TrailInput
     let strings: AppStrings
+    @Binding var isAskingToStop: Bool
     let stop: () -> Void
     let start: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                StopButton(label: strings.stopTest, action: stop)
+                StopButton(strings: strings, isAsking: $isAskingToStop, stop: stop)
                 Spacer()
             }
             .padding(.horizontal, 16)
@@ -210,6 +236,7 @@ private struct InstructionsPage: View {
             Button(action: start) {
                 Text(page.isPractice ? strings.startPractice : strings.startSheet)
                     .font(.title3.weight(.semibold))
+                    .foregroundStyle(.onTint)
                     .frame(maxWidth: 420)
                     .padding(.vertical, 6)
             }

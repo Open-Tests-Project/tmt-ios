@@ -44,4 +44,25 @@ enum UITestSupport {
         return definition
         #endif
     }
+
+    /// Whether a session's sheets suit the UI tests. In a short session one
+    /// scenario draws straight from circle 1 to circle 3 of the first sheet
+    /// to make a mistake. On a sheet where circle 2 lies on that line the
+    /// line reaches 2 and then 3, and there is no mistake; it happens now
+    /// and then. Such a session is drawn again (see `StartView`). Always
+    /// true outside short UI-test sessions.
+    static func suitsTheTests(_ plan: TrailPlan) -> Bool {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "UITestShortSession"),
+              let sheet = plan.sheets.first, sheet.targets.count >= 3 else { return true }
+        let a = sheet.targets[0].point, p = sheet.targets[1].point, b = sheet.targets[2].point
+        let abx = b.x - a.x, aby = b.y - a.y
+        let t = min(1, max(0, ((p.x - a.x) * abx + (p.y - a.y) * aby) / (abx * abx + aby * aby)))
+        let dx = p.x - (a.x + t * abx), dy = p.y - (a.y + t * aby)
+        // Circle 2 is met at 0.6 of a diameter from its centre; leave room.
+        return (dx * dx + dy * dy).squareRoot() > sheet.circleDiameter * 1.5
+        #else
+        return true
+        #endif
+    }
 }

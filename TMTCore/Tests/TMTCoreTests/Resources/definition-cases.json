@@ -1,0 +1,781 @@
+{
+ "format": "open-tests/trail-definition-cases",
+ "formatVersion": 1,
+ "description": [
+  "Test files that an app must refuse, each with what is wrong with it, and files that it must accept.",
+  "A case is made from one of the files in ../definitions (\"base\", its id) by applying \"changes\" in order: {\"set\": pointer, \"to\": value} puts a value at a JSON Pointer (RFC 6901), creating the member or replacing what is there; {\"remove\": pointer} takes a member away. A case with \"text\" is that text, as the whole file.",
+  "\"problems\" is everything the app has to find, in any order; none means the file is accepted. A problem has a \"code\" and the values that say where it is. What an app shows the researcher for each code is its own text.",
+  "\"schema\" says what ../schema/trail-definition.schema.json alone makes of the file: \"accepts\", \"refuses\", or \"not JSON\". The schema never refuses a file that an app accepts.",
+  "For \"unreadable\" only the code counts: how the app words what it could not read is its own."
+ ],
+ "codes": {
+  "unreadable": "Not JSON, or a field is missing or holds the wrong kind of value.",
+  "notATrailDefinition": "\"format\" is not open-tests/trail-definition. Value: format.",
+  "unsupportedVersion": "\"formatVersion\" is not 1. Value: version.",
+  "missingID": "\"id\" is empty or only spaces.",
+  "missingVersion": "\"version\" is empty or only spaces.",
+  "noParts": "\"parts\" is empty.",
+  "repeatedPart": "Two parts have the same id. Value: part.",
+  "defaultLanguageWithoutTexts": "\"defaultLanguage\" has no texts. Value: language.",
+  "missingName": "A language with texts has no name, or an empty one. Value: language.",
+  "partWithoutSeries": "A part names no series. Value: part.",
+  "unknownSeries": "A part uses a series the file does not define. Values: part, series.",
+  "seriesNeedsNumbersOrLabels": "A series has both numbersFrom and labels, or neither. Value: series.",
+  "seriesTooShort": "A series has fewer labels in a language than the part's timed sheet needs. Values: part, series, language, needed.",
+  "tooFewTargets": "A part has fewer than 2 circles. Value: part.",
+  "practiceOutOfRange": "A practice sheet has 1 circle, or more than the part. Value: part.",
+  "repeatedLabel": "A label appears twice on a part's timed sheet. Values: part, language, label.",
+  "labelTooLong": "A label on a part's timed sheet is empty or has more than 3 characters. Values: part, language, label.",
+  "missingPartTexts": "A part has no texts in a language. Values: part, language.",
+  "emptyText": "A text is empty or only spaces and line breaks. Values: language, text (howToTap, howToDraw, finished, or the part's id, a dot, and title, practice or trial).",
+  "sheetShapeOutOfRange": "\"aspectRatio\" is not between 0.5 and 2.",
+  "circleSizeOutOfRange": "\"circleDiameter\" is not between 0.04 and 0.2.",
+  "reachMarginOutOfRange": "\"reachMargin\" is not between 0 and 0.2.",
+  "timeLimitOutOfRange": "\"timeLimitSeconds\" is less than 1. Value: part.",
+  "trailLengthOutOfOrder": "\"trailLength\" has a \"from\" that is not positive or is larger than its \"to\". Value: part.",
+  "sheetCannotBeMade": "The generator cannot place that many circles of this size (tried with session seed 0, sheet 0). Values: part, targets.",
+  "trailLengthCannotBeMet": "The generator finds no sheet inside the band for one of the first three sheets of session seed 0. Value: part."
+ },
+ "cases": [
+  {
+   "name": "Not JSON",
+   "text": "hello",
+   "schema": "not JSON",
+   "problems": [
+    {
+     "code": "unreadable"
+    }
+   ]
+  },
+  {
+   "name": "A test file of another kind",
+   "text": "{\"format\":\"open-tests/iat-definition\",\"formatVersion\":1}",
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "notATrailDefinition",
+     "format": "open-tests/iat-definition"
+    }
+   ]
+  },
+  {
+   "name": "A later version of the format",
+   "text": "{\"format\":\"open-tests/trail-definition\",\"formatVersion\":2}",
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "unsupportedVersion",
+     "version": 2
+    }
+   ]
+  },
+  {
+   "name": "Nothing but the format and its version",
+   "text": "{\"format\":\"open-tests/trail-definition\",\"formatVersion\":1}",
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "unreadable"
+    }
+   ]
+  },
+  {
+   "name": "An id made of spaces",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/id",
+     "to": " "
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "missingID"
+    }
+   ]
+  },
+  {
+   "name": "No version",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/version",
+     "to": ""
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "missingVersion"
+    }
+   ]
+  },
+  {
+   "name": "No parts",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts",
+     "to": []
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "noParts"
+    }
+   ]
+  },
+  {
+   "name": "Two parts with the same id",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/1/id",
+     "to": "A"
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "repeatedPart",
+     "part": "A"
+    }
+   ]
+  },
+  {
+   "name": "A default language that has no texts",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/defaultLanguage",
+     "to": "fr"
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "defaultLanguageWithoutTexts",
+     "language": "fr"
+    }
+   ]
+  },
+  {
+   "name": "A language with texts and no name",
+   "base": "trail-making",
+   "changes": [
+    {
+     "remove": "/name/it"
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "missingName",
+     "language": "it"
+    }
+   ]
+  },
+  {
+   "name": "A part that uses a series the file does not define",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/0/series",
+     "to": [
+      "digits"
+     ]
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "unknownSeries",
+     "part": "A",
+     "series": "digits"
+    }
+   ]
+  },
+  {
+   "name": "A part that names no series",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/0/series",
+     "to": []
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "partWithoutSeries",
+     "part": "A"
+    }
+   ]
+  },
+  {
+   "name": "A series with both numbers and labels",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/series/numbers/labels",
+     "to": {
+      "*": [
+       "1"
+      ]
+     }
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "seriesNeedsNumbersOrLabels",
+     "series": "numbers"
+    }
+   ]
+  },
+  {
+   "name": "More circles than the letters reach: 27 circles in part B need 13 letters, the lists have 12",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/1/targets",
+     "to": 27
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "seriesTooShort",
+     "part": "B",
+     "series": "letters",
+     "language": "en",
+     "needed": 13
+    },
+    {
+     "code": "seriesTooShort",
+     "part": "B",
+     "series": "letters",
+     "language": "it",
+     "needed": 13
+    }
+   ]
+  },
+  {
+   "name": "A part with one circle",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/0/targets",
+     "to": 1
+    },
+    {
+     "set": "/parts/0/practiceTargets",
+     "to": 0
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "tooFewTargets",
+     "part": "A"
+    }
+   ]
+  },
+  {
+   "name": "A practice sheet with one circle",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/0/practiceTargets",
+     "to": 1
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "practiceOutOfRange",
+     "part": "A"
+    }
+   ]
+  },
+  {
+   "name": "A practice sheet with more circles than the timed sheet",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/0/practiceTargets",
+     "to": 26
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "practiceOutOfRange",
+     "part": "A"
+    }
+   ]
+  },
+  {
+   "name": "A label that appears twice on a sheet",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/series/letters/labels/en/2",
+     "to": "A"
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "repeatedLabel",
+     "part": "B",
+     "language": "en",
+     "label": "A"
+    }
+   ]
+  },
+  {
+   "name": "A label of more than 3 characters",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/series/letters/labels/en/0",
+     "to": "Alpha"
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "labelTooLong",
+     "part": "B",
+     "language": "en",
+     "label": "Alpha"
+    }
+   ]
+  },
+  {
+   "name": "An empty label",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/series/letters/labels/en/0",
+     "to": ""
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "labelTooLong",
+     "part": "B",
+     "language": "en",
+     "label": ""
+    }
+   ]
+  },
+  {
+   "name": "A part without texts in one language",
+   "base": "trail-making",
+   "changes": [
+    {
+     "remove": "/texts/it/parts/B"
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "missingPartTexts",
+     "part": "B",
+     "language": "it"
+    }
+   ]
+  },
+  {
+   "name": "An instruction made of spaces",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/texts/en/howToDraw",
+     "to": " "
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "emptyText",
+     "language": "en",
+     "text": "howToDraw"
+    }
+   ]
+  },
+  {
+   "name": "An empty text before the timed sheet",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/texts/en/parts/A/trial",
+     "to": ""
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "emptyText",
+     "language": "en",
+     "text": "A.trial"
+    }
+   ]
+  },
+  {
+   "name": "A sheet three times as wide as it is high",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/sheet/aspectRatio",
+     "to": 3
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "sheetShapeOutOfRange"
+    }
+   ]
+  },
+  {
+   "name": "Circles half as wide as the sheet",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/sheet/circleDiameter",
+     "to": 0.5
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "circleSizeOutOfRange"
+    }
+   ]
+  },
+  {
+   "name": "Circles of an allowed size, too large for 25 to fit",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/sheet/circleDiameter",
+     "to": 0.2
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "sheetCannotBeMade",
+     "part": "A",
+     "targets": 25
+    },
+    {
+     "code": "sheetCannotBeMade",
+     "part": "B",
+     "targets": 25
+    }
+   ]
+  },
+  {
+   "name": "A band for the trail's length whose start is after its end",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/0/trailLength",
+     "to": {
+      "from": 6.3,
+      "to": 6.1
+     }
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "trailLengthOutOfOrder",
+     "part": "A"
+    }
+   ]
+  },
+  {
+   "name": "A band for the trail's length that starts at 0",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/0/trailLength",
+     "to": {
+      "from": 0,
+      "to": 6.1
+     }
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "trailLengthOutOfOrder",
+     "part": "A"
+    }
+   ]
+  },
+  {
+   "name": "A band for the trail's length that no sheet meets",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/1/trailLength",
+     "to": {
+      "from": 12,
+      "to": 13
+     }
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "trailLengthCannotBeMet",
+     "part": "B"
+    }
+   ]
+  },
+  {
+   "name": "A margin around the due circle that is too wide",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/sheet/reachMargin",
+     "to": 0.3
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "reachMarginOutOfRange"
+    }
+   ]
+  },
+  {
+   "name": "A negative margin",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/sheet/reachMargin",
+     "to": -0.1
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "reachMarginOutOfRange"
+    }
+   ]
+  },
+  {
+   "name": "A time limit of 0 seconds",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/1/timeLimitSeconds",
+     "to": 0
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "timeLimitOutOfRange",
+     "part": "B"
+    }
+   ]
+  },
+  {
+   "name": "Several things wrong at once: every one is reported",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/1/targets",
+     "to": 27
+    },
+    {
+     "set": "/sheet/aspectRatio",
+     "to": 3
+    },
+    {
+     "set": "/id",
+     "to": ""
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "missingID"
+    },
+    {
+     "code": "sheetShapeOutOfRange"
+    },
+    {
+     "code": "seriesTooShort",
+     "part": "B",
+     "series": "letters",
+     "language": "en",
+     "needed": 13
+    },
+    {
+     "code": "seriesTooShort",
+     "part": "B",
+     "series": "letters",
+     "language": "it",
+     "needed": 13
+    }
+   ]
+  },
+  {
+   "name": "The 25-circle test as it is",
+   "base": "trail-making",
+   "changes": [],
+   "schema": "accepts",
+   "problems": []
+  },
+  {
+   "name": "The short form as it is",
+   "base": "trail-making-short",
+   "changes": [],
+   "schema": "accepts",
+   "problems": []
+  },
+  {
+   "name": "No margin and no time limit",
+   "base": "trail-making",
+   "changes": [
+    {
+     "remove": "/sheet/reachMargin"
+    },
+    {
+     "remove": "/parts/0/timeLimitSeconds"
+    }
+   ],
+   "schema": "accepts",
+   "problems": []
+  },
+  {
+   "name": "No band for the trail's length",
+   "base": "trail-making",
+   "changes": [
+    {
+     "remove": "/parts/0/trailLength"
+    },
+    {
+     "remove": "/parts/1/trailLength"
+    }
+   ],
+   "schema": "accepts",
+   "problems": []
+  },
+  {
+   "name": "A part without practice needs no text before the practice",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/0/practiceTargets",
+     "to": 0
+    },
+    {
+     "set": "/texts/en/parts/A/practice",
+     "to": ""
+    }
+   ],
+   "schema": "accepts",
+   "problems": []
+  },
+  {
+   "name": "What may be left out may also be null",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/sheet/reachMargin",
+     "to": null
+    },
+    {
+     "set": "/parts/0/timeLimitSeconds",
+     "to": null
+    },
+    {
+     "set": "/parts/0/trailLength",
+     "to": null
+    },
+    {
+     "set": "/texts/en/about",
+     "to": null
+    },
+    {
+     "set": "/series/numbers/labels",
+     "to": null
+    }
+   ],
+   "schema": "accepts",
+   "problems": []
+  },
+  {
+   "name": "Fields the format does not name are ignored",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/comment",
+     "to": "Written for a pilot study."
+    },
+    {
+     "set": "/parts/0/note",
+     "to": "x"
+    },
+    {
+     "set": "/sheet/colour",
+     "to": "white"
+    }
+   ],
+   "schema": "accepts",
+   "problems": []
+  },
+  {
+   "name": "One list of labels for every language",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/series/letters/labels",
+     "to": {
+      "*": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       "F",
+       "G",
+       "H",
+       "I",
+       "J",
+       "K",
+       "L"
+      ]
+     }
+    }
+   ],
+   "schema": "accepts",
+   "problems": []
+  },
+  {
+   "name": "A label of three letters, each with an accent written as a separate sign: 3 characters to a reader, 6 code points",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/series/letters/labels/en/0",
+     "to": "a\u0301b\u0301c\u0301"
+    }
+   ],
+   "schema": "accepts",
+   "problems": []
+  }
+ ]
+}

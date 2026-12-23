@@ -30,6 +30,7 @@ struct AppStrings {
     /// VoiceOver: "Circle {label}".
     var circle: String
     var reached: String
+    var wrongCircle: String
     /// What the moving example shows, for VoiceOver: "{sequence}" is "1, 2, 3".
     var exampleDraw: String
     var exampleTap: String
@@ -41,6 +42,7 @@ struct AppStrings {
     var result: String
     var time: String
     var mistakes: String
+    var interruptions: String
     var notCompleted: String
     var difference: String
     var ratio: String
@@ -134,7 +136,10 @@ struct AppStrings {
 
     /// Seconds with one decimal, in the language's own notation: "25.3 s".
     func seconds(_ ms: Double, language: String) -> String {
-        (ms / 1000).formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: language))) + " s"
+        // Rounded here, so that a difference of a few hundredths below zero
+        // is written "0.0" and not "-0.0".
+        let tenths = (ms / 100).rounded()
+        return ((tenths == 0 ? 0 : tenths) / 10).formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: language))) + " s"
     }
 
     func name(of tool: TrailTool) -> String {
@@ -167,6 +172,7 @@ struct AppStrings {
         goBack: "Go back to {label}",
         circle: "Circle {label}",
         reached: "reached",
+        wrongCircle: "Wrong circle",
         exampleDraw: "Example: one line through the circles {sequence}, in this order",
         exampleTap: "Example: the circles {sequence} touched one after the other, in this order",
         getReady: "Get ready",
@@ -174,6 +180,7 @@ struct AppStrings {
         result: "Result",
         time: "Time",
         mistakes: "Mistakes",
+        interruptions: "Interruptions",
         notCompleted: "not completed",
         difference: "Difference (second part − first part)",
         ratio: "Ratio (second part ÷ first part)",
@@ -205,7 +212,7 @@ struct AppStrings {
         circlesOnEachSheet: "{count} circles on each sheet",
         testFooter: "The short form has fewer and larger circles, for a phone's screen. The two are different tests: their times cannot be compared, and each saved session says which one it was.",
         answering: "How to answer",
-        answeringFooter: "Drawing is closer to the paper test. Touching asks less of the hand.",
+        answeringFooter: "Drawing is closer to the paper test. Touching asks less of the hand. The two give different times: keep them apart, as two tests. Each saved session says how it was answered.",
         inputTap: "Touching each circle",
         inputDraw: "Drawing a line",
         feedback: "During a sheet",
@@ -269,6 +276,7 @@ struct AppStrings {
         goBack: "Torna a {label}",
         circle: "Cerchio {label}",
         reached: "raggiunto",
+        wrongCircle: "Cerchio sbagliato",
         exampleDraw: "Esempio: una sola linea attraverso i cerchi {sequence}, in quest'ordine",
         exampleTap: "Esempio: i cerchi {sequence} toccati uno dopo l'altro, in quest'ordine",
         getReady: "Preparati",
@@ -276,6 +284,7 @@ struct AppStrings {
         result: "Risultato",
         time: "Tempo",
         mistakes: "Errori",
+        interruptions: "Interruzioni",
         notCompleted: "non completata",
         difference: "Differenza (seconda parte − prima parte)",
         ratio: "Rapporto (seconda parte ÷ prima parte)",
@@ -307,7 +316,7 @@ struct AppStrings {
         circlesOnEachSheet: "{count} cerchi per foglio",
         testFooter: "La forma breve ha meno cerchi, più grandi, per lo schermo di un telefono. Sono due test diversi: i loro tempi non sono confrontabili, e ogni sessione salvata dice quale dei due era.",
         answering: "Come rispondere",
-        answeringFooter: "Tracciare è più vicino al test su carta. Toccare richiede meno alla mano.",
+        answeringFooter: "Tracciare è più vicino al test su carta. Toccare richiede meno alla mano. I due modi danno tempi diversi: vanno tenuti separati, come due test. Ogni sessione salvata dice come si è risposto.",
         inputTap: "Toccando ogni cerchio",
         inputDraw: "Tracciando una linea",
         feedback: "Durante un foglio",

@@ -101,6 +101,7 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
         public var mistakes: [TrailRun.Mistake]
         public var liftsMs: [Double]
         public var taps: [TrailRun.Tap]
+        public var interruptions: [TrailRun.Interruption]
         public var path: [TrailRun.PathPoint]
         /// Drawing: what drew each stroke of `path`, stroke 1 first.
         public var strokeTools: [TrailTool]
@@ -112,6 +113,7 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
             mistakes = run.mistakes
             liftsMs = run.liftsMs
             taps = run.taps
+            interruptions = run.interruptions
             path = run.path
             strokeTools = run.strokeTools
         }
@@ -131,6 +133,9 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
             public var timeLimitSeconds: Double?
             public var totalMs: Double?
             public var mistakes: Int
+            /// For how long the sheet was interrupted, in all. It is part of
+            /// `totalMs`, not taken out of it.
+            public var interruptedMs: Double
             /// The sheet's trail length, in sheet widths, and how crowded its
             /// trail is (see `TrailSheet`): what to adjust for when sheets differ.
             public var trailLength: Double
@@ -204,7 +209,8 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
             Summary.Part(id: $0.sheet.partID, completed: $0.result.completed, timedOut: $0.result.timedOut,
                          reached: $0.result.reached, targets: $0.sheet.targets.count,
                          timeLimitSeconds: $0.sheet.timeLimitSeconds, totalMs: $0.result.totalMs,
-                         mistakes: $0.result.mistakes, trailLength: $0.sheet.trailLength,
+                         mistakes: $0.result.mistakes, interruptedMs: $0.result.interruptedMs,
+                         trailLength: $0.sheet.trailLength,
                          nearTrail: $0.sheet.nearTrail)
         }
         var difference: Double?
@@ -277,9 +283,11 @@ extension TrailSessionRecord {
         "session_id", "participant", "test_id", "test_version", "language", "started_at", "finished_at",
         "duration_s", "input", "tools", "hand_used", "writing_hand", "seed", "seed_fixed",
         "part_1", "part_1_completed", "part_1_timed_out", "part_1_reached", "part_1_targets", "part_1_time_limit_s",
-        "part_1_total_ms", "part_1_mistakes", "part_1_trail_length", "part_1_near_trail",
+        "part_1_total_ms", "part_1_mistakes", "part_1_interrupted_ms", "part_1_trail_length",
+        "part_1_near_trail",
         "part_2", "part_2_completed", "part_2_timed_out", "part_2_reached", "part_2_targets", "part_2_time_limit_s",
-        "part_2_total_ms", "part_2_mistakes", "part_2_trail_length", "part_2_near_trail",
+        "part_2_total_ms", "part_2_mistakes", "part_2_interrupted_ms", "part_2_trail_length",
+        "part_2_near_trail",
         "difference_ms", "ratio",
         "marks_reached", "sound_on_mistake", "sound_on_reached", "vibration_on_mistake", "result_shown",
         "countdown_s", "reach_margin",
@@ -300,7 +308,8 @@ extension TrailSessionRecord {
     /// two parts of the test (A and B in the standard test); a test with more
     /// parts has them all in the JSON file and in the targets file. A part
     /// that was not completed has an empty time, never the time limit:
-    /// `timed_out` and `reached` say how it ended. `tools` lists what touched
+    /// `timed_out` and `reached` say how it ended. `interrupted_ms` is time
+    /// inside the part's time, not taken out of it. `tools` lists what touched
     /// the screen ("finger", or "finger pencil" when both did); `hand_used`
     /// and `writing_hand` are empty unless the researcher recorded them. The lengths
     /// are in sheet widths, `reach_margin` in circle diameters; the sizes in
@@ -313,7 +322,7 @@ extension TrailSessionRecord {
             var row = [
                 record.id.uuidString, record.participant, record.test.id, record.test.version,
                 record.test.language, Timestamp.string(record.startedAt), Timestamp.string(record.finishedAt),
-                CSV.number(record.durationSeconds, decimals: 1), settings.input.rawValue,
+                Timestamp.seconds(from: record.startedAt, to: record.finishedAt), settings.input.rawValue,
                 record.tools.map(\.rawValue).joined(separator: " "),
                 record.handUsed?.rawValue ?? "", record.writingHand?.rawValue ?? "",
                 String(settings.seed), CSV.flag(settings.seedFixed),
@@ -324,9 +333,10 @@ extension TrailSessionRecord {
                     row += [part.id, CSV.flag(part.completed), CSV.flag(part.timedOut), String(part.reached),
                             String(part.targets), CSV.number(part.timeLimitSeconds, decimals: 0),
                             CSV.number(part.totalMs, decimals: 1), String(part.mistakes),
+                            CSV.number(part.interruptedMs, decimals: 1),
                             CSV.number(part.trailLength, decimals: 4), String(part.nearTrail)]
                 } else {
-                    row += Array(repeating: "", count: 10)
+                    row += Array(repeating: "", count: 11)
                 }
             }
             row += [

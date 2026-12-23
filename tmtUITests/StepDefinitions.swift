@@ -209,10 +209,18 @@ extension Cucumber: @retroactive StepImplementation {
 
         // The back button of the frontmost navigation bar. On iPad the settings are
         // a form sheet and the start screen's bar stays in the hierarchy behind it.
+        // On the folding iPhone the system draws the back button in the strip at
+        // the side of the screen, outside every bar.
         When("I go back") { _, _ in
             let bars = app.navigationBars
             XCTAssertTrue(bars.firstMatch.waitForExistence(timeout: 5))
-            bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0).tap()
+            let inBar = bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0)
+            if inBar.exists {
+                inBar.tap()
+            } else {
+                let buttons = app.buttons.matching(identifier: "BackButton")
+                buttons.element(boundBy: buttons.count - 1).tap()
+            }
         }
 
         When("I open the settings") { _, _ in
@@ -420,6 +428,36 @@ extension Cucumber: @retroactive StepImplementation {
             confirm.tap()
         }
 
+        When("I ask to stop the test") { _, _ in
+            app.buttons["stopButton"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["confirmStop"].firstMatch.waitForExistence(timeout: 5))
+        }
+
+        // The question comes up and is answered with "no"; the sheet is back.
+        // Where the question is a small panel without "Cancel" (an iPhone, from
+        // iOS 26), a touch outside it answers "no".
+        When("I ask to stop the test and then go on") { _, _ in
+            app.buttons["stopButton"].firstMatch.tap()
+            let confirm = app.buttons["confirmStop"].firstMatch
+            XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+            let cancel = app.buttons["cancelStop"].firstMatch
+            if cancel.exists {
+                cancel.tap()
+            } else {
+                let outside = app.otherElements["PopoverDismissRegion"].firstMatch
+                XCTAssertTrue(outside.exists, "the question has no Cancel and no way out")
+                // Below the panel, or above it when it is at the bottom of the screen.
+                let panel = app.popovers.firstMatch.frame
+                let below = panel.maxY + 60 < outside.frame.maxY
+                outside.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(CGVector(dx: outside.frame.midX, dy: below ? panel.maxY + 60 : panel.minY - 60)).tap()
+            }
+            let gone = NSPredicate(format: "exists == false")
+            XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: gone, object: confirm)],
+                                            timeout: 5), .completed, "the question did not close")
+            XCTAssertTrue(circle(1).waitForExistence(timeout: 5), "the sheet did not come back")
+        }
+
         When("I close the results") { _, _ in
             let done = app.buttons["doneButton"].firstMatch
             XCTAssertTrue(done.waitForExistence(timeout: 10))
@@ -568,11 +606,24 @@ extension Cucumber: @retroactive StepImplementation {
             XCTAssertTrue(issues.isEmpty, "accessibility issues:\n" + issues.joined(separator: "\n"))
         }
 
+        // With TMT_PICTURES_DIR set (scripts/ci-test.sh sets it from
+        // PICTURES_DIR) the picture is also written to that folder, with what
+        // the screen offers to VoiceOver: every element with its label, value
+        // and traits, in the order of the hierarchy.
         Then("I keep a picture named {string}") { match, _ in
-            let shot = XCTAttachment(screenshot: app.screenshot())
-            shot.name = try match.first(\.string)
+            let name = try match.first(\.string)
+            let screenshot = app.screenshot()
+            let shot = XCTAttachment(screenshot: screenshot)
+            shot.name = name
             shot.lifetime = .keepAlways
             XCTContext.runActivity(named: "Picture") { $0.add(shot) }
+            if let folder = ProcessInfo.processInfo.environment["TMT_PICTURES_DIR"], !folder.isEmpty {
+                let directory = URL(fileURLWithPath: folder, isDirectory: true)
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                try screenshot.pngRepresentation.write(to: directory.appendingPathComponent("\(name).png"))
+                try app.debugDescription.write(to: directory.appendingPathComponent("\(name).txt"),
+                                               atomically: true, encoding: .utf8)
+            }
         }
 
         Then("the screen passes the accessibility audit") { _, _ in

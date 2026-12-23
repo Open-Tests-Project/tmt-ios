@@ -88,6 +88,7 @@ struct StartView: View {
                 Button(action: start) {
                     Text(strings.start)
                         .font(.title3.weight(.semibold))
+                        .foregroundStyle(.onTint)
                         .frame(maxWidth: 420)
                         .padding(.vertical, 6)
                 }
@@ -150,7 +151,8 @@ struct StartView: View {
                                                participant: research.isEnabled ? participantCode : "",
                                                handUsed: research.asksForHand ? handUsed : nil,
                                                writingHand: research.asksForHand ? writingHand : nil,
-                                               settings: settings) {
+                                               settings: settings),
+               settings.seedFixed || UITestSupport.suitsTheTests(session.plan) {
                 self.session = session
                 return
             }
@@ -203,6 +205,19 @@ struct ResearchBadge: View {
 }
 
 extension View {
+    /// The navigation bar keeps its title and buttons while the content
+    /// scrolls. Where a device shrinks the bar on scrolling (the folding
+    /// iPhone does, from iOS 27), a button in it, such as the settings' Done,
+    /// would be out of sight until the content is scrolled back to the top.
+    @ViewBuilder
+    func barStaysWhenScrolling() -> some View {
+        if #available(iOS 27, *) {
+            toolbarMinimizationBehavior(.never, for: .navigationBar)
+        } else {
+            self
+        }
+    }
+
     /// Content that scrolls under the toolbar fades out behind a hard edge
     /// instead of showing through the glass buttons (iOS 26 and later; earlier
     /// versions draw the bar background).
@@ -217,6 +232,13 @@ extension View {
 }
 
 extension ShapeStyle where Self == Color {
+    /// The text of a button filled with the app's colour: white on the dark
+    /// teal of light mode, black on the light teal of dark mode, where
+    /// white would have a contrast of 2:1.
+    static var onTint: Color {
+        Color(uiColor: UIColor { traits in traits.userInterfaceStyle == .dark ? .black : .white })
+    }
+
     /// Like `.secondary`, but dark enough for a 4.5:1 contrast on the
     /// background in light and dark mode.
     static var readableSecondary: Color {

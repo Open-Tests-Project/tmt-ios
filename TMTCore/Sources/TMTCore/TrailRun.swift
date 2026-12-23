@@ -91,6 +91,21 @@ public struct TrailRun: Sendable {
         public var y: Double
     }
 
+    /// The sheet was taken from the participant while its clock ran on (see
+    /// SPEC.md, "Interruptions").
+    public struct Interruption: Codable, Sendable, Equatable {
+        public enum Kind: String, Codable, Sendable {
+            /// The question "Stop the test?" was open, and the answer was to go on.
+            case stopQuestion = "stop-question"
+            /// The app was not in front.
+            case appInactive = "app-inactive"
+        }
+
+        public var kind: Kind
+        public var fromMs: Double
+        public var toMs: Double
+    }
+
     public let sheet: TrailSheet
     public let input: TrailInput
     /// When the sheet appeared, on the clock of the touches.
@@ -106,6 +121,8 @@ public struct TrailRun: Sendable {
     public private(set) var strokeTools: [TrailTool] = []
     /// The time limit passed before the last circle was reached.
     public private(set) var timedOut = false
+    /// The times the sheet was interrupted, in the order they were told.
+    public private(set) var interruptions: [Interruption] = []
 
     // Drawing state.
     private var stroke = 0
@@ -166,6 +183,25 @@ public struct TrailRun: Sendable {
     private mutating func runsOut(at time: TimeInterval) -> Bool {
         guard let limit = sheet.timeLimitSeconds, let onset, time - onset >= limit else { return false }
         return timeRanOut()
+    }
+
+    // MARK: Interruptions
+
+    /// The sheet was interrupted from `start` to `end`, on the clock of the
+    /// touches. The clock does not stop for it. Only what lies inside the
+    /// sheet's own time is kept: from its appearance to its last circle or
+    /// to the end of its time limit, when one of those has come.
+    public mutating func interrupted(_ kind: Interruption.Kind, from start: TimeInterval, to end: TimeInterval) {
+        guard onset != nil else { return }
+        let from = max(0, ms(start))
+        var to = ms(end)
+        if isFinished, let last = reachedMs.last {
+            to = min(to, last)
+        } else if timedOut, let limit = sheet.timeLimitSeconds {
+            to = min(to, limit * 1000)
+        }
+        guard to > from else { return }
+        interruptions.append(Interruption(kind: kind, fromMs: from, toMs: to))
     }
 
     // MARK: The margin
@@ -337,6 +373,10 @@ extension TrailRun {
         public var lifts: Int
         /// Tapping: touches outside every circle.
         public var misses: Int
+        /// Times the sheet was interrupted, and for how long in all. Time
+        /// that two interruptions share is counted once.
+        public var interruptions: Int
+        public var interruptedMs: Double
         /// The straight lines from the first circle to the last, in sheet widths.
         public var trailLength: Double
         /// Drawing: the length of the line that was drawn, in sheet widths.
@@ -360,11 +400,19 @@ extension TrailRun {
         for tool in input == .draw ? strokeTools : taps.map(\.tool) where !tools.contains(tool) {
             tools.append(tool)
         }
+        // The length of the interruptions put together.
+        var interrupted = 0.0
+        var covered = -Double.infinity
+        for interruption in interruptions.sorted(by: { $0.fromMs < $1.fromMs }) where interruption.toMs > covered {
+            interrupted += interruption.toMs - max(interruption.fromMs, covered)
+            covered = interruption.toMs
+        }
         return Result(
             completed: isFinished, timedOut: timedOut, reached: reachedMs.count, totalMs: last, firstTargetMs: first,
             fromFirstMs: last.flatMap { last in first.map { ((last - $0) * 10).rounded() / 10 } },
             mistakes: mistakes.count, lifts: liftsMs.count,
             misses: taps.filter { $0.target == nil }.count,
+            interruptions: interruptions.count, interruptedMs: (interrupted * 10).rounded() / 10,
             trailLength: sheet.trailLength, pathLength: drawn, tools: tools)
     }
 }

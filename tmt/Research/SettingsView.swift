@@ -148,6 +148,7 @@ struct SettingsView: View {
             }
             .navigationTitle(strings.settings)
             .navigationBarTitleDisplayMode(.inline)
+            .barStaysWhenScrolling()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(strings.done) { dismiss() }

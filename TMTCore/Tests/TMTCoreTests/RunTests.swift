@@ -359,3 +359,58 @@ extension TrailRun {
         }
     }
 }
+
+// MARK: Interruptions
+
+@Test func anInterruptionIsSavedAndTheClockRunsOn() {
+    var run = square()
+    run.appeared(at: 100)
+    #expect(run.tap(at: run.centre(0), time: 101) == .reached(0))
+    run.interrupted(.stopQuestion, from: 102, to: 103.5)
+    for index in 1...4 { _ = run.tap(at: run.centre(index), time: 104 + Double(index)) }
+    #expect(run.isFinished)
+    #expect(run.interruptions == [.init(kind: .stopQuestion, fromMs: 2000, toMs: 3500)])
+    let result = run.result
+    #expect(result.interruptions == 1 && result.interruptedMs == 1500)
+    #expect(result.totalMs == 8000)   // nothing is taken out of the time
+}
+
+@Test func timeThatTwoInterruptionsShareIsCountedOnce() {
+    var run = square()
+    run.appeared(at: 0)
+    run.interrupted(.stopQuestion, from: 30, to: 33.2)
+    run.interrupted(.appInactive, from: 32, to: 41)
+    run.interrupted(.appInactive, from: 50, to: 50.5)
+    run.interrupted(.stopQuestion, from: 35, to: 36)   // inside the second
+    #expect(run.result.interruptions == 4 && run.result.interruptedMs == 11500)
+    #expect(square().result.interruptedMs == 0)
+}
+
+@Test func onlyWhatLiesInsideTheSheetsTimeIsKept() {
+    // Before the sheet appeared nothing can interrupt it.
+    var early = square()
+    early.interrupted(.appInactive, from: 1, to: 2)
+    #expect(early.interruptions.isEmpty)
+    early.appeared(at: 10)
+    early.interrupted(.appInactive, from: 9, to: 12)
+    early.interrupted(.appInactive, from: 15, to: 15)
+    early.interrupted(.appInactive, from: 16, to: 14)
+    #expect(early.interruptions == [.init(kind: .appInactive, fromMs: 0, toMs: 2000)])
+
+    // The time ran out during an interruption: it ends with the sheet's time.
+    var late = square(timeLimit: 10)
+    late.appeared(at: 100)
+    let ended = late.timeRanOut()
+    #expect(ended)
+    late.interrupted(.appInactive, from: 104, to: 130)
+    late.interrupted(.stopQuestion, from: 111, to: 112)   // after the sheet was over
+    #expect(late.interruptions == [.init(kind: .appInactive, fromMs: 4000, toMs: 10000)])
+
+    // The same after the last circle.
+    var done = square()
+    done.appeared(at: 0)
+    for index in 0...4 { _ = done.tap(at: done.centre(index), time: Double(index + 1)) }
+    done.interrupted(.stopQuestion, from: 4.5, to: 6)
+    done.interrupted(.stopQuestion, from: 5.2, to: 6)
+    #expect(done.interruptions == [.init(kind: .stopQuestion, fromMs: 4500, toMs: 5000)])
+}

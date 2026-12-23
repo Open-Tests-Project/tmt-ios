@@ -56,6 +56,26 @@ Feature: Research mode
     And the saved session shows "Left"
     And the saved session shows "Writing hand"
 
+  Scenario: A sheet that was interrupted says so in the saved session
+    Given the app runs short sessions in English
+    When I open the settings
+    And I turn on research mode
+    And I close the settings
+    And I enter the participant code "P-021"
+    And I start the test
+    And I begin the sheet
+    And I ask to stop the test and then go on
+    And I complete the sheet by drawing from circle 1
+    And I complete every sheet by drawing
+    And I close the results
+    And I open the settings
+    And I open the saved sessions
+    And I open the saved session of "P-021"
+    Then the saved session shows "Interruptions: 1"
+    When I go back
+    And I delete all the saved sessions
+    Then I see the text "No saved sessions"
+
   Scenario: A stopped session is saved as far as it went
     Given the app runs short sessions in English
     When I open the settings

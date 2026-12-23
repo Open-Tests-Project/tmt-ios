@@ -30,10 +30,24 @@ on the other, and nothing here says how they relate.
 | `sheet` | `aspectRatio`: the sheet's width divided by its height; the sheet keeps this shape on every device. `circleDiameter`: in units of the sheet's width. Optional: `reachMargin`, how far outside its edge the circle that is due is still reached, in circle diameters, from 0 to 0.2 (see What a touch means) |
 | `texts` | Per language: `howToTap` and `howToDraw`, and for each part a `title`, the text before the `practice` sheet and the text before the `trial`. In those, `{sequence}` becomes the sheet's first labels ("1, A, 2, B, 3, C"; fewer on a sheet of fewer than eight circles), `{first}` and `{last}` its first and last label. `finished` is shown at the end |
 
-`TrailDefinition.load(from:)` reads and checks a file; `problems()` lists
-everything that is wrong with it in words: a series that is too short for the
-number of circles, a label that appears twice, a missing text, circles that
-cannot fit the sheet, a band for the trail's length that no sheet meets.
+An app reads a file, checks it, and tells the researcher everything that is
+wrong with it in words: a series that is too short for the number of circles,
+a label that appears twice, a missing text, circles that cannot fit the
+sheet, a band for the trail's length that no sheet meets. Two files say what
+"wrong" is, the same for every app:
+
+- `schema/trail-definition.schema.json`, a JSON Schema: which fields there
+  are, of which kind, and the limits of single values. Fields it does not
+  name are allowed and ignored; what may be left out may also be `null`.
+- `cases/definition-cases.json`: files that must be refused, each with the
+  problems an app has to find in it, under a code that is the same on every
+  platform, and files that must be accepted. Every app's tests go through
+  all of them. The schema alone never refuses a file that an app accepts; it
+  cannot see everything an app refuses, and each case says which it is.
+
+A label has 1 to 3 characters as a reader counts them: a letter with an
+accent written as a separate sign is one character, however many code points
+or bytes it takes.
 
 Both bundled tests set a `reachMargin` of 0.1 and a `timeLimitSeconds` of 300
 on each part.
@@ -131,6 +145,21 @@ evenly.
 Times are the system's time stamps of the touches, stored in milliseconds
 since the sheet appeared.
 
+**Tapping and drawing are two tests.** A session is answered in one way,
+by touching each circle or by drawing a line through them, and every record
+says which (`input`: `tap` or `draw`). Times from the two are not to be
+pooled or compared, any more than times from the short form and the
+25-circle test. On paper the pencil can go through the circles without
+stopping; a touch inside each circle is a different movement (Woods et al.,
+2015). In one battery the drawn touch-screen version retested less well than
+the clicked one (Bergman et al., 2025), and on a 90-number trail a tablet
+with a pen was about 5 s faster than the same tablet with a finger
+(Rodriguez et al., 2019). We know of no study that compares tapping and
+drawing on the same sheet. Tapping gives the time of each circle, the
+mistakes and the misses, and nothing that depends on a line; drawing adds
+the line, the lifts and the length of the path. What touched the screen
+(`finger`, `pencil`) is saved for the same reason.
+
 **The margin.** The circle that is due is reached a little outside its edge:
 by `reachMargin`, which in the bundled tests is a tenth of a diameter, so the
 circle counts up to 1.2 times its radius (about 1.5 mm beyond the edge on an
@@ -167,6 +196,24 @@ and so does a touch outside every circle, which is counted as a miss.
 A mistake never adds a penalty: it costs the time it takes to correct, as on
 paper.
 
+**Interruptions.** The sheet's clock never stops. Two things can take the
+sheet away from the participant while it runs, and both are saved with the
+sheet, each with the time it began and the time it ended:
+
+- `stop-question`: the button that stops the test was touched, the question
+  "Stop the test?" came up, and the answer was to go on. A stop that is
+  confirmed ends the session and is not an interruption.
+- `app-inactive`: the app was no longer in front, because of a call, a
+  system message, the lock button or another app.
+
+The clock is not stopped for them because a stopped clock would give time
+to look at the sheet for nothing, and on paper the examiner's stopwatch
+runs on too. A time with an interruption in it is not corrected: whether to
+keep the sheet, to correct it or to leave it out is for the researcher to
+decide, and the saved times make each of those possible. Only what lies
+inside the sheet's own time is saved: an interruption that is still going
+when the sheet's time runs out ends there.
+
 **The time limit.** A sheet with a `timeLimitSeconds` ends when that time has
 passed since it appeared. What counts is the time stamp of each touch, not the
 moment the app noticed: a circle touched after the limit is not reached, and
@@ -193,8 +240,8 @@ apart. The sheet's result lists the tools that were used on it.
 
 For each sheet, practice sheets included: the sheet itself, when each circle
 was reached, every mistake (which circle, when, which one was due), every lift,
-every tap with its position, and in drawing mode the whole line as points with
-their times. For the session: the participant code, and when the researcher
+every tap with its position, every interruption (`kind`, `fromMs`, `toMs`),
+and in drawing mode the whole line as points with their times. For the session: the participant code, and when the researcher
 recorded them the hand the participant answered with (`handUsed`: `left` or
 `right`) and the hand they write with (`writingHand`: `left`, `right` or
 `both`), the test's id, version and
@@ -218,29 +265,82 @@ The result of a sheet:
 | `totalMs` | From the sheet's appearance to the last circle. This corresponds to the paper test, where the clock starts at "begin". Empty for a sheet that was not completed |
 | `firstTargetMs`, `fromFirstMs` | The time to the first circle, and from the first circle to the last |
 | `mistakes`, `lifts`, `misses` | Counts; lifts in drawing, misses in tapping |
+| `interruptions`, `interruptedMs` | How many times the sheet was interrupted, and for how long in all; time that two interruptions share is counted once |
 | `trailLength`, `pathLength` | The straight lines from the first circle to the last, and the line that was actually drawn, in sheet widths |
 | `tools` | What touched the screen, in the order of first use |
 
 For a test with two parts the summary adds `differenceMs` (B − A) and `ratio`
 (B / A).
 
-Two CSV files, UTF-8 with a header row and a dot as decimal separator:
+### The two tables
 
-- **sessions**: one row per session. `tools` lists what touched the screen
-  ("finger", or "finger pencil" when both did); `hand_used` and
-  `writing_hand` are empty unless they were recorded. The columns `part_1…` and
-  `part_2…` hold the first two parts (A and B in the standard test), each with
-  `completed`, `timed_out`, `reached` of `targets`, its `time_limit_s`, its
-  time (empty when not completed), its mistakes and its sheet's `trail_length`
-  and `near_trail`; then the difference and the ratio, the settings with
-  `countdown_s` and `reach_margin`, the sheet's and the circle's size in
-  points and millimetres, and the device.
-- **targets**: one row per circle of every sheet. The sheet's `trail_length`
-  and `near_trail`; `reached_ms`; `segment_ms`,
-  the time since the circle before (for the first circle, since the sheet
-  appeared); `distance`, the straight line from the circle before;
-  `mistakes_before`, the mistakes made while this circle was due; `x`, `y`.
-  A circle that was not reached has empty times.
+An app exports the saved sessions as two CSV files, and every app writes the
+same two files, byte for byte, from the same sessions. `export/` holds four
+sessions as examples (`sessions.json`: a tapped session with a touch on no
+circle, a mistake and two interruptions; a drawn one with a lift, an Apple
+Pencil, a line into a wrong circle and a part that ran out of time during
+an interruption; one stopped during a practice,
+on a screen of unknown density; one in another alphabet) with the two tables
+they give (`sessions.csv`, `targets.csv`). `reference/reference_export.py`
+writes the tables in Python, apart from any app.
+
+How the files are written:
+
+- UTF-8 without a byte-order mark; a header row; each row ends with a line
+  feed, the last one too. A field that holds a comma, a quote or a line break
+  is put in quotes, with the quotes inside it doubled (RFC 4180).
+- Sessions oldest first, by `startedAt`, whatever order they were saved in.
+- A number has a fixed count of decimals and a dot, rounded to the nearest.
+  A yes or no is `1` or `0`. What is not known or does not apply is empty.
+- Times of day as in the JSON file: `2027-01-15T08:00:00.000Z`.
+- `duration_s` is worked out in whole milliseconds, finished minus started,
+  and half a tenth rounds up: 265.650 s is `265.7`.
+
+**sessions**: one row per session.
+
+| Column | What it holds | Written as |
+|---|---|---|
+| `session_id`, `participant` | The record's `id` and the participant code | as saved |
+| `test_id`, `test_version`, `language` | Which test, and the language it was run in | as saved |
+| `started_at`, `finished_at`, `duration_s` | Wall-clock times, and the time between them | time of day; 1 decimal |
+| `input` | `tap` or `draw` | |
+| `tools` | What touched the screen in the session, in the order of first use: `finger`, or `finger pencil` when both did | separated by a space |
+| `hand_used`, `writing_hand` | Empty unless the researcher recorded them | |
+| `seed`, `seed_fixed` | The session's seed; whether the study fixed it | whole number; `1` or `0` |
+| `part_1`, `part_2` | The ids of the first two parts (A and B in the standard test). A session with one part has every `part_2` column empty; a test with more has them all in the JSON file and in the targets table | |
+| `part_N_completed`, `part_N_timed_out` | Whether the last circle was reached; whether the time limit came first | `1` or `0` |
+| `part_N_reached`, `part_N_targets` | Circles reached, of how many | whole numbers |
+| `part_N_time_limit_s` | The part's time limit, when it has one | 0 decimals |
+| `part_N_total_ms` | From the sheet's appearance to the last circle. Empty for a part that was not completed: never the time limit | 1 decimal |
+| `part_N_mistakes` | Count | whole number |
+| `part_N_interrupted_ms` | For how long the sheet was interrupted, in all; `0.0` when it was not. It is part of `part_N_total_ms`, not taken out of it | 1 decimal |
+| `part_N_trail_length`, `part_N_near_trail` | The sheet's trail length in sheet widths, and the count of circles near its trail | 4 decimals; whole number |
+| `difference_ms`, `ratio` | Second part minus first, and second divided by first; empty unless the session has exactly two parts, both completed | 1 decimal; 4 decimals |
+| `marks_reached`, `sound_on_mistake`, `sound_on_reached`, `vibration_on_mistake`, `result_shown` | The settings the session ran with | `1` or `0` |
+| `countdown_s` | Seconds counted down before each sheet; 0 for none | whole number |
+| `reach_margin` | The margin of the session's first sheet, in circle diameters | 3 decimals |
+| `sheet_width_pt`, `sheet_height_pt`, `circle_diameter_pt` | Sizes on the screen, in points | 1 decimal |
+| `sheet_width_mm`, `sheet_height_mm`, `circle_diameter_mm`, `density_basis` | The same in millimetres, and where the screen's density comes from; empty when it is not known | 1 decimal |
+| `device_model`, `system`, `system_version` | Where the session ran | as saved |
+| `display_hz` | The refresh rate the frames ran at, when known | 0 decimals |
+| `app_version`, `app_build` | | as saved |
+| `test_file_sha256` | SHA-256 of the test file, when the test was loaded from one | as saved |
+
+**targets**: one row per circle of every sheet, practice sheets included, in
+the order the sheets were shown and the circles are due.
+
+| Column | What it holds | Written as |
+|---|---|---|
+| `session_id`, `participant`, `test_id`, `test_version`, `language`, `started_at`, `input` | As in the sessions table | |
+| `part`, `practice`, `sheet` | The part's id; whether it is the practice sheet; the sheet's number in the session, from 0 | `1` or `0`; whole number |
+| `generator`, `seed` | The method that made the sheet and the session's seed | |
+| `trail_length`, `near_trail` | Of the sheet | 4 decimals; whole number |
+| `position`, `label` | The circle's place in the trail, from 1, and what is written in it | |
+| `x`, `y` | The circle's centre, in sheet widths | 4 decimals |
+| `distance` | The straight line from the circle before; empty for the first | 4 decimals |
+| `reached_ms` | When the circle was reached, since the sheet appeared; empty when it was not | 1 decimal |
+| `segment_ms` | The time since the circle before, or for the first circle since the sheet appeared; empty unless both were reached | 1 decimal |
+| `mistakes_before` | Mistakes made while this circle was the one due | whole number |
 
 The JSON file holds everything, including the drawn line.
 
@@ -251,6 +351,11 @@ test and which device it came from.
 
 ## References
 
+- Bergman et al. (2025). *Scandinavian Journal of Psychology*.
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC11735254/
+- Rodriguez et al. (2019). *Journal of Clinical and Experimental
+  Neuropsychology, 41*(7), 730–739.
+  https://doi.org/10.1080/13803395.2019.1616079 (abstract only read)
 - Dahmen, J., Cook, D., Fellows, R., & Schmitter-Edgecombe, M. (2017). An
   analysis of a digital variant of the Trail Making Test using machine
   learning techniques. *Technology and Health Care, 25*(2), 251–264.

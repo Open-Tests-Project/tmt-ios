@@ -55,6 +55,14 @@ final class SessionModel {
     @ObservationIgnored private var current: TrailRun?
     /// The width of the sheet on screen, in points, once it has been laid out.
     @ObservationIgnored var sheetWidthPoints: Double = 0
+    /// What interrupted the sheet that is showing, on the clock of the
+    /// touches: what is over, and what is going on now with when it began.
+    @ObservationIgnored private var interruptions: [(kind: TrailRun.Interruption.Kind, from: TimeInterval,
+                                                     to: TimeInterval)] = []
+    @ObservationIgnored private var ongoing: [TrailRun.Interruption.Kind: TimeInterval] = [:]
+    /// The last interruption that ended is the question about stopping that
+    /// was asked last (see `stop`).
+    @ObservationIgnored private var lastEndedIsTheStopQuestion = false
 
     init(definition: TrailDefinition, language: String, participant: String,
          handUsed: TrailSessionRecord.Hand? = nil, writingHand: TrailSessionRecord.WritingHand? = nil,
@@ -103,7 +111,51 @@ final class SessionModel {
         current = nil
         returnLabel = nil
         timeIsUp = false
+        forgetInterruptions()
         step = .sheet(index)
+    }
+
+    // MARK: Interruptions
+
+    /// The time now, on the clock of the touches.
+    static var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
+
+    /// Something took the sheet from the participant: the question about
+    /// stopping came up, or the app is no longer in front. The sheet's clock
+    /// runs on; the interruption is saved with the sheet. Nothing is noted
+    /// between sheets, where no clock runs.
+    func interruptionBegan(_ kind: TrailRun.Interruption.Kind, at time: TimeInterval = SessionModel.now) {
+        if kind == .stopQuestion { lastEndedIsTheStopQuestion = false }
+        guard case .sheet = step, ongoing[kind] == nil else { return }
+        ongoing[kind] = time
+    }
+
+    /// The sheet is back: the question was answered with "no", or the app is
+    /// in front again.
+    func interruptionEnded(_ kind: TrailRun.Interruption.Kind, at time: TimeInterval = SessionModel.now) {
+        guard let from = ongoing.removeValue(forKey: kind) else { return }
+        interruptions.append((kind, from, time))
+        lastEndedIsTheStopQuestion = kind == .stopQuestion
+    }
+
+    private func forgetInterruptions() {
+        interruptions = []
+        ongoing = [:]
+        lastEndedIsTheStopQuestion = false
+    }
+
+    /// The run with the sheet's interruptions written into it. One that is
+    /// still going on when the sheet ends is kept up to that moment.
+    private func withInterruptions(_ run: TrailRun, endingAt time: TimeInterval) -> TrailRun {
+        var run = run
+        for interruption in interruptions {
+            run.interrupted(interruption.kind, from: interruption.from, to: interruption.to)
+        }
+        for (kind, from) in ongoing.sorted(by: { $0.value < $1.value }) {
+            run.interrupted(kind, from: from, to: time)
+        }
+        forgetInterruptions()
+        return run
     }
 
     /// The sheet changed: a circle was reached, a mistake was made, the line moved.
@@ -115,9 +167,9 @@ final class SessionModel {
     }
 
     /// The sheet is over: its last circle was reached, or its time ran out.
-    func complete(_ run: TrailRun) {
+    func complete(_ run: TrailRun, at time: TimeInterval = SessionModel.now) {
         guard case let .sheet(index) = step, run.sheet.sheetIndex == index else { return }
-        runs.append(run)
+        runs.append(withInterruptions(run, endingAt: time))
         current = nil
         returnLabel = nil
         timeIsUp = false
@@ -128,9 +180,16 @@ final class SessionModel {
         }
     }
 
-    /// The test was stopped. A sheet that was being worked on is kept as it stands.
-    func stop() {
-        if let current { runs.append(current) }
+    /// The test was stopped. A sheet that was being worked on is kept as it
+    /// stands. The question that led here is not an interruption of the
+    /// sheet: it is how the session ended. It is taken out whether the view
+    /// has already said that the question closed or not.
+    func stop(at time: TimeInterval = SessionModel.now) {
+        if ongoing.removeValue(forKey: .stopQuestion) == nil, lastEndedIsTheStopQuestion,
+           interruptions.last?.kind == .stopQuestion {
+            interruptions.removeLast()
+        }
+        if let current { runs.append(withInterruptions(current, endingAt: time)) }
         current = nil
         returnLabel = nil
         finish()

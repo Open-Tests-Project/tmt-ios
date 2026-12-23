@@ -105,6 +105,13 @@ private func freshDefaults() -> UserDefaults {
         #expect(ScreenDensity.of(model: "Mac16,1", isPad: false, isPhone: false, scale: 2, nativeScale: 2) == nil)
     }
 
+    @Test func aTimeJustBelowZeroIsWrittenAsZero() {
+        #expect(AppStrings.english.seconds(-30, language: "en") == "0.0 s")
+        #expect(AppStrings.english.seconds(-60, language: "en") == "-0.1 s")
+        #expect(AppStrings.english.seconds(9449, language: "en") == "9.4 s")
+        #expect(AppStrings.italian.seconds(9450, language: "it") == "9,5 s")
+    }
+
     @Test func theAppTextsFillTheirPlaceholders() {
         for strings in [AppStrings.english, AppStrings.italian] {
             #expect(AppStrings.fill(strings.goBack, ["label": "7"]).contains("7"))
@@ -167,6 +174,83 @@ private func freshDefaults() -> UserDefaults {
         #expect(record.handUsed == .left && record.writingHand == .right)
         let plain = try tmtTests.session(settings: research.settingsForNextSession())
         #expect(plain.record(environment: environment).handUsed == nil)
+    }
+
+    /// A session on its first sheet, with one circle touched two seconds
+    /// after the sheet appeared at `onset`.
+    private func onTheFirstSheet(onset: TimeInterval) throws -> (SessionModel, TrailRun) {
+        let (research, _, _) = freshResearch()
+        let session = try tmtTests.session(settings: research.settingsForNextSession())
+        session.begin()
+        session.showSheet()
+        var run = TrailRun(sheet: session.plan.sheets[0], input: session.settings.input)
+        run.appeared(at: onset)
+        if session.settings.input == .tap {
+            _ = run.tap(at: run.sheet.targets[0].point, time: onset + 2)
+        } else {
+            _ = run.strokeBegan(at: run.sheet.targets[0].point, time: onset + 2)
+            run.strokeEnded(at: onset + 2.1)
+        }
+        session.update(run)
+        return (session, run)
+    }
+
+    /// The interruptions saved with a sheet, each as "kind from to" in milliseconds.
+    private func saved(_ run: TrailRun) -> [String] {
+        run.interruptions.map { "\($0.kind.rawValue) \(Int($0.fromMs)) to \(Int($0.toMs))" }
+    }
+
+    @Test func aQuestionAboutStoppingThatIsAnsweredWithNoIsSavedWithTheSheet() throws {
+        let (session, run) = try onTheFirstSheet(onset: 100)
+        session.interruptionBegan(.stopQuestion, at: 103)
+        session.interruptionEnded(.stopQuestion, at: 104.5)
+        session.interruptionBegan(.appInactive, at: 110)
+        session.interruptionEnded(.appInactive, at: 112)
+        session.interruptionEnded(.appInactive, at: 113)   // nothing was going on
+        session.complete(run, at: 120)
+        #expect(saved(session.runs[0]) == [
+            "stop-question 3000 to 4500", "app-inactive 10000 to 12000",
+        ])
+        let record = session.record(environment: environment)
+        #expect(record.sheets[0].result.interruptions == 2 && record.sheets[0].result.interruptedMs == 3500)
+
+        // Between sheets no clock runs, and nothing is noted; the next sheet starts clean.
+        session.interruptionBegan(.stopQuestion, at: 121)
+        session.interruptionEnded(.stopQuestion, at: 122)
+        session.begin()
+        session.showSheet()
+        var next = TrailRun(sheet: session.plan.sheets[1], input: session.settings.input)
+        next.appeared(at: 130)
+        session.update(next)
+        session.stop(at: 131)
+        #expect(session.runs.count == 2 && session.runs[1].interruptions.isEmpty)
+    }
+
+    @Test func theQuestionThatEndsInAStopIsNotAnInterruption() throws {
+        // The view may say that the question closed before or after it says "stop".
+        for closesFirst in [false, true] {
+            let (session, _) = try onTheFirstSheet(onset: 100)
+            session.interruptionBegan(.stopQuestion, at: 103)
+            session.interruptionEnded(.stopQuestion, at: 104)   // answered with "no"
+            session.interruptionBegan(.stopQuestion, at: 106)
+            if closesFirst { session.interruptionEnded(.stopQuestion, at: 107) }
+            session.stop(at: 107)
+            if !closesFirst { session.interruptionEnded(.stopQuestion, at: 107) }
+            #expect(session.step == .finished)
+            #expect(saved(session.runs[0]) == ["stop-question 3000 to 4000"],
+                    "closes first: \(closesFirst)")
+        }
+    }
+
+    @Test func anInterruptionThatIsGoingOnWhenTheSheetEndsIsKeptUpToThere() throws {
+        let (session, run) = try onTheFirstSheet(onset: 100)
+        session.interruptionBegan(.appInactive, at: 105)
+        // The sheet ends while the app is still not in front, as it does
+        // when its time runs out during a call.
+        session.complete(run, at: 109)
+        #expect(saved(session.runs[0]) == ["app-inactive 5000 to 9000"])
+        session.interruptionEnded(.appInactive, at: 111)   // belongs to no sheet any more
+        #expect(session.runs.count == 1)
     }
 
     @Test func hidesTheResultOnlyInResearchMode() {
