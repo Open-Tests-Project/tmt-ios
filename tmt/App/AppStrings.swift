@@ -288,7 +288,7 @@ struct AppStrings {
         notCompleted: "non completata",
         difference: "Differenza (seconda parte − prima parte)",
         ratio: "Rapporto (seconda parte ÷ prima parte)",
-        caveat: "Per questi tempi non esistono norme. Un tempo su schermo tattile non è confrontabile con un tempo su carta, né con un tempo su un altro dispositivo. Questo non è uno strumento diagnostico.",
+        caveat: "Per questi tempi non esistono norme. Un tempo su touchscreen non è confrontabile con un tempo su carta, né con un tempo su un altro dispositivo. Questo non è uno strumento diagnostico.",
         about: [
             "Un test di trail making: cerchi da collegare in ordine, il più velocemente possibile. Nella prima parte i cerchi contengono numeri; nella seconda, numeri e lettere da alternare.",
             "L'app è fatta per la ricerca. In modalità ricerca salva ogni sessione su questo dispositivo, con il tempo di ogni cerchio, ogni errore e la linea tracciata, ed esporta le sessioni in file.",
