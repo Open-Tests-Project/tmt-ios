@@ -36,6 +36,26 @@ Feature: Research mode
     And I export the saved sessions
     Then the share sheet offers the exported files
 
+  Scenario: The researcher records the hand the participant uses
+    Given the app runs short sessions in English
+    When I open the settings
+    And I turn on research mode
+    And I choose to record the hand used
+    And I close the settings
+    And I enter the participant code "P-019"
+    And I answer "Left" for the hand used
+    And I answer "Right" for the writing hand
+    And I start the test
+    And I complete every sheet by drawing
+    And I close the results
+    Then no hand is chosen on the start screen
+    When I open the settings
+    And I open the saved sessions
+    And I open the saved session of "P-019"
+    Then the saved session shows "Hand used"
+    And the saved session shows "Left"
+    And the saved session shows "Writing hand"
+
   Scenario: A stopped session is saved as far as it went
     Given the app runs short sessions in English
     When I open the settings

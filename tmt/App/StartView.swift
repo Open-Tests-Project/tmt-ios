@@ -11,6 +11,8 @@ struct StartView: View {
     @Environment(AppModel.self) private var model
     @Environment(ResearchModel.self) private var research
     @State private var participantCode = ""
+    @State private var handUsed: TrailSessionRecord.Hand?
+    @State private var writingHand: TrailSessionRecord.WritingHand?
     @State private var showsInfo = false
     @State private var showsSettings = false
     @State private var session: SessionModel?
@@ -52,6 +54,26 @@ struct StartView: View {
                                 .onSubmit { codeFieldFocused = false }
                                 .accessibilityLabel(strings.participantCode)
                                 .accessibilityIdentifier("participantCode")
+                        }
+                    }
+
+                    if research.asksForHand {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HandRow(label: strings.handUsed, identifier: "handUsed") {
+                                Picker(strings.handUsed, selection: $handUsed) {
+                                    Text(strings.notRecorded).tag(TrailSessionRecord.Hand?.none)
+                                    Text(strings.left).tag(TrailSessionRecord.Hand?.some(.left))
+                                    Text(strings.right).tag(TrailSessionRecord.Hand?.some(.right))
+                                }
+                            }
+                            HandRow(label: strings.writingHand, identifier: "writingHand") {
+                                Picker(strings.writingHand, selection: $writingHand) {
+                                    Text(strings.notRecorded).tag(TrailSessionRecord.WritingHand?.none)
+                                    Text(strings.left).tag(TrailSessionRecord.WritingHand?.some(.left))
+                                    Text(strings.right).tag(TrailSessionRecord.WritingHand?.some(.right))
+                                    Text(strings.both).tag(TrailSessionRecord.WritingHand?.some(.both))
+                                }
+                            }
                         }
                     }
                 }
@@ -102,7 +124,12 @@ struct StartView: View {
             SettingsView()
         }
         .fullScreenCover(item: $session) { session in
-            SessionView(session: session, onClose: { self.session = nil })
+            SessionView(session: session, onClose: {
+                self.session = nil
+                // The next participant's hands are not the last one's.
+                handUsed = nil
+                writingHand = nil
+            })
         }
         .alert(strings.sheetsCannotBeMade, isPresented: $sheetsFailed) {
             Button(strings.ok) {}
@@ -121,6 +148,8 @@ struct StartView: View {
             let settings = research.settingsForNextSession()
             if let session = try? SessionModel(definition: definition, language: model.language,
                                                participant: research.isEnabled ? participantCode : "",
+                                               handUsed: research.asksForHand ? handUsed : nil,
+                                               writingHand: research.asksForHand ? writingHand : nil,
                                                settings: settings) {
                 self.session = session
                 return
@@ -133,6 +162,29 @@ struct StartView: View {
 
 extension SessionModel: Identifiable {
     nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
+}
+
+/// A question about a hand, for the researcher: its words and a menu of answers.
+private struct HandRow<Menu: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let label: String
+    let identifier: String
+    @ViewBuilder let menu: Menu
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout())
+        layout {
+            Text(label)
+                .font(.headline)
+                .accessibilityHidden(true)   // the menu carries the same words
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 12) }
+            menu
+                .pickerStyle(.menu)
+                .accessibilityIdentifier(identifier)
+        }
+    }
 }
 
 /// Tells whoever holds the device that sessions are being saved.

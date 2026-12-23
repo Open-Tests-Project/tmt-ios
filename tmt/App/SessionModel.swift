@@ -33,6 +33,8 @@ final class SessionModel {
     let definition: TrailDefinition
     let language: String
     let participant: String
+    let handUsed: TrailSessionRecord.Hand?
+    let writingHand: TrailSessionRecord.WritingHand?
     let settings: TrailSessionRecord.Settings
     let plan: TrailPlan
     let startedAt = Date()
@@ -53,10 +55,13 @@ final class SessionModel {
     @ObservationIgnored var sheetWidthPoints: Double = 0
 
     init(definition: TrailDefinition, language: String, participant: String,
+         handUsed: TrailSessionRecord.Hand? = nil, writingHand: TrailSessionRecord.WritingHand? = nil,
          settings: TrailSessionRecord.Settings) throws {
         self.definition = definition
         self.language = language
         self.participant = participant
+        self.handUsed = handUsed
+        self.writingHand = writingHand
         self.settings = settings
         self.plan = try TrailPlan(definition: definition, language: language, seed: settings.seed)
     }
@@ -148,6 +153,6 @@ final class SessionModel {
             display: .init(sheetWidthPoints: sheetWidthPoints, circleDiameter: definition.sheet.circleDiameter,
                            aspectRatio: definition.sheet.aspectRatio, pointsPerInch: density?.pointsPerInch,
                            densityBasis: density?.basis),
-            environment: environment)
+            environment: environment, handUsed: handUsed, writingHand: writingHand)
     }
 }

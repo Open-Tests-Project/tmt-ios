@@ -53,6 +53,13 @@ struct AppStrings {
 
     var participantCode: String
     var participantCodePrompt: String
+    /// The hand the participant answers with; the hand they write with.
+    var handUsed: String
+    var writingHand: String
+    var left: String
+    var right: String
+    var both: String
+    var notRecorded: String
 
     // Settings
     /// "{count} circles on each sheet".
@@ -77,6 +84,8 @@ struct AppStrings {
     var sameSheets: String
     var sheetNumber: String
     var sameSheetsFooter: String
+    var recordHand: String
+    var recordHandFooter: String
 
     // Saved sessions
     var savedSessions: String
@@ -182,6 +191,12 @@ struct AppStrings {
         licence: "Licence",
         participantCode: "Participant code",
         participantCodePrompt: "Code",
+        handUsed: "Hand used",
+        writingHand: "Writing hand",
+        left: "Left",
+        right: "Right",
+        both: "Both",
+        notRecorded: "Not recorded",
         circlesOnEachSheet: "{count} circles on each sheet",
         testFooter: "The short form has fewer and larger circles, for a phone's screen. The two are different tests: their times cannot be compared, and each saved session says which one it was.",
         answering: "How to answer",
@@ -203,6 +218,8 @@ struct AppStrings {
         sameSheets: "Same sheets for everyone",
         sheetNumber: "Sheet number",
         sameSheetsFooter: "When on, every session shows the sheets made from this number (0 to 4294967295). When off, every session gets new sheets, and its number is saved with it.",
+        recordHand: "Record the hand used",
+        recordHandFooter: "Adds two questions to the start screen, for you to answer before each session: the hand the participant answers with, and the hand they write with. Both are saved with the session and can be left unanswered.",
         savedSessions: "Saved sessions",
         noSessions: "No saved sessions",
         noSessionsHint: "Sessions run in research mode appear here.",
@@ -274,6 +291,12 @@ struct AppStrings {
         licence: "Licenza",
         participantCode: "Codice del partecipante",
         participantCodePrompt: "Codice",
+        handUsed: "Mano usata",
+        writingHand: "Mano di scrittura",
+        left: "Sinistra",
+        right: "Destra",
+        both: "Entrambe",
+        notRecorded: "Non registrata",
         circlesOnEachSheet: "{count} cerchi per foglio",
         testFooter: "La forma breve ha meno cerchi, più grandi, per lo schermo di un telefono. Sono due test diversi: i loro tempi non sono confrontabili, e ogni sessione salvata dice quale dei due era.",
         answering: "Come rispondere",
@@ -295,6 +318,8 @@ struct AppStrings {
         sameSheets: "Stessi fogli per tutti",
         sheetNumber: "Numero dei fogli",
         sameSheetsFooter: "Se attivo, ogni sessione mostra i fogli generati da questo numero (da 0 a 4294967295). Se disattivato, ogni sessione ha fogli nuovi, e il suo numero è salvato con la sessione.",
+        recordHand: "Registra la mano usata",
+        recordHandFooter: "Aggiunge due domande alla schermata iniziale, a cui rispondi tu prima di ogni sessione: la mano con cui il partecipante risponde e la mano con cui scrive. Entrambe sono salvate con la sessione e possono restare senza risposta.",
         savedSessions: "Sessioni salvate",
         noSessions: "Nessuna sessione salvata",
         noSessionsHint: "Le sessioni svolte in modalità ricerca compaiono qui.",

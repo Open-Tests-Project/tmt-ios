@@ -24,6 +24,7 @@ final class ResearchModel {
         static let isEnabled = "researchMode"
         static let showsResult = "researchShowsResult"
         static let sameSheets = "researchSameSheets"
+        static let recordsHand = "researchRecordsHand"
         static let seed = "researchSeed"
     }
 
@@ -69,6 +70,11 @@ final class ResearchModel {
     var seed: UInt32 {
         didSet { defaults.set(Int(seed), forKey: Key.seed) }
     }
+    /// Whether the start screen asks the researcher which hand the
+    /// participant uses and which they write with.
+    var recordsHand: Bool {
+        didSet { defaults.set(recordsHand, forKey: Key.recordsHand) }
+    }
 
     /// Newest first.
     private(set) var sessions: [TrailSessionRecord] = []
@@ -89,6 +95,7 @@ final class ResearchModel {
         self.showsResultToParticipant = defaults.bool(forKey: Key.showsResult)
         self.sameSheets = defaults.bool(forKey: Key.sameSheets)
         self.seed = UInt32(clamping: defaults.integer(forKey: Key.seed))
+        self.recordsHand = defaults.bool(forKey: Key.recordsHand)
         self.sessions = archive.loadAll()
     }
 
@@ -100,6 +107,9 @@ final class ResearchModel {
 
     /// Whether the result screen shows the times. Always, outside research mode.
     var showsResult: Bool { !isEnabled || showsResultToParticipant }
+
+    /// Whether the start screen asks for the hands.
+    var asksForHand: Bool { isEnabled && recordsHand }
 
     /// The settings of the next session. Outside research mode, and when the
     /// study does not fix the sheets, the session draws its own seed.

@@ -49,6 +49,9 @@ What it does differently from a paper sheet, and from the Android app:
   reached, every mistake, every lift of the finger, the drawn line, and
   whether a finger or an Apple Pencil drew it. Once a pencil is used, the hand
   resting on the screen no longer counts.
+- **The hand, when a study wants it**: a research setting adds two questions
+  for the researcher to the start screen, the hand the participant answers
+  with and the hand they write with.
 - **The test is a file**: sequences in any alphabet, the number of circles,
   the texts in each language.
 

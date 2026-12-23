@@ -128,6 +128,13 @@ struct SessionDetailView: View {
                                    .formatted(.time(pattern: .minuteSecond)))
                 LabeledContent(strings.answering,
                                value: record.settings.input == .tap ? strings.inputTap : strings.inputDraw)
+                if let hand = record.handUsed {
+                    LabeledContent(strings.handUsed, value: hand == .left ? strings.left : strings.right)
+                }
+                if let hand = record.writingHand {
+                    LabeledContent(strings.writingHand,
+                                   value: hand == .left ? strings.left : hand == .right ? strings.right : strings.both)
+                }
                 if !record.tools.isEmpty {
                     LabeledContent(strings.answeredWith,
                                    value: record.tools.map(strings.name(of:)).joined(separator: ", "))

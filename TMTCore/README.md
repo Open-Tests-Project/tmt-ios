@@ -205,7 +205,10 @@ apart. The sheet's result lists the tools that were used on it.
 For each sheet, practice sheets included: the sheet itself, when each circle
 was reached, every mistake (which circle, when, which one was due), every lift,
 every tap with its position, and in drawing mode the whole line as points with
-their times. For the session: the participant code, the test's id, version and
+their times. For the session: the participant code, and when the researcher
+recorded them the hand the participant answered with (`handUsed`: `left` or
+`right`) and the hand they write with (`writingHand`: `left`, `right` or
+`both`), the test's id, version and
 language, the settings it was run with (input, seed, feedback options, the
 seconds counted down before each sheet, whether the result was shown), the
 size of the sheet and of a circle on the screen, in
@@ -235,7 +238,8 @@ For a test with two parts the summary adds `differenceMs` (B − A) and `ratio`
 Two CSV files, UTF-8 with a header row and a dot as decimal separator:
 
 - **sessions**: one row per session. `tools` lists what touched the screen
-  ("finger", or "finger pencil" when both did). The columns `part_1…` and
+  ("finger", or "finger pencil" when both did); `hand_used` and
+  `writing_hand` are empty unless they were recorded. The columns `part_1…` and
   `part_2…` hold the first two parts (A and B in the standard test), each with
   `completed`, `timed_out`, `reached` of `targets`, its `time_limit_s`, its
   time (empty when not completed), its mistakes and its sheet's `trail_length`

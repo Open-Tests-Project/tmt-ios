@@ -11,7 +11,9 @@ let testEnvironment = RunEnvironment(
 /// after the one before, with one mistake in part B. Part B can stop after 20
 /// circles: left there, or tried again with the pencil after its five minutes.
 func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval = 1_800_000_000,
-             finishPartB: Bool = true, partBRunsOutOfTime: Bool = false) throws -> TrailSessionRecord {
+             finishPartB: Bool = true, partBRunsOutOfTime: Bool = false,
+             handUsed: TrailSessionRecord.Hand? = nil,
+             writingHand: TrailSessionRecord.WritingHand? = nil) throws -> TrailSessionRecord {
     let definition = try standard()
     let plan = try TrailPlan(definition: definition, language: "en", seed: seed)
     var runs: [TrailRun] = []
@@ -45,7 +47,19 @@ func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval 
                         soundOnReached: false, vibrationOnMistake: false, resultShown: false, countdownSeconds: 3),
         display: .init(sheetWidthPoints: 700, circleDiameter: 0.1, aspectRatio: 0.75, pointsPerInch: 132,
                        densityBasis: .deviceType),
-        environment: testEnvironment)
+        environment: testEnvironment, handUsed: handUsed, writingHand: writingHand)
+}
+
+@Test func theHandsAreSavedWhenTheResearcherRecordedThem() throws {
+    let record = try session(handUsed: .left, writingHand: .both)
+    let table = rows(TrailSessionRecord.sessionsCSV([record, try session(participant: "P02", start: 1_800_000_500)]))
+    let first = Dictionary(uniqueKeysWithValues: zip(table[0], table[1]))
+    let second = Dictionary(uniqueKeysWithValues: zip(table[0], table[2]))
+    #expect(first["hand_used"] == "left" && first["writing_hand"] == "both")
+    #expect(second["hand_used"] == "" && second["writing_hand"] == "")
+    let read = try TrailSessionRecord.load(from: record.jsonData())
+    #expect(read.handUsed == .left && read.writingHand == .both)
+    #expect(try TrailSessionRecord.load(from: session().jsonData()).handUsed == nil)
 }
 
 @Test func theSummaryGivesBothPartsTheirDifferenceAndTheirRatio() throws {

@@ -16,6 +16,11 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
     public var id: UUID
     /// The participant code the researcher typed. May be empty.
     public var participant: String
+    /// The hand the participant answered with and the hand they write with,
+    /// when the researcher recorded them. Whether the test was taken with
+    /// the writing hand follows from the two.
+    public var handUsed: Hand?
+    public var writingHand: WritingHand?
     /// Wall-clock times, kept to the millisecond. They place the session in
     /// the day; the times of the touches come from a monotonic clock instead.
     public var startedAt: Date
@@ -27,6 +32,16 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
     public var summary: Summary
     public var display: Display
     public var environment: RunEnvironment
+
+    public enum Hand: String, Codable, Sendable, CaseIterable {
+        case left, right
+    }
+
+    public enum WritingHand: String, Codable, Sendable, CaseIterable {
+        case left, right
+        /// Writes with either hand.
+        case both
+    }
 
     public struct Test: Codable, Sendable, Equatable {
         public var id: String
@@ -169,11 +184,14 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
 
     /// Builds the record from the runs of a session, in the order they were shown.
     public init(runs: [TrailRun], participant: String, startedAt: Date, finishedAt: Date, test: Test,
-                settings: Settings, display: Display, environment: RunEnvironment, id: UUID = UUID()) {
+                settings: Settings, display: Display, environment: RunEnvironment, id: UUID = UUID(),
+                handUsed: Hand? = nil, writingHand: WritingHand? = nil) {
         self.format = Self.format
         self.formatVersion = Self.currentFormatVersion
         self.id = id
         self.participant = participant
+        self.handUsed = handUsed
+        self.writingHand = writingHand
         self.startedAt = Timestamp.rounded(startedAt)
         self.finishedAt = Timestamp.rounded(finishedAt)
         self.test = test
@@ -257,7 +275,7 @@ extension TrailSessionRecord {
 extension TrailSessionRecord {
     public static let sessionColumns = [
         "session_id", "participant", "test_id", "test_version", "language", "started_at", "finished_at",
-        "duration_s", "input", "tools", "seed", "seed_fixed",
+        "duration_s", "input", "tools", "hand_used", "writing_hand", "seed", "seed_fixed",
         "part_1", "part_1_completed", "part_1_timed_out", "part_1_reached", "part_1_targets", "part_1_time_limit_s",
         "part_1_total_ms", "part_1_mistakes", "part_1_trail_length", "part_1_near_trail",
         "part_2", "part_2_completed", "part_2_timed_out", "part_2_reached", "part_2_targets", "part_2_time_limit_s",
@@ -283,7 +301,8 @@ extension TrailSessionRecord {
     /// parts has them all in the JSON file and in the targets file. A part
     /// that was not completed has an empty time, never the time limit:
     /// `timed_out` and `reached` say how it ended. `tools` lists what touched
-    /// the screen ("finger", or "finger pencil" when both did). The lengths
+    /// the screen ("finger", or "finger pencil" when both did); `hand_used`
+    /// and `writing_hand` are empty unless the researcher recorded them. The lengths
     /// are in sheet widths, `reach_margin` in circle diameters; the sizes in
     /// millimetres are empty when the screen's density is not known.
     public static func sessionsCSV(_ records: [TrailSessionRecord]) -> String {
@@ -296,6 +315,7 @@ extension TrailSessionRecord {
                 record.test.language, Timestamp.string(record.startedAt), Timestamp.string(record.finishedAt),
                 CSV.number(record.durationSeconds, decimals: 1), settings.input.rawValue,
                 record.tools.map(\.rawValue).joined(separator: " "),
+                record.handUsed?.rawValue ?? "", record.writingHand?.rawValue ?? "",
                 String(settings.seed), CSV.flag(settings.seedFixed),
             ]
             for index in 0..<2 {

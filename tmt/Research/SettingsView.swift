@@ -124,6 +124,13 @@ struct SettingsView: View {
                     } footer: {
                         Text(strings.sameSheetsFooter).foregroundStyle(.readableSecondary)
                     }
+
+                    Section {
+                        Toggle(strings.recordHand, isOn: $research.recordsHand)
+                            .accessibilityIdentifier("recordHandToggle")
+                    } footer: {
+                        Text(strings.recordHandFooter).foregroundStyle(.readableSecondary)
+                    }
                 }
 
                 // Sessions stay reachable after research mode is switched off,

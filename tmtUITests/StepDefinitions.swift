@@ -276,6 +276,37 @@ extension Cucumber: @retroactive StepImplementation {
             XCTAssertTrue(reveal(app.switches["showResultToggle"]), "research mode did not turn on")
         }
 
+        When("I choose to record the hand used") { _, _ in
+            flip("recordHandToggle", to: "1")
+        }
+
+        // The two questions of the start screen are menus.
+        func answer(_ menu: String, with choice: String) {
+            let button = any(menu)
+            XCTAssertTrue(button.waitForExistence(timeout: 5), "no question \(menu) on the start screen")
+            button.tap()
+            let item = app.buttons[choice].firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 5), "the menu has no answer \(choice)")
+            item.tap()
+        }
+
+        When("I answer {string} for the hand used") { match, _ in
+            answer("handUsed", with: try match.first(\.string))
+        }
+
+        When("I answer {string} for the writing hand") { match, _ in
+            answer("writingHand", with: try match.first(\.string))
+        }
+
+        Then("no hand is chosen on the start screen") { _, _ in
+            for menu in ["handUsed", "writingHand"] {
+                let button = any(menu)
+                XCTAssertTrue(button.waitForExistence(timeout: 5), "no question \(menu) on the start screen")
+                let shown = (button.value as? String ?? "") + " " + button.label
+                XCTAssertTrue(shown.contains("Not recorded"), "\(menu) shows: \(shown)")
+            }
+        }
+
         When("I let the participant see the result") { _, _ in
             flip("showResultToggle", to: "1")
         }

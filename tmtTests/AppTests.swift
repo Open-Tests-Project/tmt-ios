@@ -140,6 +140,7 @@ private func freshDefaults() -> UserDefaults {
         research.showsResultToParticipant = true
         research.sameSheets = true
         research.seed = 4_294_967_295
+        research.recordsHand = true
 
         let again = ResearchModel(defaults: defaults, directory: directory)
         #expect(again.input == .tap)
@@ -148,6 +149,24 @@ private func freshDefaults() -> UserDefaults {
         #expect(!again.countdown && again.settingsForNextSession().countdownSeconds == 0)
         #expect(again.isEnabled && again.showsResultToParticipant && again.sameSheets)
         #expect(again.seed == 4_294_967_295)
+        #expect(again.recordsHand && again.asksForHand)
+    }
+
+    @Test func asksForTheHandOnlyInResearchModeAndWhenTheStudyDoes() throws {
+        let (research, _, _) = freshResearch()
+        #expect(!research.recordsHand && !research.asksForHand)
+        research.recordsHand = true
+        #expect(!research.asksForHand)   // not outside research mode
+        research.isEnabled = true
+        #expect(research.asksForHand)
+
+        let session = try SessionModel(definition: AppModel.bundledTests()[0], language: "en", participant: "P-9",
+                                       handUsed: .left, writingHand: .right,
+                                       settings: research.settingsForNextSession())
+        let record = session.record(environment: environment)
+        #expect(record.handUsed == .left && record.writingHand == .right)
+        let plain = try tmtTests.session(settings: research.settingsForNextSession())
+        #expect(plain.record(environment: environment).handUsed == nil)
     }
 
     @Test func hidesTheResultOnlyInResearchMode() {

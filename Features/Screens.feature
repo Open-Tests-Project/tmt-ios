@@ -14,6 +14,7 @@ Feature: Pictures of every screen
     And I turn on research mode
     Then I keep a picture named "03-settings"
     When I let the participant see the result
+    And I choose to record the hand used
     And I close the settings
     Then I keep a picture named "04-start-research"
     When I start the test
@@ -36,3 +37,9 @@ Feature: Pictures of every screen
     Then I keep a picture named "08-part-b"
     When I complete the sheet by drawing from circle 3
     Then I keep a picture named "09-result"
+
+  Scenario: The countdown before a sheet
+    Given the app runs short sessions in English with the countdown
+    When I start the test
+    And I begin the sheet without waiting for it
+    Then I keep a picture named "10-countdown"
