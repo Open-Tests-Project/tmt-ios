@@ -1,11 +1,11 @@
 {
   "repository": "open-tests-spec",
-  "commit": "eb0221fdaf179168f7fb26650b14a3ed21134561",
+  "commit": "849c192ce56e98069b9d88cde76a07b985987201",
   "files": [
     {
       "from": "trail-making/spec.md",
       "to": "TMTCore/SPEC.md",
-      "sha256": "612c47e0e3c789fcb0a670811b0b03ae6be844e3c4eb1c066e672dc9d29e66e2"
+      "sha256": "0087ee737dd4213369d9014e31485b49cdd94f607c7f83d1fdde80760b6fe28f"
     },
     {
       "from": "trail-making/definitions/trail-making.json",
@@ -35,12 +35,12 @@
     {
       "from": "trail-making/export/sessions.json",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/export-sessions.json",
-      "sha256": "91a302ebf435a4098afdb7cb0bf177236f415eb08a58caec5c6df632330edc79"
+      "sha256": "e379fb2291046588a82d8c9fd393ccb5f7d78429f0b0dea4221127a03543349a"
     },
     {
       "from": "trail-making/export/sessions.csv",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/export-sessions.csv",
-      "sha256": "fbe3d7ae3fd90174186378dfcb7ec39d84b7dde72976aff59a853188806b512c"
+      "sha256": "d49f2e421875d164a68ec97f1eed198c2b1dbcf840f646d96be151af39839d4f"
     },
     {
       "from": "trail-making/export/targets.csv",
@@ -50,7 +50,7 @@
     {
       "from": "trail-making/reference/reference_export.py",
       "to": "scripts/reference_export.py",
-      "sha256": "2754e9527da3b25b13a25eaefbbd60c9a7ee85d8d72e52346c07608896878018"
+      "sha256": "079da06d5c0f887ff4ba54ab02173861237221819ca6f21d653297c77c915bb0"
     },
     {
       "from": "trail-making/features/Forms.feature",

@@ -16,6 +16,7 @@ import json
 import math
 import sys
 from datetime import datetime, timezone
+from decimal import ROUND_HALF_EVEN, Decimal
 
 SESSION_COLUMNS = [
     "session_id", "participant", "test_id", "test_version", "language", "started_at", "finished_at",
@@ -44,8 +45,18 @@ TARGET_COLUMNS = [
 
 
 def number(value, decimals):
-    """A fixed number of decimals with a dot; empty for a value that is absent."""
-    return "" if value is None else "%.*f" % (decimals, value)
+    """A fixed number of decimals with a dot; empty for a value that is absent.
+
+    It is rounded from the shortest decimal text that reads back as the same
+    number (620.45, not the 620.4500000000000455 a computer holds for it), to
+    the nearest, and when it lies exactly between two, to the even digit:
+    620.45 is 620.4 and 620.55 is 620.6. A negative number that rounds to zero
+    keeps its sign. This is what the iOS app writes; C's printf and Java's
+    String.format each differ from it for some numbers that end in a 5.
+    """
+    if value is None:
+        return ""
+    return format(Decimal(repr(float(value))).quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_EVEN), "f")
 
 
 def flag(value):

@@ -1186,13 +1186,13 @@
   {
     "display" : {
       "circleDiameterMm" : 9.7,
-      "circleDiameterPoints" : 62,
+      "circleDiameterPoints" : 62.04500000000001,
       "densityBasis" : "known-model",
       "pointsPerInch" : 163,
-      "sheetHeightMm" : 128.8,
-      "sheetHeightPoints" : 826.6666666666666,
-      "sheetWidthMm" : 96.6,
-      "sheetWidthPoints" : 620
+      "sheetHeightMm" : 128.9,
+      "sheetHeightPoints" : 827.2666666666668,
+      "sheetWidthMm" : 96.7,
+      "sheetWidthPoints" : 620.45
     },
     "environment" : {
       "app" : "tmt",

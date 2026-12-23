@@ -290,8 +290,16 @@ How the files are written:
   feed, the last one too. A field that holds a comma, a quote or a line break
   is put in quotes, with the quotes inside it doubled (RFC 4180).
 - Sessions oldest first, by `startedAt`, whatever order they were saved in.
-- A number has a fixed count of decimals and a dot, rounded to the nearest.
-  A yes or no is `1` or `0`. What is not known or does not apply is empty.
+- A number has a fixed count of decimals and a dot. It is rounded from the
+  shortest decimal text that reads back as the same number, to the nearest,
+  and when it lies exactly between two, to the even digit: a sheet 620.45
+  points wide is `620.4`, one of 620.55 is `620.6`. This is what the iOS app
+  writes. C's `printf` and Java's `String.format` each round some numbers
+  that end in a 5 the other way (C writes `620.5` for the first, because a
+  computer holds a little more than 620.45), so an app on another platform
+  needs its own rounding. A negative number that rounds to zero keeps its
+  sign.
+- A yes or no is `1` or `0`. What is not known or does not apply is empty.
 - Times of day as in the JSON file: `2027-01-15T08:00:00.000Z`.
 - `duration_s` is worked out in whole milliseconds, finished minus started,
   and half a tenth rounds up: 265.650 s is `265.7`.

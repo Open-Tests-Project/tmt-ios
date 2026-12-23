@@ -138,7 +138,10 @@ private func drawnUntilTheTimeRanOut() throws -> TrailSessionRecord {
                     language: "it"),
         settings: .init(input: .draw, seed: 77, seedFixed: false, marksReached: true, soundOnMistake: true,
                         soundOnReached: false, vibrationOnMistake: true, resultShown: true, countdownSeconds: 3),
-        display: .init(sheetWidthPoints: 620, circleDiameter: 0.1, aspectRatio: 0.75, pointsPerInch: 163,
+        // 620.45 is there for the rounding: a computer holds a little less
+        // than it, and the tables write it from its short text, half to the
+        // even digit, as 620.4. C would write 620.5.
+        display: .init(sheetWidthPoints: 620.45, circleDiameter: 0.1, aspectRatio: 0.75, pointsPerInch: 163,
                        densityBasis: .knownModel),
         environment: .init(app: "tmt", appVersion: "1.0", appBuild: "1", deviceModel: "iPad16,1", system: "iPadOS",
                            systemVersion: "27.0", displayHz: 60, onsetClock: "frame", responseClock: "touch"),
