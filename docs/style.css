@@ -1,0 +1,22 @@
+:root { --link: #504799; --ink: #2b2a2d; --muted: #5e5d61; --line: #e3e3e6; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: #fff; }
+/* A deeper teal than the icon's band, so the icon shows whole against the bar. */
+header { background: linear-gradient(#024b58, #03606f); color: #fff; border-bottom: 4px solid #fff; box-shadow: 0 1px 0 var(--line); }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding-top: 18px; padding-bottom: 18px; }
+header img { width: 48px; height: 48px; border-radius: 11px; box-shadow: 0 0 0 1px rgba(255,255,255,.35), 0 3px 10px rgba(0,0,0,.35); }
+header a { color: #fff; text-decoration: none; font-weight: 600; font-size: 1.15rem; }
+nav { margin-left: auto; display: flex; gap: 16px; font-size: .95rem; }
+nav a { font-weight: 400; font-size: .95rem; opacity: .9; }
+nav a[aria-current="page"] { text-decoration: underline; opacity: 1; }
+main { padding: 8px 0 48px; }
+h1 { font-size: 1.9rem; line-height: 1.25; margin: 32px 0 8px; }
+h2 { font-size: 1.25rem; margin: 32px 0 8px; }
+p, li { color: var(--ink); }
+.meta { color: var(--muted); font-size: .95rem; margin-top: 0; }
+.lang { border-top: 1px solid var(--line); margin-top: 48px; }
+.langs { font-size: .95rem; color: var(--muted); }
+a { color: var(--link); }
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; padding: 20px 0 40px; }
+code { font-size: .92em; }
