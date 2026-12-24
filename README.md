@@ -109,7 +109,8 @@ project's shared repository (`open-tests-spec`): the description of the test
 vectors, the files a test must refuse or accept, 42 sheets with scripted
 touches and what each touch gives, four saved sessions with
 the two tables they must give, the three reference scripts, the scenarios `Forms`, `Research`,
-`Session` and `StartAndInfo` in `Features/`, and the design tokens: the
+`Session` and `StartAndInfo` in `Features/`, the two sounds in `tmt/Sounds`,
+and the design tokens: the
 colours of the sheet and of the screens around it and the widths of the
 circles' outlines, each named by its role
 (`OpenTestsKit/Sources/OpenTestsKit/Design/open-tests.tokens.json`).
@@ -136,3 +137,7 @@ The code and the texts are released under the [MIT License](LICENSE). The
 method is that of the Trail Making Test of the Army Individual Test Battery
 (1944) as described in the research literature; no sheet, instruction text or
 norm of any published edition is used.
+
+The two sounds are the project's own as well: each is one sine tone, written
+by `trail-making/sounds/make_sounds.py` of the shared repository, not a
+recording and not taken from anywhere.
