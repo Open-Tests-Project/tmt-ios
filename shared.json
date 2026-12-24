@@ -1,11 +1,11 @@
 {
   "repository": "open-tests-spec",
-  "commit": "6bb200ae55a22a9dcad154194588344ed9c3a0db",
+  "commit": "149ebc395d4c5953f1d9756d612df7ce6931c01c",
   "files": [
     {
       "from": "trail-making/spec.md",
       "to": "TMTCore/SPEC.md",
-      "sha256": "e3bcc8d8100a5930345f32261d7e599d4a33c3f8d5adb145e6b50fcf99b7f5f5"
+      "sha256": "23af06becefe41942d5d87a2cbbc899d8c79345f6c5a05b4713488b90cde2ad4"
     },
     {
       "from": "trail-making/definitions/trail-making.json",
@@ -25,7 +25,7 @@
     {
       "from": "trail-making/cases/definition-cases.json",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/definition-cases.json",
-      "sha256": "e6d6f629ec76084b65e383bb63b8a58d2e88cccb43f0d6849d0e8243d403e2ad"
+      "sha256": "baefcd74704d31d99da8e0d2e2cdc8adea27736378b004182b78892722b2d62d"
     },
     {
       "from": "trail-making/cases/touch-cases.json",

@@ -272,6 +272,14 @@ seconds counted down before each sheet, whether the result was shown), the
 size of the sheet and of a circle on the screen, in
 points and in millimetres, the device, the system and how time was measured.
 
+`schema/trail-session.schema.json`, a JSON Schema, says how a saved session
+is built: which fields there are, of which kind, which may be left out, and
+the limits of single values. A field that may be left out may also be null,
+and fields the schema does not name are passed over, so that a later app can
+add one. A time may be below zero: it is the touch's own time stamp minus
+the sheet's, and a touch the system stamped before the sheet's appearance
+is saved as it is.
+
 The sizes named in points (`sheetWidthPoints`, `sheetHeightPoints`,
 `circleDiameterPoints`, and the columns that end in `_pt`) are in points on
 iOS and in dp on Android, the unit that takes the point's place there; the

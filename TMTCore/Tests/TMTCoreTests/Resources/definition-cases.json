@@ -6,7 +6,8 @@
   "A case is made from one of the files in ../definitions (\"base\", its id) by applying \"changes\" in order: {\"set\": pointer, \"to\": value} puts a value at a JSON Pointer (RFC 6901), creating the member or replacing what is there; {\"remove\": pointer} takes a member away. A case with \"text\" is that text, as the whole file.",
   "\"problems\" is everything the app has to find, in any order; none means the file is accepted. A problem has a \"code\" and the values that say where it is. What an app shows the researcher for each code is its own text.",
   "\"schema\" says what ../schema/trail-definition.schema.json alone makes of the file: \"accepts\", \"refuses\", or \"not JSON\". The schema never refuses a file that an app accepts.",
-  "For \"unreadable\" only the code counts: how the app words what it could not read is its own."
+  "For \"unreadable\" only the code counts: how the app words what it could not read is its own.",
+  "A text is empty when it holds nothing but spaces and line breaks; an id, a version and a name when they hold nothing but spaces. A space is a tab, a space of any width (the characters Unicode calls space separators) or a zero-width space (U+200B). A line break is one of U+000A to U+000D, the next-line character (U+0085), the line separator (U+2028) or the paragraph separator (U+2029). Nothing else is a space."
  ],
  "codes": {
   "unreadable": "Not JSON, or a field is missing or holds the wrong kind of value.",
@@ -125,6 +126,22 @@
     }
    ],
    "schema": "refuses",
+   "problems": [
+    {
+     "code": "missingVersion"
+    }
+   ]
+  },
+  {
+   "name": "A version that is a zero-width space",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/version",
+     "to": "\u200b"
+    }
+   ],
+   "schema": "accepts",
    "problems": [
     {
      "code": "missingVersion"
@@ -428,6 +445,36 @@
      "text": "howToDraw"
     }
    ]
+  },
+  {
+   "name": "An instruction that is a zero-width space",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/texts/en/howToDraw",
+     "to": "\u200b"
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "emptyText",
+     "language": "en",
+     "text": "howToDraw"
+    }
+   ]
+  },
+  {
+   "name": "An instruction that is a unit separator, which is not a space",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/texts/en/howToDraw",
+     "to": "\u001f"
+    }
+   ],
+   "schema": "accepts",
+   "problems": []
   },
   {
    "name": "An empty text before the timed sheet",
