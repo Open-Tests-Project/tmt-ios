@@ -1,0 +1,137 @@
+{
+  "format": "open-tests/trail-selection-cases",
+  "formatVersion": 1,
+  "description": [
+    "A researcher may export some of the saved sessions and not all. A selection says which: {\"tests\": ids, \"from\": instant, \"before\": instant}. Every part may be left out, and a part that is left out limits nothing.",
+    "A session is held when the id of its test is among \"tests\", and its \"startedAt\" is at \"from\" or later and earlier than \"before\". Ids are compared as they are written. What counts is the instant a session started, not the day written in it: an app turns the days a researcher picks into the two instants, in the time zone of the device, with \"before\" at the start of the day after the last one picked.",
+    "Each case is a selection and the sessions of sessions.json it holds, by their places in that file, counted from 0.",
+    "The tables of a selection are the tables of the sessions it holds, and nothing in them says there were others. What says so is the first file of the export; ../spec.md describes it. A selection that holds no session gives no export."
+  ],
+  "cases": [
+    {
+      "name": "No part: every session",
+      "selection": {},
+      "sessions": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "One test",
+      "selection": {
+        "tests": [
+          "trail-making"
+        ]
+      },
+      "sessions": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "An id is compared whole: the beginning of another id is not enough",
+      "selection": {
+        "tests": [
+          "trail-making-short"
+        ]
+      },
+      "sessions": [
+        2
+      ]
+    },
+    {
+      "name": "Two tests",
+      "selection": {
+        "tests": [
+          "trail-making-short",
+          "trail-making-short-el"
+        ]
+      },
+      "sessions": [
+        2,
+        3
+      ]
+    },
+    {
+      "name": "A test no session is of",
+      "selection": {
+        "tests": [
+          "trail-making-long"
+        ]
+      },
+      "sessions": []
+    },
+    {
+      "name": "An empty list of tests holds no session",
+      "selection": {
+        "tests": []
+      },
+      "sessions": []
+    },
+    {
+      "name": "From the instant a session started: that session is in",
+      "selection": {
+        "from": "2027-01-16T10:00:00.000Z"
+      },
+      "sessions": [
+        2,
+        3
+      ]
+    },
+    {
+      "name": "From a millisecond later: it is out",
+      "selection": {
+        "from": "2027-01-16T10:00:00.001Z"
+      },
+      "sessions": [
+        3
+      ]
+    },
+    {
+      "name": "Before the instant a session started: that session is out",
+      "selection": {
+        "before": "2027-01-16T10:05:00.000Z"
+      },
+      "sessions": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "15 January in Rome, which is an hour ahead of the sessions' clock",
+      "selection": {
+        "from": "2027-01-14T23:00:00.000Z",
+        "before": "2027-01-15T23:00:00.000Z"
+      },
+      "sessions": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "An end that is not after the beginning holds no session",
+      "selection": {
+        "from": "2027-01-16T10:00:00.000Z",
+        "before": "2027-01-16T10:00:00.000Z"
+      },
+      "sessions": []
+    },
+    {
+      "name": "Every part at once",
+      "selection": {
+        "tests": [
+          "trail-making-short",
+          "trail-making-short-el"
+        ],
+        "from": "2027-01-16T10:05:00.000Z",
+        "before": "2027-01-17T00:00:00.000Z"
+      },
+      "sessions": [
+        3
+      ]
+    }
+  ]
+}

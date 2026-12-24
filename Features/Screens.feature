@@ -46,6 +46,11 @@ Feature: Pictures of every screen
     Then I keep a picture named "11-saved-sessions"
     When I open the saved session of "P-001"
     Then I keep a picture named "12-saved-session"
+    When I go back
+    And I open the page of the export
+    Then I keep a picture named "14-export"
+    When I choose only some days
+    Then I keep a picture named "15-export-days"
 
   Scenario: The countdown before a sheet
     Given the app runs short sessions in English with the countdown

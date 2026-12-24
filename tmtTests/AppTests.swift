@@ -324,7 +324,7 @@ private func freshDefaults() -> UserDefaults {
         #expect(research.sessions.isEmpty)
     }
 
-    @Test func exportsTwoTablesAndTheFullRecords() throws {
+    @Test func exportsOneZipOfTheSessionsChosen() throws {
         let (research, _, _) = freshResearch()
         research.isEnabled = true
         let session = try session(settings: research.settingsForNextSession())
@@ -332,19 +332,50 @@ private func freshDefaults() -> UserDefaults {
             session.showSheet()
             session.complete(finishedRun(sheet))
         }
-        research.save(session.record(environment: environment))
+        let record = session.record(environment: environment)
+        research.save(record)
 
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Rome")!
         var components = DateComponents()
         (components.year, components.month, components.day, components.hour, components.minute) = (2026, 12, 22, 9, 5)
-        let files = try research.exportFiles(now: Calendar.current.date(from: components)!)
-        #expect(files.map(\.lastPathComponent) == [
-            "tmt-sessions-20261222-0905.csv", "tmt-targets-20261222-0905.csv", "tmt-sessions-20261222-0905.json",
+        let now = try #require(calendar.date(from: components))
+        let url = try research.exportZip(environment: environment, now: now, timeZone: calendar.timeZone)
+        #expect(url.lastPathComponent == "tmt-export-20261222-0905.zip")
+        let files = try #require(Zip.files(of: Data(contentsOf: url)))
+        #expect(files.map(\.name) == [
+            "tmt-export-20261222-0905.json", "tmt-sessions-20261222-0905.csv",
+            "tmt-targets-20261222-0905.csv", "tmt-sessions-20261222-0905.json",
         ])
-        let sessions = try String(contentsOf: files[0], encoding: .utf8)
+        let sessions = String(decoding: files[1].data, as: UTF8.self)
         #expect(sessions.split(separator: "\r\n").count == 2 || sessions.split(separator: "\n").count == 2)
         #expect(sessions.contains("P-1"))
-        let loaded = try TrailSessionRecord.loadAll(from: Data(contentsOf: files[2]))
+        let loaded = try TrailSessionRecord.loadAll(from: files[3].data)
         #expect(loaded.map(\.id) == research.sessions.map(\.id))
+        let about = try #require(JSONSerialization.jsonObject(with: files[0].data) as? [String: Any])
+        #expect(about["app"] as? String == environment.app)
+        #expect(about["sessions"] as? Int == 1)
+        #expect(about["savedSessions"] as? Int == 1)
+        #expect((about["selection"] as? [String: Any])?.isEmpty == true)
+
+        // The day the session started holds it; the day after holds nothing,
+        // and what holds nothing gives no export.
+        let day = ExportSelection.instants(firstDay: record.startedAt, lastDay: record.startedAt, calendar: calendar)
+        let thatDay = ExportSelection(tests: [record.test.id], from: day.from, before: day.before)
+        #expect(research.sessions(heldBy: thatDay).map(\.id) == [record.id])
+        let chosen = try research.exportZip(thatDay, environment: environment, now: now, timeZone: calendar.timeZone)
+        let chosenFiles = try #require(Zip.files(of: Data(contentsOf: chosen)))
+        let chosenAbout = try #require(JSONSerialization.jsonObject(with: chosenFiles[0].data) as? [String: Any])
+        let written = try #require(chosenAbout["selection"])
+        #expect(ExportSelection(json: written) == thatDay)
+        // One export at a time is kept: the earlier zip is gone.
+        #expect(try FileManager.default.contentsOfDirectory(atPath: chosen.deletingLastPathComponent().path).count == 1)
+
+        let dayAfter = ExportSelection(from: day.before)
+        #expect(research.sessions(heldBy: dayAfter).isEmpty)
+        #expect(throws: ExportBundle.Failure.noSession) {
+            try research.exportZip(dayAfter, environment: environment, now: now, timeZone: calendar.timeZone)
+        }
 
         research.deleteAll()
         #expect(research.sessions.isEmpty)

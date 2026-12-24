@@ -14,7 +14,7 @@ participants and is not in the App Store.
 |---|---|
 | `tmt/` | The app (SwiftUI): start screen, instructions, the sheet, result, settings, saved sessions and export |
 | [`TMTCore/`](TMTCore/README.md) | The test itself, without any screen: the test file format, the sheet generator, the engine that reads taps and drawn lines, and the session record with its CSV and JSON export |
-| `OpenTestsKit/` | What every Open-Tests app needs: a seeded random generator, timestamps, CSV writing, the archive of saved sessions, and the project's colours and sizes (`DesignTokens`) |
+| `OpenTestsKit/` | What every Open-Tests app needs: a seeded random generator, timestamps, CSV writing, the archive of saved sessions, the export's selection and zip, and the project's colours and sizes (`DesignTokens`) |
 | `Features/`, `tmtUITests/` | What the app does, written as Gherkin scenarios, and the steps that run them on a simulator |
 | `tmtTests/` | Unit tests of the app's own logic |
 | `scripts/reference_layout.py` | A second, independent implementation of the sheet generator, which produces the test vectors the Swift one must match |
@@ -78,10 +78,15 @@ What it does differently from a paper sheet, and from the Android app:
 
 Off until a researcher turns it on in the settings. With it on, every session
 is saved on the device with a participant code, finished or stopped, and the
-saved sessions are exported as three files: one row per session
-(`tmt-sessions-….csv`), one row per circle (`tmt-targets-….csv`), and the full
-records with every touch (`tmt-sessions-….json`). Nothing is sent anywhere.
-The columns are described in [`TMTCore/SPEC.md`](TMTCore/SPEC.md).
+saved sessions are exported as one zip (`tmt-export-….zip`), handed to the
+system's share sheet: all of them, or those of some tests and some days. The
+zip holds one row per session (`tmt-sessions-….csv`), one row per circle
+(`tmt-targets-….csv`), the full records with every touch
+(`tmt-sessions-….json`), and a first file that says what the export holds, so
+that a part is never taken for the whole. Nothing is sent anywhere. The
+columns, the selection and the zip are described in
+[`TMTCore/SPEC.md`](TMTCore/SPEC.md); `OpenTestsKit` writes the zip by hand,
+and the shared repository's `scripts/check_zip.py` reads one an app has made.
 
 ## Build and test
 

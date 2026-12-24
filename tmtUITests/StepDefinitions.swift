@@ -331,8 +331,23 @@ extension Cucumber: @retroactive StepImplementation {
                 .containing(NSPredicate(format: "label CONTAINS %@", code)).firstMatch.tap()
         }
 
+        When("I open the page of the export") { _, _ in
+            app.buttons["exportSessions"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["confirmExport"].firstMatch.waitForExistence(timeout: 5),
+                          "the page of the export did not open")
+        }
+
+        When("I choose only some days") { _, _ in
+            flip("exportSomeDays", to: "1")
+            XCTAssertTrue(any("exportFirstDay").waitForExistence(timeout: 5), "the first day cannot be chosen")
+        }
+
+        // The page of the export opens with every session chosen.
         When("I export the saved sessions") { _, _ in
             app.buttons["exportSessions"].firstMatch.tap()
+            let confirm = app.buttons["confirmExport"].firstMatch
+            XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the page of the export did not open")
+            confirm.tap()
         }
 
         When("I delete all the saved sessions") { _, _ in
@@ -573,7 +588,7 @@ extension Cucumber: @retroactive StepImplementation {
             XCTAssertTrue(found.exists, "the session's page does not show: \(text)")
         }
 
-        // The system share sheet, with the three exported files.
+        // The system share sheet, with the export's zip.
         Then("the share sheet offers the exported files") { _, _ in
             XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 15), "the share sheet did not open")
         }

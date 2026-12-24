@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "da8543797f85a7454a1933e3d0c1d7782e116b2c",
+  "commit": "8e8baf07dbd3abe4e8089cbc0174c93853b73b3a",
   "files": [
     {
       "from": "trail-making/spec.md",
@@ -51,6 +51,11 @@
       "from": "trail-making/export/targets.csv",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/export-targets.csv",
       "sha256": "3ff68101540b3f91d0f1c252919c4a096778c68dc0f3d0ed08a8f96a4b1b42bf"
+    },
+    {
+      "from": "trail-making/export/selection-cases.json",
+      "to": "TMTCore/Tests/TMTCoreTests/Resources/export-selection-cases.json",
+      "sha256": "b16cbb2df2596b92da7a662c03e97e6908de220fc1d9853fc5a81d826137e1bb"
     },
     {
       "from": "trail-making/reference/reference_export.py",

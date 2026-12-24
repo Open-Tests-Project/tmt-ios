@@ -276,6 +276,38 @@ extension TrailSessionRecord {
     }
 }
 
+// MARK: - The export
+
+extension TrailSessionRecord {
+    /// What the first file of an export calls itself.
+    public static let exportFormat = "open-tests/trail-export"
+
+    /// The saved sessions a selection holds.
+    public static func held(by selection: ExportSelection, among saved: [TrailSessionRecord]) -> [TrailSessionRecord] {
+        saved.filter { selection.holds(test: $0.test.id, startedAt: $0.startedAt) }
+    }
+
+    /// The zip a researcher takes away: what the export is, the two tables
+    /// and the sessions as they were saved, for the sessions the selection
+    /// holds among those saved on the device. Throws
+    /// `ExportBundle.Failure.noSession` when it holds none.
+    ///
+    /// `calendar` is the Gregorian calendar in the time zone of the device.
+    public static func export(_ saved: [TrailSessionRecord], selection: ExportSelection = ExportSelection(),
+                              environment: RunEnvironment, at moment: Date, calendar: Calendar) throws -> ExportBundle {
+        let held = held(by: selection, among: saved)
+        return try ExportBundle.make(
+            prefix: "tmt", format: exportFormat, app: environment.app, appVersion: environment.appVersion,
+            appBuild: environment.appBuild, exportedAt: moment, calendar: calendar,
+            selection: selection, sessions: held.count, savedSessions: saved.count,
+            tables: [
+                ("sessions.csv", Data(sessionsCSV(held).utf8)),
+                ("targets.csv", Data(targetsCSV(held).utf8)),
+                ("sessions.json", try jsonData(for: held)),
+            ])
+    }
+}
+
 // MARK: - CSV
 
 extension TrailSessionRecord {

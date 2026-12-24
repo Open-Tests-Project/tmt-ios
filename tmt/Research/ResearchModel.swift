@@ -152,25 +152,26 @@ final class ResearchModel {
 
     // MARK: Export
 
-    /// Writes the saved sessions to a new temporary folder and returns the
-    /// files: sessions (CSV), circles (CSV) and everything (JSON).
-    func exportFiles(now: Date = Date()) throws -> [URL] {
+    /// The saved sessions a selection holds, newest first.
+    func sessions(heldBy selection: ExportSelection) -> [TrailSessionRecord] {
+        TrailSessionRecord.held(by: selection, among: sessions)
+    }
+
+    /// Writes the export of the sessions a selection holds, all of them when
+    /// it has no part, as one zip in a new temporary folder, and returns the
+    /// zip. Throws when the selection holds no session.
+    func exportZip(_ selection: ExportSelection = ExportSelection(), environment: RunEnvironment,
+                   now: Date = Date(), timeZone: TimeZone = .current) throws -> URL {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let bundle = try TrailSessionRecord.export(sessions, selection: selection, environment: environment,
+                                                   at: now, calendar: calendar)
+
         let exports = FileManager.default.temporaryDirectory.appending(path: "Exports", directoryHint: .isDirectory)
         try? FileManager.default.removeItem(at: exports)   // earlier exports
         try FileManager.default.createDirectory(at: exports, withIntermediateDirectories: true)
-
-        let stamp = now.formatted(.verbatim(
-            "\(year: .defaultDigits)\(month: .twoDigits)\(day: .twoDigits)-\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)",
-            locale: Locale(identifier: "en_US_POSIX"), timeZone: .current, calendar: Calendar(identifier: .gregorian)))
-        let files: [(String, Data)] = [
-            ("tmt-sessions-\(stamp).csv", Data(TrailSessionRecord.sessionsCSV(sessions).utf8)),
-            ("tmt-targets-\(stamp).csv", Data(TrailSessionRecord.targetsCSV(sessions).utf8)),
-            ("tmt-sessions-\(stamp).json", try TrailSessionRecord.jsonData(for: sessions)),
-        ]
-        return try files.map { name, data in
-            let url = exports.appending(path: name)
-            try data.write(to: url, options: [.atomic, .completeFileProtection])
-            return url
-        }
+        let url = exports.appending(path: bundle.name)
+        try bundle.data.write(to: url, options: [.atomic, .completeFileProtection])
+        return url
     }
 }
