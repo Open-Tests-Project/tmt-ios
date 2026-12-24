@@ -101,8 +101,9 @@ If `xcode-select` points at the Command Line Tools, prefix the commands with
 What makes this the same test on every platform is not kept here but in the
 project's shared repository (`open-tests-spec`): the description of the test
 ([`TMTCore/SPEC.md`](TMTCore/SPEC.md)), the two test files, the layout
-vectors, the files a test must refuse or accept, four saved sessions with
-the two tables they must give, the two reference scripts, and the scenarios `Forms`, `Research`,
+vectors, the files a test must refuse or accept, 42 sheets with scripted
+touches and what each touch gives, four saved sessions with
+the two tables they must give, the three reference scripts, and the scenarios `Forms`, `Research`,
 `Session` and `StartAndInfo` in `Features/`. This repository holds copies,
 taken from one commit; [`shared.json`](shared.json) records the commit, each
 file and its SHA-256. **Do not edit those files here.** Change them in the

@@ -1,0 +1,6817 @@
+{
+ "format": "open-tests/trail-touch-cases",
+ "formatVersion": 1,
+ "description": [
+  "Sheets with scripted touches, each with what an app answers to every touch and what a saved session then holds for the sheet. They are the rules of ../spec.md, \"What a touch means\", as cases.",
+  "\"sheet\" gives the sheet by its circles: \"circles\" are the centres in trail order, [x, y] in units of the sheet's width, with \"circleDiameter\" in the same unit and \"aspectRatio\" the width divided by the height. \"reachMargin\" and \"timeLimitSeconds\" are those of a test file and may be left out: no margin, no limit. No generator is involved, so these cases do not depend on how a sheet is made.",
+  "\"input\" is how the sheet is answered: \"tap\" or \"draw\".",
+  "\"events\" happen in order. Every time is in seconds on the one clock of the touches. {\"appeared\": time}: the sheet reached the screen. {\"tap\": [x, y], \"at\": time}: a touch. {\"down\": [x, y], \"at\": time}: the finger touched down and a stroke began; {\"move\": [x, y], \"at\": time}: the next sample of its position; {\"up\": time}: it was lifted. A tap and a down may name the \"tool\" (finger, pencil, pointer, assistive); without one it is the finger. {\"interrupted\": kind, \"from\": time, \"to\": time}: the sheet was taken from the participant for that time (\"stop-question\" or \"app-inactive\"). It is told when it has ended; one that outlasts the sheet is told after the sheet is over, and is kept up to the sheet's end. {\"limitPassed\": true}: the app's own clock says the time limit has passed, with no touch.",
+  "\"gives\" is what the app is told by a tap, a down or a limitPassed: \"none\", \"reached N\" (the circle with index N, counted from 0, was reached), \"finished\" (the last circle was reached), \"mistake N\" (circle N was touched or entered out of turn), \"detached\" (the stroke cannot go on from where it began), \"timeRanOut\" (the sheet is over, unfinished). A move gives a list of these, in the order the line met the circles; the list is empty when nothing happened.",
+  "\"goBack\", on every event of a sheet that is drawn on, says whether after that event the line has to come back to the last correct circle before it can go on. An app shows this to the participant.",
+  "\"saves\" is what a saved session holds for the sheet after the last event, with the names of the session format: \"result\", \"reachedMs\", \"mistakes\", \"liftsMs\", \"taps\", \"interruptions\", \"path\" and \"strokeTools\". What does not apply is left out, as in a saved session: \"totalMs\" and \"fromFirstMs\" of a sheet that was not completed, \"firstTargetMs\" when no circle was reached, \"pathLength\" of a sheet that is tapped, \"target\" of a tap outside every circle.",
+  "Numbers are compared as numbers and have to be the same, not nearly the same: the moment a line enters a circle is worked out between two samples, and the same arithmetic on the same numbers gives the same result on every platform. Some cases put a touch exactly on an edge to hold an app to that.",
+  "../reference/reference_touches.py, written apart from any app, gives every \"gives\", \"goBack\" and \"saves\" of this file; scripts/check_cases.py works them out again."
+ ],
+ "cases": [
+  {
+   "name": "Tapping the circles in order finishes the sheet",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 100
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 101.5,
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.83,
+      0.22
+     ],
+     "at": 102,
+     "gives": "reached 1"
+    },
+    {
+     "tap": [
+      0.8,
+      0.8
+     ],
+     "at": 103,
+     "gives": "reached 2"
+    },
+    {
+     "tap": [
+      0.2,
+      0.8
+     ],
+     "at": 104,
+     "gives": "reached 3"
+    },
+    {
+     "tap": [
+      0.5,
+      0.5
+     ],
+     "at": 104.75,
+     "gives": "finished"
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 106,
+     "gives": "none"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": true,
+     "timedOut": false,
+     "reached": 5,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "totalMs": 4750.0,
+     "firstTargetMs": 1500.0,
+     "fromFirstMs": 3250.0
+    },
+    "reachedMs": [
+     1500.0,
+     2000.0,
+     3000.0,
+     4000.0,
+     4750.0
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 1500.0,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 2000.0,
+      "x": 0.83,
+      "y": 0.22,
+      "tool": "finger",
+      "target": 1
+     },
+     {
+      "ms": 3000.0,
+      "x": 0.8,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 2
+     },
+     {
+      "ms": 4000.0,
+      "x": 0.2,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 3
+     },
+     {
+      "ms": 4750.0,
+      "x": 0.5,
+      "y": 0.5,
+      "tool": "finger",
+      "target": 4
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "A tap out of turn is a mistake and costs only time; a circle already reached and a touch outside every circle change nothing",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 10
+    },
+    {
+     "tap": [
+      0.8,
+      0.8
+     ],
+     "at": 11,
+     "gives": "mistake 2"
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 12,
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 12.5,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.5,
+      0.2
+     ],
+     "at": 13,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.5,
+      0.5
+     ],
+     "at": 13.5,
+     "gives": "mistake 4"
+    },
+    {
+     "tap": [
+      0.8,
+      0.2
+     ],
+     "at": 14,
+     "gives": "reached 1"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 2,
+     "lifts": 0,
+     "misses": 1,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 2000.0
+    },
+    "reachedMs": [
+     2000.0,
+     4000.0
+    ],
+    "mistakes": [
+     {
+      "ms": 1000.0,
+      "target": 2,
+      "expected": 0
+     },
+     {
+      "ms": 3500.0,
+      "target": 4,
+      "expected": 1
+     }
+    ],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 1000.0,
+      "x": 0.8,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 2
+     },
+     {
+      "ms": 2000.0,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 2500.0,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 3000.0,
+      "x": 0.5,
+      "y": 0.2,
+      "tool": "finger"
+     },
+     {
+      "ms": 3500.0,
+      "x": 0.5,
+      "y": 0.5,
+      "tool": "finger",
+      "target": 4
+     },
+     {
+      "ms": 4000.0,
+      "x": 0.8,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 1
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "A circle is hit up to its edge, and not beyond",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 0
+    },
+    {
+     "tap": [
+      0.2,
+      0.2501
+     ],
+     "at": 0.5,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.2,
+      0.25
+     ],
+     "at": 1,
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.8501,
+      0.2
+     ],
+     "at": 1.5,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.85,
+      0.2
+     ],
+     "at": 2,
+     "gives": "reached 1"
+    },
+    {
+     "tap": [
+      0.83,
+      0.84
+     ],
+     "at": 3,
+     "gives": "reached 2"
+    },
+    {
+     "tap": [
+      0.831,
+      0.84
+     ],
+     "at": 3.5,
+     "gives": "none"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 3,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 3,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0
+    },
+    "reachedMs": [
+     1000.0,
+     2000.0,
+     3000.0
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 500.0,
+      "x": 0.2,
+      "y": 0.2501,
+      "tool": "finger"
+     },
+     {
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.25,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 1500.0,
+      "x": 0.8501,
+      "y": 0.2,
+      "tool": "finger"
+     },
+     {
+      "ms": 2000.0,
+      "x": 0.85,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 1
+     },
+     {
+      "ms": 3000.0,
+      "x": 0.83,
+      "y": 0.84,
+      "tool": "finger",
+      "target": 2
+     },
+     {
+      "ms": 3500.0,
+      "x": 0.831,
+      "y": 0.84,
+      "tool": "finger"
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "A touch just outside the circle that is due reaches it; the same touch at any other circle is a miss",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "reachMargin": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 0
+    },
+    {
+     "tap": [
+      0.2,
+      0.258
+     ],
+     "at": 1,
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.2,
+      0.258
+     ],
+     "at": 2,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.8,
+      0.858
+     ],
+     "at": 3,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.8,
+      0.261
+     ],
+     "at": 4,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.8,
+      0.26
+     ],
+     "at": 5,
+     "gives": "reached 1"
+    },
+    {
+     "tap": [
+      0.8,
+      0.259
+     ],
+     "at": 6,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.2,
+      0.858
+     ],
+     "at": 7,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.8,
+      0.858
+     ],
+     "at": 8,
+     "gives": "reached 2"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 3,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 5,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0
+    },
+    "reachedMs": [
+     1000.0,
+     5000.0,
+     8000.0
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.258,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 2000.0,
+      "x": 0.2,
+      "y": 0.258,
+      "tool": "finger"
+     },
+     {
+      "ms": 3000.0,
+      "x": 0.8,
+      "y": 0.858,
+      "tool": "finger"
+     },
+     {
+      "ms": 4000.0,
+      "x": 0.8,
+      "y": 0.261,
+      "tool": "finger"
+     },
+     {
+      "ms": 5000.0,
+      "x": 0.8,
+      "y": 0.26,
+      "tool": "finger",
+      "target": 1
+     },
+     {
+      "ms": 6000.0,
+      "x": 0.8,
+      "y": 0.259,
+      "tool": "finger"
+     },
+     {
+      "ms": 7000.0,
+      "x": 0.2,
+      "y": 0.858,
+      "tool": "finger"
+     },
+     {
+      "ms": 8000.0,
+      "x": 0.8,
+      "y": 0.858,
+      "tool": "finger",
+      "target": 2
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "A sheet that is tapped ignores a line",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 0
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "none"
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 2,
+     "gives": []
+    },
+    {
+     "up": 2.5
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 3,
+     "gives": "reached 0"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 1,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 3000.0
+    },
+    "reachedMs": [
+     3000.0
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 3000.0,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 0
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "A touch with no appearance told starts the sheet's clock",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 50,
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.8,
+      0.2
+     ],
+     "at": 51.2345,
+     "gives": "reached 1"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 0.0
+    },
+    "reachedMs": [
+     0.0,
+     1234.5
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 0.0,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 1234.5,
+      "x": 0.8,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 1
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "What touched the screen is kept with every tap, and listed once in the order of first use",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 0
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "tool": "pointer",
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.8,
+      0.2
+     ],
+     "at": 2,
+     "gives": "reached 1"
+    },
+    {
+     "tap": [
+      0.8,
+      0.8
+     ],
+     "at": 3,
+     "tool": "pencil",
+     "gives": "reached 2"
+    },
+    {
+     "tap": [
+      0.2,
+      0.8
+     ],
+     "at": 4,
+     "tool": "finger",
+     "gives": "reached 3"
+    },
+    {
+     "tap": [
+      0.5,
+      0.5
+     ],
+     "at": 5,
+     "tool": "assistive",
+     "gives": "finished"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": true,
+     "timedOut": false,
+     "reached": 5,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "pointer",
+      "finger",
+      "pencil",
+      "assistive"
+     ],
+     "totalMs": 5000.0,
+     "firstTargetMs": 1000.0,
+     "fromFirstMs": 4000.0
+    },
+    "reachedMs": [
+     1000.0,
+     2000.0,
+     3000.0,
+     4000.0,
+     5000.0
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "pointer",
+      "target": 0
+     },
+     {
+      "ms": 2000.0,
+      "x": 0.8,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 1
+     },
+     {
+      "ms": 3000.0,
+      "x": 0.8,
+      "y": 0.8,
+      "tool": "pencil",
+      "target": 2
+     },
+     {
+      "ms": 4000.0,
+      "x": 0.2,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 3
+     },
+     {
+      "ms": 5000.0,
+      "x": 0.5,
+      "y": 0.5,
+      "tool": "assistive",
+      "target": 4
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "A tap at the time limit ends the sheet and is not saved; one a moment before it counts",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "timeLimitSeconds": 5,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 100
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 101,
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.8,
+      0.2
+     ],
+     "at": 104.9999,
+     "gives": "reached 1"
+    },
+    {
+     "tap": [
+      0.8,
+      0.8
+     ],
+     "at": 105,
+     "gives": "timeRanOut"
+    },
+    {
+     "tap": [
+      0.8,
+      0.8
+     ],
+     "at": 106,
+     "gives": "none"
+    },
+    {
+     "interrupted": "app-inactive",
+     "from": 104,
+     "to": 110
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": true,
+     "reached": 2,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 1,
+     "interruptedMs": 1000.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0
+    },
+    "reachedMs": [
+     1000.0,
+     4999.9
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 4999.9,
+      "x": 0.8,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 1
+     }
+    ],
+    "interruptions": [
+     {
+      "kind": "app-inactive",
+      "fromMs": 4000.0,
+      "toMs": 5000.0
+     }
+    ],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "The app's own clock ends a sheet nobody is touching",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "timeLimitSeconds": 5,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 0
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0"
+    },
+    {
+     "limitPassed": true,
+     "gives": "timeRanOut"
+    },
+    {
+     "limitPassed": true,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.8,
+      0.2
+     ],
+     "at": 2,
+     "gives": "none"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": true,
+     "reached": 1,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0
+    },
+    "reachedMs": [
+     1000.0
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 0
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "A finished sheet does not run out of time",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "timeLimitSeconds": 5,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 0
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.8,
+      0.2
+     ],
+     "at": 2,
+     "gives": "reached 1"
+    },
+    {
+     "tap": [
+      0.8,
+      0.8
+     ],
+     "at": 3,
+     "gives": "reached 2"
+    },
+    {
+     "tap": [
+      0.2,
+      0.8
+     ],
+     "at": 4,
+     "gives": "reached 3"
+    },
+    {
+     "tap": [
+      0.5,
+      0.5
+     ],
+     "at": 4.5,
+     "gives": "finished"
+    },
+    {
+     "limitPassed": true,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 6,
+     "gives": "none"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": true,
+     "timedOut": false,
+     "reached": 5,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "totalMs": 4500.0,
+     "firstTargetMs": 1000.0,
+     "fromFirstMs": 3500.0
+    },
+    "reachedMs": [
+     1000.0,
+     2000.0,
+     3000.0,
+     4000.0,
+     4500.0
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 2000.0,
+      "x": 0.8,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 1
+     },
+     {
+      "ms": 3000.0,
+      "x": 0.8,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 2
+     },
+     {
+      "ms": 4000.0,
+      "x": 0.2,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 3
+     },
+     {
+      "ms": 4500.0,
+      "x": 0.5,
+      "y": 0.5,
+      "tool": "finger",
+      "target": 4
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "Times are kept to a tenth of a millisecond, a half away from zero",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 1000.1
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 1000.10125,
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.8,
+      0.2
+     ],
+     "at": 1001.35005,
+     "gives": "reached 1"
+    },
+    {
+     "tap": [
+      0.8,
+      0.8
+     ],
+     "at": 1002.0000499,
+     "gives": "reached 2"
+    },
+    {
+     "tap": [
+      0.2,
+      0.8
+     ],
+     "at": 1003.33335,
+     "gives": "reached 3"
+    },
+    {
+     "tap": [
+      0.5,
+      0.5
+     ],
+     "at": 1004.99995,
+     "gives": "finished"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": true,
+     "timedOut": false,
+     "reached": 5,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "totalMs": 4899.9,
+     "firstTargetMs": 1.3,
+     "fromFirstMs": 4898.6
+    },
+    "reachedMs": [
+     1.3,
+     1250.0,
+     1900.0,
+     3233.3,
+     4899.9
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 1.3,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 1250.0,
+      "x": 0.8,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 1
+     },
+     {
+      "ms": 1900.0,
+      "x": 0.8,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 2
+     },
+     {
+      "ms": 3233.3,
+      "x": 0.2,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 3
+     },
+     {
+      "ms": 4899.9,
+      "x": 0.5,
+      "y": 0.5,
+      "tool": "finger",
+      "target": 4
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "A time exactly half way between two tenths of a millisecond goes up",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 16
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 16.03125,
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.8,
+      0.2
+     ],
+     "at": 16.15625,
+     "gives": "reached 1"
+    },
+    {
+     "tap": [
+      0.8,
+      0.8
+     ],
+     "at": 16.28125,
+     "gives": "reached 2"
+    },
+    {
+     "tap": [
+      0.2,
+      0.8
+     ],
+     "at": 16.40625,
+     "gives": "reached 3"
+    },
+    {
+     "tap": [
+      0.5,
+      0.5
+     ],
+     "at": 16.53125,
+     "gives": "finished"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": true,
+     "timedOut": false,
+     "reached": 5,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "totalMs": 531.3,
+     "firstTargetMs": 31.3,
+     "fromFirstMs": 500.0
+    },
+    "reachedMs": [
+     31.3,
+     156.3,
+     281.3,
+     406.3,
+     531.3
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 31.3,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 156.3,
+      "x": 0.8,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 1
+     },
+     {
+      "ms": 281.3,
+      "x": 0.8,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 2
+     },
+     {
+      "ms": 406.3,
+      "x": 0.2,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 3
+     },
+     {
+      "ms": 531.3,
+      "x": 0.5,
+      "y": 0.5,
+      "tool": "finger",
+      "target": 4
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "One line through all the circles finishes the sheet",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.1,
+      0.2
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.2
+     ],
+     "at": 1.5,
+     "gives": [
+      "reached 0"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 2.5,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.8
+     ],
+     "at": 3.5,
+     "gives": [
+      "reached 2"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.8
+     ],
+     "at": 4.5,
+     "gives": [
+      "reached 3"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.5,
+      0.5
+     ],
+     "at": 5.5,
+     "gives": [
+      "finished"
+     ],
+     "goBack": false
+    },
+    {
+     "up": 5.6,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": true,
+     "timedOut": false,
+     "reached": 5,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "totalMs": 5382.1,
+     "firstTargetMs": 1250.0,
+     "fromFirstMs": 4132.1,
+     "pathLength": 2.324264068711929
+    },
+    "reachedMs": [
+     1250.0,
+     2416.7,
+     3416.7,
+     4416.7,
+     5382.1
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.1,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 1500.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2500.0,
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 3500.0,
+      "x": 0.8,
+      "y": 0.8
+     },
+     {
+      "stroke": 1,
+      "ms": 4500.0,
+      "x": 0.2,
+      "y": 0.8
+     },
+     {
+      "stroke": 1,
+      "ms": 5500.0,
+      "x": 0.5,
+      "y": 0.5
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "A fast line through two circles reaches both, each at the moment it was entered",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.1,
+      0.2
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.9,
+      0.2
+     ],
+     "at": 2,
+     "gives": [
+      "reached 0",
+      "reached 1"
+     ],
+     "goBack": false
+    },
+    {
+     "up": 2.2,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 0,
+     "lifts": 1,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1062.5,
+     "pathLength": 0.8
+    },
+    "reachedMs": [
+     1062.5,
+     1812.5
+    ],
+    "mistakes": [],
+    "liftsMs": [
+     2200.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.1,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.9,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "One fast move meets two circles at their margins",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "reachMargin": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.1,
+      0.2
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.9,
+      0.2
+     ],
+     "at": 2,
+     "gives": [
+      "reached 0",
+      "reached 1"
+     ],
+     "goBack": false
+    },
+    {
+     "up": 2.2,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 0,
+     "lifts": 1,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1050.0,
+     "pathLength": 0.8
+    },
+    "reachedMs": [
+     1050.0,
+     1800.0
+    ],
+    "mistakes": [],
+    "liftsMs": [
+     2200.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.1,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.9,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "Entering a circle out of turn means going back to the last correct one",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.8
+     ],
+     "at": 2,
+     "gives": [
+      "mistake 3"
+     ],
+     "goBack": true
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 3,
+     "gives": [],
+     "goBack": true
+    },
+    {
+     "move": [
+      0.2,
+      0.2
+     ],
+     "at": 4,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 5,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 1,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 2.6485281374238574
+    },
+    "reachedMs": [
+     1000.0,
+     4916.7
+    ],
+    "mistakes": [
+     {
+      "ms": 1916.7,
+      "target": 3,
+      "expected": 1
+     }
+    ],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.2,
+      "y": 0.8
+     },
+     {
+      "stroke": 1,
+      "ms": 3000.0,
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 4000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 5000.0,
+      "x": 0.8,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "After a mistake lifting the finger does not help",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.5,
+      0.35
+     ],
+     "at": 1.5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.5,
+      0.5
+     ],
+     "at": 2,
+     "gives": [
+      "mistake 4"
+     ],
+     "goBack": true
+    },
+    {
+     "up": 2.1,
+     "goBack": true
+    },
+    {
+     "down": [
+      0.5,
+      0.52
+     ],
+     "at": 3,
+     "gives": "detached",
+     "goBack": true
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 4,
+     "gives": [],
+     "goBack": true
+    },
+    {
+     "up": 4.1,
+     "goBack": true
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 5,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 6,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 1,
+     "lifts": 2,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 1.5240444406141949
+    },
+    "reachedMs": [
+     1000.0,
+     5916.7
+    ],
+    "mistakes": [
+     {
+      "ms": 1833.3,
+      "target": 4,
+      "expected": 1
+     }
+    ],
+    "liftsMs": [
+     2100.0,
+     4100.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 1500.0,
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "stroke": 2,
+      "ms": 3000.0,
+      "x": 0.5,
+      "y": 0.52
+     },
+     {
+      "stroke": 2,
+      "ms": 4000.0,
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "stroke": 3,
+      "ms": 5000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 3,
+      "ms": 6000.0,
+      "x": 0.8,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger",
+     "finger",
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "The finger may be lifted, and the line goes on from there or from the last correct circle",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.5,
+      0.2
+     ],
+     "at": 2,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 2.5,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.55,
+      0.26
+     ],
+     "at": 3,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 4,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    },
+    {
+     "up": 4.5,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.8,
+      0.5
+     ],
+     "at": 5,
+     "gives": "detached",
+     "goBack": true
+    },
+    {
+     "move": [
+      0.8,
+      0.8
+     ],
+     "at": 6,
+     "gives": [],
+     "goBack": true
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 7,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.8
+     ],
+     "at": 8,
+     "gives": [
+      "reached 2"
+     ],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 3,
+     "mistakes": 0,
+     "lifts": 2,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 2.057099202643649
+    },
+    "reachedMs": [
+     1000.0,
+     3805.5,
+     7916.7
+    ],
+    "mistakes": [],
+    "liftsMs": [
+     2500.0,
+     4500.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.5,
+      "y": 0.2
+     },
+     {
+      "stroke": 2,
+      "ms": 3000.0,
+      "x": 0.55,
+      "y": 0.26
+     },
+     {
+      "stroke": 2,
+      "ms": 4000.0,
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "stroke": 3,
+      "ms": 5000.0,
+      "x": 0.8,
+      "y": 0.5
+     },
+     {
+      "stroke": 3,
+      "ms": 6000.0,
+      "x": 0.8,
+      "y": 0.8
+     },
+     {
+      "stroke": 3,
+      "ms": 7000.0,
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "stroke": 3,
+      "ms": 8000.0,
+      "x": 0.8,
+      "y": 0.8
+     }
+    ],
+    "strokeTools": [
+     "finger",
+     "finger",
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "The line goes on within one circle diameter of where the finger was lifted, not beyond it, and not after a stroke that could not go on",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.4,
+      0.2
+     ],
+     "at": 2,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 2.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.5,
+      0.2
+     ],
+     "at": 3,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "up": 3.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.6,
+      0.2
+     ],
+     "at": 4,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "up": 4.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.6,
+      0.3001
+     ],
+     "at": 5,
+     "gives": "detached",
+     "goBack": true
+    },
+    {
+     "up": 5.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.6,
+      0.3
+     ],
+     "at": 6,
+     "gives": "detached",
+     "goBack": true
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 7,
+     "gives": [],
+     "goBack": true
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 1,
+     "mistakes": 0,
+     "lifts": 4,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 0.423606797749979
+    },
+    "reachedMs": [
+     1000.0
+    ],
+    "mistakes": [],
+    "liftsMs": [
+     2100.0,
+     3100.0,
+     4100.0,
+     5100.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.4,
+      "y": 0.2
+     },
+     {
+      "stroke": 2,
+      "ms": 3000.0,
+      "x": 0.5,
+      "y": 0.2
+     },
+     {
+      "stroke": 3,
+      "ms": 4000.0,
+      "x": 0.6,
+      "y": 0.2
+     },
+     {
+      "stroke": 4,
+      "ms": 5000.0,
+      "x": 0.6,
+      "y": 0.3001
+     },
+     {
+      "stroke": 5,
+      "ms": 6000.0,
+      "x": 0.6,
+      "y": 0.3
+     },
+     {
+      "stroke": 5,
+      "ms": 7000.0,
+      "x": 0.8,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger",
+     "finger",
+     "finger",
+     "finger",
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "Before the first circle a stroke may start anywhere, a wrong circle needs no going back, and a lift is not counted",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.5,
+      0.8
+     ],
+     "at": 0.4,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "up": 0.6,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.5,
+      0.9
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.8
+     ],
+     "at": 2,
+     "gives": [
+      "mistake 3"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.2
+     ],
+     "at": 3,
+     "gives": [
+      "reached 0"
+     ],
+     "goBack": false
+    },
+    {
+     "up": 3.1,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 1,
+     "mistakes": 1,
+     "lifts": 1,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 2916.7,
+     "pathLength": 0.9162277660168381
+    },
+    "reachedMs": [
+     2916.7
+    ],
+    "mistakes": [
+     {
+      "ms": 1841.9,
+      "target": 3,
+      "expected": 0
+     }
+    ],
+    "liftsMs": [
+     3100.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 400.0,
+      "x": 0.5,
+      "y": 0.8
+     },
+     {
+      "stroke": 2,
+      "ms": 1000.0,
+      "x": 0.5,
+      "y": 0.9
+     },
+     {
+      "stroke": 2,
+      "ms": 2000.0,
+      "x": 0.2,
+      "y": 0.8
+     },
+     {
+      "stroke": 2,
+      "ms": 3000.0,
+      "x": 0.2,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger",
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "A stroke may start in the margin of the last correct circle",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "reachMargin": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.3,
+      0.2
+     ],
+     "at": 1.5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 1.6,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.5,
+      0.9
+     ],
+     "at": 2,
+     "gives": "detached",
+     "goBack": true
+    },
+    {
+     "up": 2.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.258
+     ],
+     "at": 3,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 4,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.6,
+      0.4
+     ],
+     "at": 4.5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 4.6,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.8,
+      0.262
+     ],
+     "at": 5,
+     "gives": "detached",
+     "goBack": true
+    },
+    {
+     "move": [
+      0.8,
+      0.8
+     ],
+     "at": 6,
+     "gives": [],
+     "goBack": true
+    },
+    {
+     "up": 6.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.8,
+      0.259
+     ],
+     "at": 7,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.8
+     ],
+     "at": 8,
+     "gives": [
+      "reached 2"
+     ],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 3,
+     "mistakes": 0,
+     "lifts": 4,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 2.064639527330172
+    },
+    "reachedMs": [
+     1000.0,
+     3900.5,
+     7889.1
+    ],
+    "mistakes": [],
+    "liftsMs": [
+     1600.0,
+     2100.0,
+     4600.0,
+     6100.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 1500.0,
+      "x": 0.3,
+      "y": 0.2
+     },
+     {
+      "stroke": 2,
+      "ms": 2000.0,
+      "x": 0.5,
+      "y": 0.9
+     },
+     {
+      "stroke": 3,
+      "ms": 3000.0,
+      "x": 0.2,
+      "y": 0.258
+     },
+     {
+      "stroke": 3,
+      "ms": 4000.0,
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "stroke": 3,
+      "ms": 4500.0,
+      "x": 0.6,
+      "y": 0.4
+     },
+     {
+      "stroke": 4,
+      "ms": 5000.0,
+      "x": 0.8,
+      "y": 0.262
+     },
+     {
+      "stroke": 4,
+      "ms": 6000.0,
+      "x": 0.8,
+      "y": 0.8
+     },
+     {
+      "stroke": 5,
+      "ms": 7000.0,
+      "x": 0.8,
+      "y": 0.259
+     },
+     {
+      "stroke": 5,
+      "ms": 8000.0,
+      "x": 0.8,
+      "y": 0.8
+     }
+    ],
+    "strokeTools": [
+     "finger",
+     "finger",
+     "finger",
+     "finger",
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "The circle that is due and the one to come back to are met at the margin, any other circle at its edge",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "reachMargin": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.4
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.2
+     ],
+     "at": 2,
+     "gives": [
+      "reached 0"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.5,
+      0.7
+     ],
+     "at": 2.5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.5,
+      0.556
+     ],
+     "at": 3,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.5,
+      0.54
+     ],
+     "at": 3.5,
+     "gives": [
+      "mistake 4"
+     ],
+     "goBack": true
+    },
+    {
+     "move": [
+      0.2,
+      0.27
+     ],
+     "at": 4.5,
+     "gives": [],
+     "goBack": true
+    },
+    {
+     "move": [
+      0.2,
+      0.255
+     ],
+     "at": 5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.739,
+      0.2
+     ],
+     "at": 6,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.741,
+      0.2
+     ],
+     "at": 6.5,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 7,
+     "gives": [],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 1,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1700.0,
+     "pathLength": 1.96450276656183
+    },
+    "reachedMs": [
+     1700.0,
+     6250.0
+    ],
+    "mistakes": [
+     {
+      "ms": 3187.5,
+      "target": 4,
+      "expected": 1
+     }
+    ],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.4
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2500.0,
+      "x": 0.5,
+      "y": 0.7
+     },
+     {
+      "stroke": 1,
+      "ms": 3000.0,
+      "x": 0.5,
+      "y": 0.556
+     },
+     {
+      "stroke": 1,
+      "ms": 3500.0,
+      "x": 0.5,
+      "y": 0.54
+     },
+     {
+      "stroke": 1,
+      "ms": 4500.0,
+      "x": 0.2,
+      "y": 0.27
+     },
+     {
+      "stroke": 1,
+      "ms": 5000.0,
+      "x": 0.2,
+      "y": 0.255
+     },
+     {
+      "stroke": 1,
+      "ms": 6000.0,
+      "x": 0.739,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 6500.0,
+      "x": 0.741,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 7000.0,
+      "x": 0.8,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "Passing over a circle that was already reached is not a mistake",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 2,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.2
+     ],
+     "at": 3,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.5
+     ],
+     "at": 4,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.8
+     ],
+     "at": 5,
+     "gives": [
+      "reached 2"
+     ],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 3,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 2.1708203932499375
+    },
+    "reachedMs": [
+     1000.0,
+     1916.7,
+     4833.3
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 3000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 4000.0,
+      "x": 0.8,
+      "y": 0.5
+     },
+     {
+      "stroke": 1,
+      "ms": 5000.0,
+      "x": 0.8,
+      "y": 0.8
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "A stroke that goes on from where the finger was lifted and starts inside a wrong circle is a mistake at once",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.45,
+      0.42
+     ],
+     "at": 2,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 2.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.47,
+      0.47
+     ],
+     "at": 3,
+     "gives": "mistake 4",
+     "goBack": true
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 4,
+     "gives": [],
+     "goBack": true
+    },
+    {
+     "move": [
+      0.2,
+      0.2
+     ],
+     "at": 5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 6,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 1,
+     "lifts": 1,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 1.9593966282134914
+    },
+    "reachedMs": [
+     1000.0,
+     5916.7
+    ],
+    "mistakes": [
+     {
+      "ms": 3000.0,
+      "target": 4,
+      "expected": 1
+     }
+    ],
+    "liftsMs": [
+     2100.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.45,
+      "y": 0.42
+     },
+     {
+      "stroke": 2,
+      "ms": 3000.0,
+      "x": 0.47,
+      "y": 0.47
+     },
+     {
+      "stroke": 2,
+      "ms": 4000.0,
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "stroke": 2,
+      "ms": 5000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 2,
+      "ms": 6000.0,
+      "x": 0.8,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger",
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "A stroke that cannot go on passes through the last correct circle and then reaches the next, in one move",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "up": 1.2,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.5
+     ],
+     "at": 2,
+     "gives": "detached",
+     "goBack": true
+    },
+    {
+     "move": [
+      0.1,
+      0.2
+     ],
+     "at": 3,
+     "gives": [],
+     "goBack": true
+    },
+    {
+     "move": [
+      0.9,
+      0.2
+     ],
+     "at": 4,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 0,
+     "lifts": 1,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 1.116227766016838
+    },
+    "reachedMs": [
+     1000.0,
+     3812.5
+    ],
+    "mistakes": [],
+    "liftsMs": [
+     1200.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 2,
+      "ms": 2000.0,
+      "x": 0.2,
+      "y": 0.5
+     },
+     {
+      "stroke": 2,
+      "ms": 3000.0,
+      "x": 0.1,
+      "y": 0.2
+     },
+     {
+      "stroke": 2,
+      "ms": 4000.0,
+      "x": 0.9,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger",
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "A line that is still moving at the time limit stops, though it entered the circle before it",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "timeLimitSeconds": 5,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.1,
+      0.2
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.2
+     ],
+     "at": 2,
+     "gives": [
+      "reached 0"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.5,
+      0.2
+     ],
+     "at": 4,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 5.01,
+     "gives": [
+      "timeRanOut"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 5.3,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 5.4,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.8,
+      0.2
+     ],
+     "at": 5.5,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "interrupted": "stop-question",
+     "from": 4.5,
+     "to": 6,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": true,
+     "reached": 1,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 1,
+     "interruptedMs": 500.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1500.0,
+     "pathLength": 0.4
+    },
+    "reachedMs": [
+     1500.0
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [
+     {
+      "kind": "stop-question",
+      "fromMs": 4500.0,
+      "toMs": 5000.0
+     }
+    ],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.1,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 4000.0,
+      "x": 0.5,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "The app's own clock ends a sheet in the middle of a stroke",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "timeLimitSeconds": 5,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.1,
+      0.2
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.2
+     ],
+     "at": 2,
+     "gives": [
+      "reached 0"
+     ],
+     "goBack": false
+    },
+    {
+     "limitPassed": true,
+     "gives": "timeRanOut",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 3,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 3.1,
+     "goBack": false
+    },
+    {
+     "limitPassed": true,
+     "gives": "none",
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": true,
+     "reached": 1,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1500.0,
+     "pathLength": 0.1
+    },
+    "reachedMs": [
+     1500.0
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.1,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.2,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "An interruption is saved and the clock runs on; time that two share is counted once, one inside another too; only what lies inside the sheet's time is kept",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "interrupted": "app-inactive",
+     "from": 98,
+     "to": 99
+    },
+    {
+     "appeared": 100
+    },
+    {
+     "interrupted": "stop-question",
+     "from": 99,
+     "to": 100.5
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 101,
+     "gives": "reached 0"
+    },
+    {
+     "interrupted": "app-inactive",
+     "from": 101.2,
+     "to": 103
+    },
+    {
+     "interrupted": "stop-question",
+     "from": 103.2,
+     "to": 103.5
+    },
+    {
+     "interrupted": "app-inactive",
+     "from": 102,
+     "to": 104
+    },
+    {
+     "interrupted": "stop-question",
+     "from": 104,
+     "to": 104
+    },
+    {
+     "tap": [
+      0.8,
+      0.2
+     ],
+     "at": 104.5,
+     "gives": "reached 1"
+    },
+    {
+     "tap": [
+      0.8,
+      0.8
+     ],
+     "at": 105,
+     "gives": "reached 2"
+    },
+    {
+     "tap": [
+      0.2,
+      0.8
+     ],
+     "at": 105.5,
+     "gives": "reached 3"
+    },
+    {
+     "tap": [
+      0.5,
+      0.5
+     ],
+     "at": 106,
+     "gives": "finished"
+    },
+    {
+     "interrupted": "app-inactive",
+     "from": 105.5,
+     "to": 108
+    },
+    {
+     "interrupted": "app-inactive",
+     "from": 107,
+     "to": 109
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": true,
+     "timedOut": false,
+     "reached": 5,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 5,
+     "interruptedMs": 3800.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "totalMs": 6000.0,
+     "firstTargetMs": 1000.0,
+     "fromFirstMs": 5000.0
+    },
+    "reachedMs": [
+     1000.0,
+     4500.0,
+     5000.0,
+     5500.0,
+     6000.0
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 4500.0,
+      "x": 0.8,
+      "y": 0.2,
+      "tool": "finger",
+      "target": 1
+     },
+     {
+      "ms": 5000.0,
+      "x": 0.8,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 2
+     },
+     {
+      "ms": 5500.0,
+      "x": 0.2,
+      "y": 0.8,
+      "tool": "finger",
+      "target": 3
+     },
+     {
+      "ms": 6000.0,
+      "x": 0.5,
+      "y": 0.5,
+      "tool": "finger",
+      "target": 4
+     }
+    ],
+    "interruptions": [
+     {
+      "kind": "stop-question",
+      "fromMs": 0.0,
+      "toMs": 500.0
+     },
+     {
+      "kind": "app-inactive",
+      "fromMs": 1200.0,
+      "toMs": 3000.0
+     },
+     {
+      "kind": "stop-question",
+      "fromMs": 3200.0,
+      "toMs": 3500.0
+     },
+     {
+      "kind": "app-inactive",
+      "fromMs": 2000.0,
+      "toMs": 4000.0
+     },
+     {
+      "kind": "app-inactive",
+      "fromMs": 5500.0,
+      "toMs": 6000.0
+     }
+    ],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "What drew each stroke is kept, and listed once in the order of first use",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "tool": "pencil",
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.3,
+      0.2
+     ],
+     "at": 1.2,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 1.3,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.3,
+      0.2
+     ],
+     "at": 2,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.5,
+      0.2
+     ],
+     "at": 2.2,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 2.3,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.5,
+      0.2
+     ],
+     "at": 3,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.7,
+      0.2
+     ],
+     "at": 3.2,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 3.3,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.7,
+      0.2
+     ],
+     "at": 4,
+     "tool": "pointer",
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 4.2,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    },
+    {
+     "up": 4.3,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.8,
+      0.2
+     ],
+     "at": 5,
+     "tool": "pencil",
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.8
+     ],
+     "at": 6,
+     "gives": [
+      "reached 2"
+     ],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 3,
+     "mistakes": 0,
+     "lifts": 4,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "pencil",
+      "finger",
+      "pointer"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 1.2000000000000002
+    },
+    "reachedMs": [
+     1000.0,
+     4100.0,
+     5916.7
+    ],
+    "mistakes": [],
+    "liftsMs": [
+     1300.0,
+     2300.0,
+     3300.0,
+     4300.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 1200.0,
+      "x": 0.3,
+      "y": 0.2
+     },
+     {
+      "stroke": 2,
+      "ms": 2000.0,
+      "x": 0.3,
+      "y": 0.2
+     },
+     {
+      "stroke": 2,
+      "ms": 2200.0,
+      "x": 0.5,
+      "y": 0.2
+     },
+     {
+      "stroke": 3,
+      "ms": 3000.0,
+      "x": 0.5,
+      "y": 0.2
+     },
+     {
+      "stroke": 3,
+      "ms": 3200.0,
+      "x": 0.7,
+      "y": 0.2
+     },
+     {
+      "stroke": 4,
+      "ms": 4000.0,
+      "x": 0.7,
+      "y": 0.2
+     },
+     {
+      "stroke": 4,
+      "ms": 4200.0,
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "stroke": 5,
+      "ms": 5000.0,
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "stroke": 5,
+      "ms": 6000.0,
+      "x": 0.8,
+      "y": 0.8
+     }
+    ],
+    "strokeTools": [
+     "pencil",
+     "finger",
+     "finger",
+     "pointer",
+     "pencil"
+    ]
+   }
+  },
+  {
+   "name": "A sheet that is drawn on ignores taps, and nothing happens before the finger is down",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "tap": [
+      0.2,
+      0.2
+     ],
+     "at": 0.5,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 1.2,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 2,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "tap": [
+      0.8,
+      0.2
+     ],
+     "at": 2.5,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 3,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 2000.0,
+     "pathLength": 0.6000000000000001
+    },
+    "reachedMs": [
+     2000.0,
+     2916.7
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 3000.0,
+      "x": 0.8,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "A move that does not move, one that stops short and one that passes by reach nothing",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.1,
+      0.5
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.1,
+      0.5
+     ],
+     "at": 1.5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.14,
+      0.2
+     ],
+     "at": 2,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.14,
+      0.1
+     ],
+     "at": 2.5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.3,
+      0.1
+     ],
+     "at": 3,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.3,
+      0.3
+     ],
+     "at": 3.5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.26
+     ],
+     "at": 4,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.24
+     ],
+     "at": 4.5,
+     "gives": [
+      "reached 0"
+     ],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 1,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 4250.0,
+     "pathLength": 0.8903582151511211
+    },
+    "reachedMs": [
+     4250.0
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "stroke": 1,
+      "ms": 1500.0,
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.14,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2500.0,
+      "x": 0.14,
+      "y": 0.1
+     },
+     {
+      "stroke": 1,
+      "ms": 3000.0,
+      "x": 0.3,
+      "y": 0.1
+     },
+     {
+      "stroke": 1,
+      "ms": 3500.0,
+      "x": 0.3,
+      "y": 0.3
+     },
+     {
+      "stroke": 1,
+      "ms": 4000.0,
+      "x": 0.2,
+      "y": 0.26
+     },
+     {
+      "stroke": 1,
+      "ms": 4500.0,
+      "x": 0.2,
+      "y": 0.24
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "After the last circle nothing more counts",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.1,
+      0.2
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.9,
+      0.2
+     ],
+     "at": 2,
+     "gives": [
+      "reached 0",
+      "reached 1"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.8
+     ],
+     "at": 3,
+     "gives": [
+      "reached 2"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.8
+     ],
+     "at": 4,
+     "gives": [
+      "reached 3"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.5,
+      0.5
+     ],
+     "at": 5,
+     "gives": [
+      "finished"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.2
+     ],
+     "at": 6,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 6.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.8,
+      0.2
+     ],
+     "at": 7,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "interrupted": "app-inactive",
+     "from": 4.5,
+     "to": 8,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": true,
+     "timedOut": false,
+     "reached": 5,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 1,
+     "interruptedMs": 382.1,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "totalMs": 4882.1,
+     "firstTargetMs": 1062.5,
+     "fromFirstMs": 3819.6,
+     "pathLength": 2.432540321741751
+    },
+    "reachedMs": [
+     1062.5,
+     1812.5,
+     2917.8,
+     3916.7,
+     4882.1
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [
+     {
+      "kind": "app-inactive",
+      "fromMs": 4500.0,
+      "toMs": 4882.1
+     }
+    ],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.1,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.9,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 3000.0,
+      "x": 0.8,
+      "y": 0.8
+     },
+     {
+      "stroke": 1,
+      "ms": 4000.0,
+      "x": 0.2,
+      "y": 0.8
+     },
+     {
+      "stroke": 1,
+      "ms": 5000.0,
+      "x": 0.5,
+      "y": 0.5
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "A touch exactly on a circle's edge is in the circle, and one exactly on the edge of the margin reaches the circle that is due",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.125,
+    "reachMargin": 0.125,
+    "circles": [
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.75,
+      0.25
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      0.25,
+      0.75
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 0
+    },
+    {
+     "tap": [
+      0.5,
+      0.4375
+     ],
+     "at": 0.5,
+     "gives": "mistake 4"
+    },
+    {
+     "tap": [
+      0.3125,
+      0.25
+     ],
+     "at": 1,
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.25,
+      0.3125
+     ],
+     "at": 1.5,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.75,
+      0.328125
+     ],
+     "at": 2,
+     "gives": "reached 1"
+    },
+    {
+     "tap": [
+      0.75,
+      0.328125
+     ],
+     "at": 3,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.8125,
+      0.75
+     ],
+     "at": 4,
+     "gives": "reached 2"
+    },
+    {
+     "tap": [
+      0.25,
+      0.671875
+     ],
+     "at": 5,
+     "gives": "reached 3"
+    },
+    {
+     "tap": [
+      0.5,
+      0.4375
+     ],
+     "at": 6,
+     "gives": "finished"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": true,
+     "timedOut": false,
+     "reached": 5,
+     "mistakes": 1,
+     "lifts": 0,
+     "misses": 1,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 1.8535533905932737,
+     "tools": [
+      "finger"
+     ],
+     "totalMs": 6000.0,
+     "firstTargetMs": 1000.0,
+     "fromFirstMs": 5000.0
+    },
+    "reachedMs": [
+     1000.0,
+     2000.0,
+     4000.0,
+     5000.0,
+     6000.0
+    ],
+    "mistakes": [
+     {
+      "ms": 500.0,
+      "target": 4,
+      "expected": 0
+     }
+    ],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 500.0,
+      "x": 0.5,
+      "y": 0.4375,
+      "tool": "finger",
+      "target": 4
+     },
+     {
+      "ms": 1000.0,
+      "x": 0.3125,
+      "y": 0.25,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 1500.0,
+      "x": 0.25,
+      "y": 0.3125,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 2000.0,
+      "x": 0.75,
+      "y": 0.328125,
+      "tool": "finger",
+      "target": 1
+     },
+     {
+      "ms": 3000.0,
+      "x": 0.75,
+      "y": 0.328125,
+      "tool": "finger"
+     },
+     {
+      "ms": 4000.0,
+      "x": 0.8125,
+      "y": 0.75,
+      "tool": "finger",
+      "target": 2
+     },
+     {
+      "ms": 5000.0,
+      "x": 0.25,
+      "y": 0.671875,
+      "tool": "finger",
+      "target": 3
+     },
+     {
+      "ms": 6000.0,
+      "x": 0.5,
+      "y": 0.4375,
+      "tool": "finger",
+      "target": 4
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  },
+  {
+   "name": "A move that ends exactly on a circle's edge has entered it, and the next move does not enter it again",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.125,
+    "circles": [
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.75,
+      0.25
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      0.25,
+      0.75
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.5,
+      0.25
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.3125,
+      0.25
+     ],
+     "at": 2,
+     "gives": [
+      "reached 0"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.25,
+      0.25
+     ],
+     "at": 2.5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.25,
+      0.6875
+     ],
+     "at": 3.5,
+     "gives": [
+      "mistake 3"
+     ],
+     "goBack": true
+    },
+    {
+     "move": [
+      0.25,
+      0.75
+     ],
+     "at": 4,
+     "gives": [],
+     "goBack": true
+    },
+    {
+     "move": [
+      0.25,
+      0.3125
+     ],
+     "at": 5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.25,
+      0.25
+     ],
+     "at": 5.5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.6875,
+      0.25
+     ],
+     "at": 6.5,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.75,
+      0.25
+     ],
+     "at": 7,
+     "gives": [],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 1,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 1.8535533905932737,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 2000.0,
+     "pathLength": 1.75
+    },
+    "reachedMs": [
+     2000.0,
+     6500.0
+    ],
+    "mistakes": [
+     {
+      "ms": 3500.0,
+      "target": 3,
+      "expected": 1
+     }
+    ],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.3125,
+      "y": 0.25
+     },
+     {
+      "stroke": 1,
+      "ms": 2500.0,
+      "x": 0.25,
+      "y": 0.25
+     },
+     {
+      "stroke": 1,
+      "ms": 3500.0,
+      "x": 0.25,
+      "y": 0.6875
+     },
+     {
+      "stroke": 1,
+      "ms": 4000.0,
+      "x": 0.25,
+      "y": 0.75
+     },
+     {
+      "stroke": 1,
+      "ms": 5000.0,
+      "x": 0.25,
+      "y": 0.3125
+     },
+     {
+      "stroke": 1,
+      "ms": 5500.0,
+      "x": 0.25,
+      "y": 0.25
+     },
+     {
+      "stroke": 1,
+      "ms": 6500.0,
+      "x": 0.6875,
+      "y": 0.25
+     },
+     {
+      "stroke": 1,
+      "ms": 7000.0,
+      "x": 0.75,
+      "y": 0.25
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "Before the first circle a line that ends exactly on a wrong circle's edge and then goes in is one mistake, not two",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.125,
+    "circles": [
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.75,
+      0.25
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      0.25,
+      0.75
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.25,
+      0.5
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.25,
+      0.6875
+     ],
+     "at": 2,
+     "gives": [
+      "mistake 3"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.25,
+      0.75
+     ],
+     "at": 2.5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.25,
+      0.3125
+     ],
+     "at": 3.5,
+     "gives": [
+      "reached 0"
+     ],
+     "goBack": false
+    },
+    {
+     "up": 3.6,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 1,
+     "mistakes": 1,
+     "lifts": 1,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 1.8535533905932737,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 3500.0,
+     "pathLength": 0.6875
+    },
+    "reachedMs": [
+     3500.0
+    ],
+    "mistakes": [
+     {
+      "ms": 2000.0,
+      "target": 3,
+      "expected": 0
+     }
+    ],
+    "liftsMs": [
+     3600.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.25,
+      "y": 0.5
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.25,
+      "y": 0.6875
+     },
+     {
+      "stroke": 1,
+      "ms": 2500.0,
+      "x": 0.25,
+      "y": 0.75
+     },
+     {
+      "stroke": 1,
+      "ms": 3500.0,
+      "x": 0.25,
+      "y": 0.3125
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "A line that only touches a circle's edge has entered it",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.125,
+    "circles": [
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.75,
+      0.25
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      0.25,
+      0.75
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.125,
+      0.3125
+     ],
+     "at": 1,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.375,
+      0.3125
+     ],
+     "at": 2,
+     "gives": [
+      "reached 0"
+     ],
+     "goBack": false
+    },
+    {
+     "up": 2.1,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 1,
+     "mistakes": 0,
+     "lifts": 1,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 1.8535533905932737,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1500.0,
+     "pathLength": 0.25
+    },
+    "reachedMs": [
+     1500.0
+    ],
+    "mistakes": [],
+    "liftsMs": [
+     2100.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.125,
+      "y": 0.3125
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.375,
+      "y": 0.3125
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "A stroke that begins in the margin of the circle that is due reaches it",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "reachMargin": 0.1,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.258
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.7,
+      0.2
+     ],
+     "at": 2,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 2.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.742,
+      0.2
+     ],
+     "at": 3,
+     "gives": "reached 1",
+     "goBack": false
+    },
+    {
+     "up": 3.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.8,
+      0.859
+     ],
+     "at": 4,
+     "gives": "detached",
+     "goBack": true
+    },
+    {
+     "up": 4.1,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 0,
+     "lifts": 3,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 0.5033527590070407
+    },
+    "reachedMs": [
+     1000.0,
+     3000.0
+    ],
+    "mistakes": [],
+    "liftsMs": [
+     2100.0,
+     3100.0,
+     4100.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.258
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.7,
+      "y": 0.2
+     },
+     {
+      "stroke": 2,
+      "ms": 3000.0,
+      "x": 0.742,
+      "y": 0.2
+     },
+     {
+      "stroke": 3,
+      "ms": 4000.0,
+      "x": 0.8,
+      "y": 0.859
+     }
+    ],
+    "strokeTools": [
+     "finger",
+     "finger",
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "Exactly one circle diameter from where the finger was lifted the line still goes on",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.125,
+    "circles": [
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.75,
+      0.25
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      0.25,
+      0.75
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.25,
+      0.25
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.375,
+      0.25
+     ],
+     "at": 2,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 2.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.5,
+      0.25
+     ],
+     "at": 3,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "up": 3.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.5,
+      0.375
+     ],
+     "at": 4,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "up": 4.1,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.625,
+      0.3750001
+     ],
+     "at": 5,
+     "gives": "detached",
+     "goBack": true
+    },
+    {
+     "move": [
+      0.75,
+      0.25
+     ],
+     "at": 6,
+     "gives": [],
+     "goBack": true
+    },
+    {
+     "move": [
+      0.25,
+      0.25
+     ],
+     "at": 7,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.75,
+      0.25
+     ],
+     "at": 8,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": false,
+     "reached": 2,
+     "mistakes": 0,
+     "lifts": 3,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 1.8535533905932737,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 1.3017767660073292
+    },
+    "reachedMs": [
+     1000.0,
+     7875.0
+    ],
+    "mistakes": [],
+    "liftsMs": [
+     2100.0,
+     3100.0,
+     4100.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.25,
+      "y": 0.25
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.375,
+      "y": 0.25
+     },
+     {
+      "stroke": 2,
+      "ms": 3000.0,
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "stroke": 3,
+      "ms": 4000.0,
+      "x": 0.5,
+      "y": 0.375
+     },
+     {
+      "stroke": 4,
+      "ms": 5000.0,
+      "x": 0.625,
+      "y": 0.3750001
+     },
+     {
+      "stroke": 4,
+      "ms": 6000.0,
+      "x": 0.75,
+      "y": 0.25
+     },
+     {
+      "stroke": 4,
+      "ms": 7000.0,
+      "x": 0.25,
+      "y": 0.25
+     },
+     {
+      "stroke": 4,
+      "ms": 8000.0,
+      "x": 0.75,
+      "y": 0.25
+     }
+    ],
+    "strokeTools": [
+     "finger",
+     "finger",
+     "finger",
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "A stroke that begins at the time limit ends the sheet and is not saved",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "timeLimitSeconds": 5,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.3,
+      0.2
+     ],
+     "at": 1.2,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 1.5,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.3,
+      0.2
+     ],
+     "at": 5,
+     "gives": "timeRanOut",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8,
+      0.2
+     ],
+     "at": 5.5,
+     "gives": [],
+     "goBack": false
+    },
+    {
+     "up": 6,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": true,
+     "reached": 1,
+     "mistakes": 0,
+     "lifts": 1,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 0.09999999999999998
+    },
+    "reachedMs": [
+     1000.0
+    ],
+    "mistakes": [],
+    "liftsMs": [
+     1500.0
+    ],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 1200.0,
+      "x": 0.3,
+      "y": 0.2
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "When the time runs out nothing has to go back any more",
+   "sheet": {
+    "aspectRatio": 1,
+    "circleDiameter": 0.1,
+    "timeLimitSeconds": 5,
+    "circles": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.8
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 0,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.2,
+      0.2
+     ],
+     "at": 1,
+     "gives": "reached 0",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2,
+      0.8
+     ],
+     "at": 2,
+     "gives": [
+      "mistake 3"
+     ],
+     "goBack": true
+    },
+    {
+     "limitPassed": true,
+     "gives": "timeRanOut",
+     "goBack": false
+    },
+    {
+     "up": 2.5,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": false,
+     "timedOut": true,
+     "reached": 1,
+     "mistakes": 1,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.224264068711929,
+     "tools": [
+      "finger"
+     ],
+     "firstTargetMs": 1000.0,
+     "pathLength": 0.6000000000000001
+    },
+    "reachedMs": [
+     1000.0
+    ],
+    "mistakes": [
+     {
+      "ms": 1916.7,
+      "target": 3,
+      "expected": 1
+     }
+    ],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 1000.0,
+      "x": 0.2,
+      "y": 0.2
+     },
+     {
+      "stroke": 1,
+      "ms": 2000.0,
+      "x": 0.2,
+      "y": 0.8
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "A line drawn from centre to centre on a sheet the generator made (seed 1, sheet 0, 8 circles)",
+   "sheet": {
+    "aspectRatio": 0.75,
+    "circleDiameter": 0.1,
+    "reachMargin": 0.1,
+    "circles": [
+     [
+      0.6213846066404485,
+      0.5709852996961935
+     ],
+     [
+      0.8732509451956201,
+      0.9923725558228285
+     ],
+     [
+      0.8490413158929138,
+      1.144381123882238
+     ],
+     [
+      0.19422407385043938,
+      0.9464857941326137
+     ],
+     [
+      0.15299251817531548,
+      0.27353142170346434
+     ],
+     [
+      0.2878865348230022,
+      0.1853516341520579
+     ],
+     [
+      0.47891299924438313,
+      0.22666197913196687
+     ],
+     [
+      0.8236726662102125,
+      0.10002778524866053
+     ]
+    ]
+   },
+   "input": "draw",
+   "events": [
+    {
+     "appeared": 2345.678,
+     "goBack": false
+    },
+    {
+     "down": [
+      0.5513846066404484,
+      0.6809852996961935
+     ],
+     "at": 2346.4012,
+     "gives": "none",
+     "goBack": false
+    },
+    {
+     "move": [
+      0.6213846066404485,
+      0.5709852996961935
+     ],
+     "at": 2347.1331,
+     "gives": [
+      "reached 0"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8732509451956201,
+      0.9923725558228285
+     ],
+     "at": 2347.865,
+     "gives": [
+      "reached 1"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8490413158929138,
+      1.144381123882238
+     ],
+     "at": 2348.5969,
+     "gives": [
+      "reached 2"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.19422407385043938,
+      0.9464857941326137
+     ],
+     "at": 2349.3288,
+     "gives": [
+      "reached 3"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.15299251817531548,
+      0.27353142170346434
+     ],
+     "at": 2350.0607,
+     "gives": [
+      "reached 4"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.2878865348230022,
+      0.1853516341520579
+     ],
+     "at": 2350.7926,
+     "gives": [
+      "reached 5"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.47891299924438313,
+      0.22666197913196687
+     ],
+     "at": 2351.5245,
+     "gives": [
+      "reached 6"
+     ],
+     "goBack": false
+    },
+    {
+     "move": [
+      0.8236726662102125,
+      0.10002778524866053
+     ],
+     "at": 2352.2564,
+     "gives": [
+      "finished"
+     ],
+     "goBack": false
+    },
+    {
+     "up": 2353.0001,
+     "goBack": false
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": true,
+     "timedOut": false,
+     "reached": 8,
+     "mistakes": 0,
+     "lifts": 0,
+     "misses": 0,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.7270113925142696,
+     "tools": [
+      "finger"
+     ],
+     "totalMs": 6458.8,
+     "firstTargetMs": 1118.3,
+     "fromFirstMs": 5340.5,
+     "pathLength": 2.8573954406183226
+    },
+    "reachedMs": [
+     1118.3,
+     2097.5,
+     2633.6,
+     3586.6,
+     4317.6,
+     4842.1,
+     5621.8,
+     6458.8
+    ],
+    "mistakes": [],
+    "liftsMs": [],
+    "taps": [],
+    "interruptions": [],
+    "path": [
+     {
+      "stroke": 1,
+      "ms": 723.2,
+      "x": 0.5513846066404484,
+      "y": 0.6809852996961935
+     },
+     {
+      "stroke": 1,
+      "ms": 1455.1,
+      "x": 0.6213846066404485,
+      "y": 0.5709852996961935
+     },
+     {
+      "stroke": 1,
+      "ms": 2187.0,
+      "x": 0.8732509451956201,
+      "y": 0.9923725558228285
+     },
+     {
+      "stroke": 1,
+      "ms": 2918.9,
+      "x": 0.8490413158929138,
+      "y": 1.144381123882238
+     },
+     {
+      "stroke": 1,
+      "ms": 3650.8,
+      "x": 0.19422407385043938,
+      "y": 0.9464857941326137
+     },
+     {
+      "stroke": 1,
+      "ms": 4382.7,
+      "x": 0.15299251817531548,
+      "y": 0.27353142170346434
+     },
+     {
+      "stroke": 1,
+      "ms": 5114.6,
+      "x": 0.2878865348230022,
+      "y": 0.1853516341520579
+     },
+     {
+      "stroke": 1,
+      "ms": 5846.5,
+      "x": 0.47891299924438313,
+      "y": 0.22666197913196687
+     },
+     {
+      "stroke": 1,
+      "ms": 6578.4,
+      "x": 0.8236726662102125,
+      "y": 0.10002778524866053
+     }
+    ],
+    "strokeTools": [
+     "finger"
+    ]
+   }
+  },
+  {
+   "name": "Taps off the centre on a sheet the generator made (the short form's practice sheet, 6 circles), with a mistake and a miss",
+   "sheet": {
+    "aspectRatio": 0.55,
+    "circleDiameter": 0.19,
+    "reachMargin": 0.1,
+    "timeLimitSeconds": 300,
+    "circles": [
+     [
+      0.4533428616124336,
+      0.18325278432309539
+     ],
+     [
+      0.8560338931106865,
+      0.728086093411722
+     ],
+     [
+      0.8705049408869322,
+      1.0401874115501593
+     ],
+     [
+      0.22049015738105882,
+      0.5209815343075979
+     ],
+     [
+      0.1523739309256109,
+      0.8875791194074565
+     ],
+     [
+      0.5188149487911476,
+      1.327309537057869
+     ]
+    ]
+   },
+   "input": "tap",
+   "events": [
+    {
+     "appeared": 77.7031
+    },
+    {
+     "tap": [
+      0.5055928616124336,
+      0.1262527843230954
+     ],
+     "at": 78.4203,
+     "gives": "reached 0"
+    },
+    {
+     "tap": [
+      0.9082838931106865,
+      0.671086093411722
+     ],
+     "at": 79.2574,
+     "tool": "pencil",
+     "gives": "reached 1"
+    },
+    {
+     "tap": [
+      0.1808739309256109,
+      0.8495791194074565
+     ],
+     "at": 80.0945,
+     "tool": "pencil",
+     "gives": "mistake 4"
+    },
+    {
+     "tap": [
+      0.9940049408869323,
+      1.0401874115501593
+     ],
+     "at": 80.7062,
+     "gives": "none"
+    },
+    {
+     "tap": [
+      0.9227549408869322,
+      0.9831874115501593
+     ],
+     "at": 81.1471,
+     "gives": "reached 2"
+    },
+    {
+     "tap": [
+      0.27274015738105883,
+      0.46398153430759786
+     ],
+     "at": 81.9842,
+     "tool": "pencil",
+     "gives": "reached 3"
+    },
+    {
+     "tap": [
+      0.20462393092561093,
+      0.8305791194074565
+     ],
+     "at": 82.8213,
+     "gives": "reached 4"
+    },
+    {
+     "tap": [
+      0.5710649487911477,
+      1.270309537057869
+     ],
+     "at": 83.6584,
+     "tool": "pencil",
+     "gives": "finished"
+    }
+   ],
+   "saves": {
+    "result": {
+     "completed": true,
+     "timedOut": false,
+     "reached": 6,
+     "mistakes": 1,
+     "lifts": 0,
+     "misses": 1,
+     "interruptions": 0,
+     "interruptedMs": 0.0,
+     "trailLength": 2.7671285663460745,
+     "tools": [
+      "finger",
+      "pencil"
+     ],
+     "totalMs": 5955.3,
+     "firstTargetMs": 717.2,
+     "fromFirstMs": 5238.1
+    },
+    "reachedMs": [
+     717.2,
+     1554.3,
+     3444.0,
+     4281.1,
+     5118.2,
+     5955.3
+    ],
+    "mistakes": [
+     {
+      "ms": 2391.4,
+      "target": 4,
+      "expected": 2
+     }
+    ],
+    "liftsMs": [],
+    "taps": [
+     {
+      "ms": 717.2,
+      "x": 0.5055928616124336,
+      "y": 0.1262527843230954,
+      "tool": "finger",
+      "target": 0
+     },
+     {
+      "ms": 1554.3,
+      "x": 0.9082838931106865,
+      "y": 0.671086093411722,
+      "tool": "pencil",
+      "target": 1
+     },
+     {
+      "ms": 2391.4,
+      "x": 0.1808739309256109,
+      "y": 0.8495791194074565,
+      "tool": "pencil",
+      "target": 4
+     },
+     {
+      "ms": 3003.1,
+      "x": 0.9940049408869323,
+      "y": 1.0401874115501593,
+      "tool": "finger"
+     },
+     {
+      "ms": 3444.0,
+      "x": 0.9227549408869322,
+      "y": 0.9831874115501593,
+      "tool": "finger",
+      "target": 2
+     },
+     {
+      "ms": 4281.1,
+      "x": 0.27274015738105883,
+      "y": 0.46398153430759786,
+      "tool": "pencil",
+      "target": 3
+     },
+     {
+      "ms": 5118.2,
+      "x": 0.20462393092561093,
+      "y": 0.8305791194074565,
+      "tool": "finger",
+      "target": 4
+     },
+     {
+      "ms": 5955.3,
+      "x": 0.5710649487911477,
+      "y": 1.270309537057869,
+      "tool": "pencil",
+      "target": 5
+     }
+    ],
+    "interruptions": [],
+    "path": [],
+    "strokeTools": []
+   }
+  }
+ ]
+}

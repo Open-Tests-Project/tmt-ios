@@ -143,7 +143,11 @@ evenly.
 ## What a touch means
 
 Times are the system's time stamps of the touches, stored in milliseconds
-since the sheet appeared.
+since the sheet appeared, to a tenth of a millisecond: the time of the touch
+minus the time the sheet appeared, in seconds, times 1000, times 10, to the
+nearest whole number with a half going away from zero, divided by 10. The
+difference between two saved times (`fromFirstMs`, the interruptions put
+together) is rounded in the same way.
 
 **Tapping and drawing are two tests.** A session is answered in one way,
 by touching each circle or by drawing a line through them, and every record
@@ -231,10 +235,28 @@ is stopped during practice is saved as it stands, in research mode, and shows
 which sheet it stopped on.
 
 **What touched the screen.** Every tap and every stroke carries its tool:
-`finger`, `pencil` (Apple Pencil), `pointer` (mouse or trackpad) or
-`assistive` (the circle was activated through VoiceOver or a similar aid). A
-stylus without electronics is a `finger` to the screen and cannot be told
-apart. The sheet's result lists the tools that were used on it.
+`finger`, `pencil` (a stylus the screen can tell from a finger: Apple Pencil
+on iOS, the pen an Android device reports as a stylus), `pointer` (mouse or
+trackpad) or `assistive` (the circle was activated through VoiceOver or a
+similar aid). A stylus without electronics is a `finger` to the screen and
+cannot be told apart. Which stylus it was follows from the device model,
+which is saved. The sheet's result lists the tools that were used on it.
+
+**The cases.** `cases/touch-cases.json` holds this section as cases: sheets
+given by their circles, each with scripted touches, what an app answers to
+every one of them, whether the line then has to go back, and what the sheet
+saves in the end. `reference/reference_touches.py`, a small implementation
+in Python that belongs to no app, works them out, and every app's tests go
+through all of them. It was written by someone who knew the Kotlin core, so
+it is a second implementation of this section and not a separate reading of
+it. The numbers have to be the same to the last digit,
+not nearly the same. For a saved time that follows from the rule at the top
+of this section. For the moment a line enters a circle it means working it
+out the way the reference does, step by step (its function `entry`, and how
+a move is followed from one circle met to the next): the same steps on the
+same numbers give the same result on every platform. Some cases put a touch
+exactly on an edge, with numbers a computer holds exactly, so that "up to
+the edge" is held to the last digit too.
 
 ## What is saved (`open-tests/trail-session`, version 1)
 
@@ -250,12 +272,25 @@ seconds counted down before each sheet, whether the result was shown), the
 size of the sheet and of a circle on the screen, in
 points and in millimetres, the device, the system and how time was measured.
 
+The sizes named in points (`sheetWidthPoints`, `sheetHeightPoints`,
+`circleDiameterPoints`, and the columns that end in `_pt`) are in points on
+iOS and in dp on Android, the unit that takes the point's place there; the
+names are the same on both. `pointsPerInch` is how many of that unit make an
+inch on the screen as it was set up. A point and a dp are not one length, so
+sizes of two platforms are compared in millimetres.
+
 iOS does not tell an app how large its screen is. The millimetres come from
 the pixel density Apple publishes: looked up for the models that differ from
 their kind (`densityBasis` is `known-model`), otherwise the usual density of
 iPhones or iPads (`device-type`), which a new kind of device may not have. The
 device model is saved, so the figure can be checked. Without a density the
 millimetres are left empty.
+
+Android gives an app a density for its screen. An Android app works the
+millimetres out from that figure and saves `device-type` as well: there the
+word means the density the device itself reports, which is usually right
+and on some models is not. The device model is saved, so the figure can be
+checked there too.
 
 The `environment` of a session can also say how large the app's window was
 and how large the text: `windowWidth` and `windowHeight`, the size of the
@@ -339,7 +374,7 @@ How the files are written:
 | `marks_reached`, `sound_on_mistake`, `sound_on_reached`, `vibration_on_mistake`, `result_shown` | The settings the session ran with | `1` or `0` |
 | `countdown_s` | Seconds counted down before each sheet; 0 for none | whole number |
 | `reach_margin` | The margin of the session's first sheet, in circle diameters | 3 decimals |
-| `sheet_width_pt`, `sheet_height_pt`, `circle_diameter_pt` | Sizes on the screen, in points | 1 decimal |
+| `sheet_width_pt`, `sheet_height_pt`, `circle_diameter_pt` | Sizes on the screen, in points on iOS and in dp on Android | 1 decimal |
 | `sheet_width_mm`, `sheet_height_mm`, `circle_diameter_mm`, `density_basis` | The same in millimetres, and where the screen's density comes from; empty when it is not known | 1 decimal |
 | `device_model`, `system`, `system_version` | Where the session ran | as saved |
 | `display_hz` | The refresh rate the frames ran at, when known | 0 decimals |

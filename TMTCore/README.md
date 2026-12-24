@@ -33,3 +33,7 @@ the vectors in `Tests/TMTCoreTests/Resources/` and the reference script in
 The seeded generator (SplitMix64) and the rest of what any test of the
 project needs are in the package `OpenTestsKit`. `LayoutTests` requires the
 Swift sheet generator to give exactly the numbers of the shared vectors.
+`TouchCasesTests` plays the 42 shared sheets of touches
+(`Tests/TMTCoreTests/Resources/touch-cases.json`) through `TrailRun` and
+requires every answer, and what a session then saves for the sheet, to be
+what the case says, number for number.

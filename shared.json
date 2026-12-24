@@ -1,11 +1,11 @@
 {
   "repository": "open-tests-spec",
-  "commit": "bf49ea65622787f90fc20ab5e679cdadbefa36b2",
+  "commit": "6bb200ae55a22a9dcad154194588344ed9c3a0db",
   "files": [
     {
       "from": "trail-making/spec.md",
       "to": "TMTCore/SPEC.md",
-      "sha256": "45bc2ac3233a88814040634c73d85f5b798db6f4484ed6c3c5aa2e33dfff3a96"
+      "sha256": "e3bcc8d8100a5930345f32261d7e599d4a33c3f8d5adb145e6b50fcf99b7f5f5"
     },
     {
       "from": "trail-making/definitions/trail-making.json",
@@ -26,6 +26,11 @@
       "from": "trail-making/cases/definition-cases.json",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/definition-cases.json",
       "sha256": "e6d6f629ec76084b65e383bb63b8a58d2e88cccb43f0d6849d0e8243d403e2ad"
+    },
+    {
+      "from": "trail-making/cases/touch-cases.json",
+      "to": "TMTCore/Tests/TMTCoreTests/Resources/touch-cases.json",
+      "sha256": "4f703e224f83db6ca6cc0943a45d9f73878d1f3a723aa7b2671c968abdf923ca"
     },
     {
       "from": "trail-making/reference/reference_layout.py",
@@ -51,6 +56,11 @@
       "from": "trail-making/reference/reference_export.py",
       "to": "scripts/reference_export.py",
       "sha256": "d6c5ade4810b4036df554686818021c7914d5c3332b1ead9b9d5a199b1191e42"
+    },
+    {
+      "from": "trail-making/reference/reference_touches.py",
+      "to": "scripts/reference_touches.py",
+      "sha256": "ec3be96e5e08f9f8739f517e5ef0ffe16ae7de3567bff438de4107f336299bc3"
     },
     {
       "from": "trail-making/features/Forms.feature",
