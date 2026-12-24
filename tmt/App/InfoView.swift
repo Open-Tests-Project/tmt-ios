@@ -10,6 +10,12 @@ struct InfoView: View {
     @Environment(AppModel.self) private var model
     @State private var showsLicence = false
 
+    /// The version and the build, as a saved session shows them: "1.0 (3)".
+    private static var version: String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        return "\(info["CFBundleShortVersionString"] as? String ?? "") (\(info["CFBundleVersion"] as? String ?? ""))"
+    }
+
     var body: some View {
         let strings = model.strings
         ScrollView {
@@ -31,6 +37,12 @@ struct InfoView: View {
                 Button(strings.licence) { showsLicence = true }
                     .frame(minHeight: 44)
                     .accessibilityIdentifier("licence")
+                // Someone who reports a problem can say which app it was,
+                // without opening a saved session to find out.
+                Text("\(strings.appVersion) \(Self.version)")
+                    .font(.footnote)
+                    .foregroundStyle(.readableSecondary)
+                    .accessibilityIdentifier("appVersion")
             }
             .frame(maxWidth: 600, alignment: .leading)
             .frame(maxWidth: .infinity)
