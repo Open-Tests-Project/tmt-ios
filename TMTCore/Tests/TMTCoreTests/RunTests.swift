@@ -179,6 +179,10 @@ extension TrailRun {
 @Test func beforeTheFirstCircleAStrokeMayStartAnywhere() {
     var run = square(input: .draw)
     run.appeared(at: 0)
+    // A stroke that ends before any circle is reached: its lift is not counted.
+    #expect(run.strokeBegan(at: at(0.5, 0.8), time: 0.4) == .none)
+    run.strokeEnded(at: 0.6)
+    #expect(run.liftsMs.isEmpty)
     #expect(run.strokeBegan(at: at(0.5, 0.9), time: 1) == .none)
     // Entering circle 4 first is a mistake, but there is nowhere to go back to.
     #expect(run.strokeMoved(to: run.centre(3), time: 2) == [.mistake(3)])
