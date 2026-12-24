@@ -1,4 +1,4 @@
-:root { --link: #504799; --ink: #2b2a2d; --muted: #5e5d61; --line: #e3e3e6; }
+:root { --link: #2a5c1f; --ink: #2b2a2d; --muted: #5e5d61; --line: #e3e3e6; }
 * { box-sizing: border-box; }
 body { margin: 0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: #fff; }
 /* A deeper teal than the icon's band, so the icon shows whole against the bar. */

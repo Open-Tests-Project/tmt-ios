@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "8e8baf07dbd3abe4e8089cbc0174c93853b73b3a",
+  "commit": "0caafa2926c0f17c50cd1977a770fca1525dce4f",
   "files": [
     {
       "from": "trail-making/spec.md",
@@ -95,7 +95,7 @@
     {
       "from": "design/open-tests.tokens.json",
       "to": "OpenTestsKit/Sources/OpenTestsKit/Design/open-tests.tokens.json",
-      "sha256": "72c139f6f21ed47337524d3375da2456c4d598e87f66e76d46197f2c6b010743"
+      "sha256": "1700d28306f7c70de69232cb5e6276bfc578d34f946d924168f82b0cacb23ee6"
     }
   ]
 }
