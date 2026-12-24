@@ -1,8 +1,8 @@
 :root { --link: #2a5c1f; --ink: #2b2a2d; --muted: #5e5d61; --line: #e3e3e6; }
 * { box-sizing: border-box; }
 body { margin: 0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: #fff; }
-/* The accent green, lighter than the icon's band, so the icon shows whole against the bar. */
-header { background: #2a5c1f; color: #fff; border-bottom: 4px solid #fff; box-shadow: 0 1px 0 var(--line); }
+/* The icon's band, its white line, and a strip of its navy field, so the line shows on the white page. */
+header { background: #1a3c12; color: #fff; border-bottom: 4px solid #fff; box-shadow: 0 4px 0 #1c2454; }
 .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
 header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding-top: 18px; padding-bottom: 18px; }
 header img { width: 48px; height: 48px; border-radius: 11px; box-shadow: 0 0 0 1px rgba(255,255,255,.35), 0 3px 10px rgba(0,0,0,.35); }
