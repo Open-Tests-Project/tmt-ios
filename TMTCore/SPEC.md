@@ -414,6 +414,69 @@ a time on paper, a time on one device is not a time on another, and a time on
 the short form is not a time on the 25-circle test: every record says which
 test and which device it came from.
 
+### The export
+
+A researcher takes the saved sessions off the device as one zip. The app
+hands it to the system's share sheet, and where it goes from there (mail, a
+cloud folder, a cable to a computer) is the researcher's choice. The app
+sends nothing by itself.
+
+**Which sessions.** All of them, or a selection: the sessions of some tests, those started within
+some days. A selection has a part for each of these, and a
+part that is left out limits nothing. `tests` holds ids of
+tests, and a session is held from the instant `from` up to, and not
+including, the instant `before`. What counts is the
+instant a session started, not the day written in it: the app turns the days
+a researcher picks into two instants, in the time zone of the device, the
+second one at the start of the day after the last day picked.
+`export/selection-cases.json` has the rule and 12 selections of the saved
+sessions of `export/sessions.json`, each with the sessions it holds. A
+selection that holds no session gives no export.
+
+**The zip** is named `tmt-export-<stamp>.zip`. The stamp is the minute of
+the export in the time of the device, as `yyyyMMdd-HHmm`. It holds these
+files, in this order, and nothing else:
+
+| File | What it is |
+|---|---|
+| `tmt-export-<stamp>.json` | What the export is: see below |
+| `tmt-sessions-<stamp>.csv` | The sessions table |
+| `tmt-targets-<stamp>.csv` | The targets table |
+| `tmt-sessions-<stamp>.json` | The sessions as they were saved, as one JSON array, oldest first |
+
+The tables are those of the sessions held, byte for byte as described
+above. The bytes of the two JSON files are not fixed, only what they say.
+
+**The first file** says what the export is, so that a part is never taken
+for the whole and a file that was cut short shows:
+
+| Member | What it is |
+|---|---|
+| `format`, `formatVersion` | `open-tests/trail-export`, `1` |
+| `app`, `appVersion`, `appBuild` | The app that made the export, as a saved session names it |
+| `exportedAt` | When, as a saved session writes a time |
+| `stamp` | The stamp of the names |
+| `selection` | The selection as it was given; `{}` when every session was asked for |
+| `sessions` | How many sessions this export holds: the rows of the sessions table |
+| `savedSessions` | How many sessions were saved on the device at that moment, whether the export holds them or not. The two are the same when nothing was left out |
+| `files` | For each of the other files, in the order they have in the zip: `name`, `bytes` and `sha256` (lowercase hexadecimal) |
+
+**What the zip must be.** Each platform writes it with tools of its own, so
+this is fixed: every file is stored as it is or deflated, and nothing else;
+no encryption; no zip64; the checksum and the sizes stand before each file's
+bytes, not after them; a name is plain ASCII with no folder and is there
+once; there is no entry for a folder, no extra field and no comment; the
+time of each file is the minute of the stamp; nothing stands before the
+first file or after the list of files. Which bytes a zip has beyond that is
+each platform's.
+
+`scripts/check_zip.py` works the selections out again, and reads a zip: is
+it such a zip, does its first file say truthfully what it holds, are its
+tables what the reference writes from the sessions in it. It reads
+`export/tmt-export-20270119-0905.zip`, which the Kotlin core made from two of
+the four saved sessions, and any zip it is given, such as one an app has just
+made.
+
 ## References
 
 - Bergman et al. (2025). *Scandinavian Journal of Psychology*.

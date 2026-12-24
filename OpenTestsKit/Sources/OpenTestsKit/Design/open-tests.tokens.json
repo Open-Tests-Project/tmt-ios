@@ -1,0 +1,899 @@
+{
+  "$description": "The colours and sizes of the project's apps by role, in the Design Tokens Format Module 2025.10. A role's name is what the apps and the web page refer to; a value can change without anything else changing. Colours are sRGB. A size of 1 px is 1 point on iOS, 1 dp on Android and 1 CSS pixel. Under \"$extensions\" → \"org.open-tests-project\" → \"contrast\" a colour says what it is read on and the least contrast it must have there (WCAG 2); check_tokens.py holds the file to it. The names are settled; the values are those of the iOS apps in December 2026 and are expected to change.",
+  "instrument": {
+    "$type": "color",
+    "$description": "The trial screen of the IAT and the sheet of trail making: what a participant answers on. One appearance, light, on every device, whatever the device is set to. Nothing here is decoration.",
+    "page": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff"
+      },
+      "$description": "The background of a trial screen and the paper of a sheet."
+    },
+    "ink": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hex": "#000000"
+      },
+      "$description": "Stimulus words, category labels, the circles' outlines and their labels.",
+      "$extensions": {
+        "org.open-tests-project": {
+          "contrast": [
+            {
+              "on": "{instrument.page}",
+              "atLeast": 7
+            },
+            {
+              "on": "{instrument.reached}",
+              "atLeast": 7
+            }
+          ]
+        }
+      }
+    },
+    "attribute": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.502,
+          0.1804
+        ],
+        "hex": "#00802e"
+      },
+      "$description": "IAT: the labels and words of the attribute categories, in the blocks that show targets and attributes together. Never the only sign: the labels keep their places.",
+      "$extensions": {
+        "org.open-tests-project": {
+          "contrast": [
+            {
+              "on": "{instrument.page}",
+              "atLeast": 4.5
+            }
+          ]
+        }
+      }
+    },
+    "error": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.2314,
+          0.1882
+        ],
+        "hex": "#ff3b30"
+      },
+      "$description": "The mark of a mistake: the cross under the stimulus, the fill of a circle touched out of turn. Never the only sign: it is a cross, or a circle with a cross badge. It is a mark, not text.",
+      "$extensions": {
+        "org.open-tests-project": {
+          "contrast": [
+            {
+              "on": "{instrument.page}",
+              "atLeast": 3
+            }
+          ]
+        }
+      }
+    },
+    "on-error": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff"
+      },
+      "$description": "Trail making: the label of a circle filled with the error colour. Large, bold text.",
+      "$extensions": {
+        "org.open-tests-project": {
+          "contrast": [
+            {
+              "on": "{instrument.error}",
+              "atLeast": 3
+            }
+          ]
+        }
+      }
+    },
+    "reached": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7804,
+          0.9294,
+          0.8392
+        ],
+        "hex": "#c7edd6"
+      },
+      "$description": "Trail making: the fill of a circle that has been reached, when the test marks them."
+    },
+    "line": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hex": "#000000",
+        "alpha": 0.5
+      },
+      "$description": "Trail making: the line drawn or the trail tapped so far: the ink at half strength, like pencil on the paper, so that it does not compete with the circles. Not the project's colour: nothing on the sheet is.",
+      "$extensions": {
+        "org.open-tests-project": {
+          "contrast": [
+            {
+              "on": "{instrument.page}",
+              "atLeast": 3
+            }
+          ]
+        }
+      }
+    },
+    "return": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hex": "#000000"
+      },
+      "$description": "Trail making: the thick outline of the circle to come back to. The ink; its thickness is what sets it apart (size.return-outline).",
+      "$extensions": {
+        "org.open-tests-project": {
+          "contrast": [
+            {
+              "on": "{instrument.page}",
+              "atLeast": 3
+            }
+          ]
+        }
+      }
+    },
+    "outline": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7765,
+          0.7765,
+          0.7843
+        ],
+        "hex": "#c6c6c8"
+      },
+      "$description": "The edge of the sheet and the dashed edge of the IAT's answer areas. A boundary, not something to read."
+    },
+    "answer": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9137,
+          0.9137,
+          0.9216
+        ],
+        "hex": "#e9e9eb"
+      },
+      "$description": "IAT: the fill of the two answer areas."
+    },
+    "on-answer": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "hex": "#000000"
+      },
+      "$description": "IAT: the words on the two answer areas. Not the accent: nothing on the instrument is decoration.",
+      "$extensions": {
+        "org.open-tests-project": {
+          "contrast": [
+            {
+              "on": "{instrument.answer}",
+              "atLeast": 7
+            }
+          ]
+        }
+      }
+    }
+  },
+  "mark": {
+    "$type": "color",
+    "$description": "The mark every project carries, from the organisation's picture: three bands, the project's own colour above, a white band, navy below. The band and the navy are the same for all.",
+    "ground": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0078,
+          0.0118,
+          0.1843
+        ],
+        "hex": "#02032f"
+      },
+      "$description": "The lower band: navy."
+    },
+    "band": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff"
+      },
+      "$description": "The band between the two."
+    }
+  },
+  "project": {
+    "$type": "color",
+    "$description": "One group a project: its colour in the mark, and the same hue for what can be pressed. The colours of the projects are one colour turned to other hues, so that they read as a family.",
+    "hub": {
+      "$description": "The project's own pages, which are about all of it.",
+      "mark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4078,
+            0.0667,
+            0.0353
+          ],
+          "hex": "#681109"
+        },
+        "$description": "The upper band of the mark."
+      },
+      "accent": {
+        "$description": "Buttons, links, the tint of controls, what is chosen. Never on the trial screen or the sheet.",
+        "light": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5608,
+              0.1922,
+              0.149
+            ],
+            "hex": "#8f3126"
+          },
+          "$description": "On a light screen.",
+          "$extensions": {
+            "org.open-tests-project": {
+              "contrast": [
+                {
+                  "on": "{interface.page.light}",
+                  "atLeast": 4.5
+                },
+                {
+                  "on": "{interface.raised.light}",
+                  "atLeast": 4.5
+                }
+              ]
+            }
+          }
+        },
+        "dark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9686,
+              0.6471,
+              0.5961
+            ],
+            "hex": "#f7a598"
+          },
+          "$description": "On a dark screen.",
+          "$extensions": {
+            "org.open-tests-project": {
+              "contrast": [
+                {
+                  "on": "{interface.page.dark}",
+                  "atLeast": 4.5
+                },
+                {
+                  "on": "{interface.raised.dark}",
+                  "atLeast": 4.5
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "iat": {
+      "$description": "The Implicit Association Test.",
+      "mark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.2471,
+            0.2902
+          ],
+          "hex": "#003f4a"
+        },
+        "$description": "The upper band of the mark."
+      },
+      "accent": {
+        "$description": "Buttons, links, the tint of controls, what is chosen. Never on the trial screen or the sheet.",
+        "light": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0118,
+              0.4392,
+              0.5176
+            ],
+            "hex": "#037084"
+          },
+          "$description": "On a light screen.",
+          "$extensions": {
+            "org.open-tests-project": {
+              "contrast": [
+                {
+                  "on": "{interface.page.light}",
+                  "atLeast": 4.5
+                },
+                {
+                  "on": "{interface.raised.light}",
+                  "atLeast": 4.5
+                }
+              ]
+            }
+          }
+        },
+        "dark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.302,
+              0.7725,
+              0.851
+            ],
+            "hex": "#4dc5d9"
+          },
+          "$description": "On a dark screen.",
+          "$extensions": {
+            "org.open-tests-project": {
+              "contrast": [
+                {
+                  "on": "{interface.page.dark}",
+                  "atLeast": 4.5
+                },
+                {
+                  "on": "{interface.raised.dark}",
+                  "atLeast": 4.5
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "trail-making": {
+      "$description": "The trail making test.",
+      "mark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2039,
+            0.1569,
+            0.4471
+          ],
+          "hex": "#342872"
+        },
+        "$description": "The upper band of the mark."
+      },
+      "accent": {
+        "$description": "Buttons, links, the tint of controls, what is chosen. Never on the trial screen or the sheet.",
+        "light": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3137,
+              0.2784,
+              0.6
+            ],
+            "hex": "#504799"
+          },
+          "$description": "On a light screen.",
+          "$extensions": {
+            "org.open-tests-project": {
+              "contrast": [
+                {
+                  "on": "{interface.page.light}",
+                  "atLeast": 4.5
+                },
+                {
+                  "on": "{interface.raised.light}",
+                  "atLeast": 4.5
+                }
+              ]
+            }
+          }
+        },
+        "dark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7176,
+              0.7098,
+              0.9882
+            ],
+            "hex": "#b7b5fc"
+          },
+          "$description": "On a dark screen.",
+          "$extensions": {
+            "org.open-tests-project": {
+              "contrast": [
+                {
+                  "on": "{interface.page.dark}",
+                  "atLeast": 4.5
+                },
+                {
+                  "on": "{interface.raised.dark}",
+                  "atLeast": 4.5
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "interface": {
+    "$type": "color",
+    "$description": "Everything around the instrument: start, instructions, result, settings, the editor, the web page. It follows the device, so every role has a light and a dark value. On iOS and Android the page, the text and the separators are the system's own; their values here are for the web.",
+    "on-accent": {
+      "$description": "Text on a button filled with a project's accent.",
+      "light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "On a light screen.",
+        "$extensions": {
+          "org.open-tests-project": {
+            "contrast": [
+              {
+                "on": "{project.hub.accent.light}",
+                "atLeast": 4.5
+              },
+              {
+                "on": "{project.iat.accent.light}",
+                "atLeast": 4.5
+              },
+              {
+                "on": "{project.trail-making.accent.light}",
+                "atLeast": 4.5
+              }
+            ]
+          }
+        }
+      },
+      "dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hex": "#000000"
+        },
+        "$description": "On a dark screen.",
+        "$extensions": {
+          "org.open-tests-project": {
+            "contrast": [
+              {
+                "on": "{project.hub.accent.dark}",
+                "atLeast": 4.5
+              },
+              {
+                "on": "{project.iat.accent.dark}",
+                "atLeast": 4.5
+              },
+              {
+                "on": "{project.trail-making.accent.dark}",
+                "atLeast": 4.5
+              }
+            ]
+          }
+        }
+      }
+    },
+    "page": {
+      "$description": "The background of a screen. A form's background on iOS is the system's grouped grey; this is the plain one.",
+      "light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "On a light screen."
+      },
+      "dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hex": "#000000"
+        },
+        "$description": "On a dark screen."
+      }
+    },
+    "grouped": {
+      "$description": "The background behind the cards of a form.",
+      "light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.949,
+            0.949,
+            0.9686
+          ],
+          "hex": "#f2f2f7"
+        },
+        "$description": "On a light screen."
+      },
+      "dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hex": "#000000"
+        },
+        "$description": "On a dark screen."
+      }
+    },
+    "raised": {
+      "$description": "A card or a row on the grouped background.",
+      "light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "On a light screen."
+      },
+      "dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1098,
+            0.1098,
+            0.1176
+          ],
+          "hex": "#1c1c1e"
+        },
+        "$description": "On a dark screen."
+      }
+    },
+    "text": {
+      "$description": "Text.",
+      "light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hex": "#000000"
+        },
+        "$description": "On a light screen.",
+        "$extensions": {
+          "org.open-tests-project": {
+            "contrast": [
+              {
+                "on": "{interface.page.light}",
+                "atLeast": 7
+              },
+              {
+                "on": "{interface.grouped.light}",
+                "atLeast": 7
+              }
+            ]
+          }
+        }
+      },
+      "dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "On a dark screen.",
+        "$extensions": {
+          "org.open-tests-project": {
+            "contrast": [
+              {
+                "on": "{interface.page.dark}",
+                "atLeast": 7
+              },
+              {
+                "on": "{interface.raised.dark}",
+                "atLeast": 7
+              }
+            ]
+          }
+        }
+      }
+    },
+    "text-secondary": {
+      "$description": "Captions, footers, hints: lighter than text, still readable.",
+      "light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3608,
+            0.3608,
+            0.3608
+          ],
+          "hex": "#5c5c5c"
+        },
+        "$description": "On a light screen.",
+        "$extensions": {
+          "org.open-tests-project": {
+            "contrast": [
+              {
+                "on": "{interface.page.light}",
+                "atLeast": 4.5
+              },
+              {
+                "on": "{interface.grouped.light}",
+                "atLeast": 4.5
+              }
+            ]
+          }
+        }
+      },
+      "dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7412,
+            0.7412,
+            0.7412
+          ],
+          "hex": "#bdbdbd"
+        },
+        "$description": "On a dark screen.",
+        "$extensions": {
+          "org.open-tests-project": {
+            "contrast": [
+              {
+                "on": "{interface.page.dark}",
+                "atLeast": 4.5
+              },
+              {
+                "on": "{interface.raised.dark}",
+                "atLeast": 4.5
+              }
+            ]
+          }
+        }
+      }
+    },
+    "border": {
+      "$description": "Separators and the edges of fields.",
+      "light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7765,
+            0.7765,
+            0.7843
+          ],
+          "hex": "#c6c6c8"
+        },
+        "$description": "On a light screen."
+      },
+      "dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2196,
+            0.2196,
+            0.2275
+          ],
+          "hex": "#38383a"
+        },
+        "$description": "On a dark screen."
+      }
+    },
+    "warning": {
+      "$description": "The sign beside something still to put right. Always with a sentence.",
+      "light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.702,
+            0.3294,
+            0.0
+          ],
+          "hex": "#b35400"
+        },
+        "$description": "On a light screen.",
+        "$extensions": {
+          "org.open-tests-project": {
+            "contrast": [
+              {
+                "on": "{interface.raised.light}",
+                "atLeast": 4.5
+              }
+            ]
+          }
+        }
+      },
+      "dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            0.6235,
+            0.0392
+          ],
+          "hex": "#ff9f0a"
+        },
+        "$description": "On a dark screen.",
+        "$extensions": {
+          "org.open-tests-project": {
+            "contrast": [
+              {
+                "on": "{interface.raised.dark}",
+                "atLeast": 4.5
+              }
+            ]
+          }
+        }
+      }
+    },
+    "positive": {
+      "$description": "The sign that nothing is left to put right. Always with a sentence.",
+      "light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.502,
+            0.1804
+          ],
+          "hex": "#00802e"
+        },
+        "$description": "On a light screen.",
+        "$extensions": {
+          "org.open-tests-project": {
+            "contrast": [
+              {
+                "on": "{interface.raised.light}",
+                "atLeast": 4.5
+              }
+            ]
+          }
+        }
+      },
+      "dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.349,
+            0.851,
+            0.451
+          ],
+          "hex": "#59d973"
+        },
+        "$description": "On a dark screen.",
+        "$extensions": {
+          "org.open-tests-project": {
+            "contrast": [
+              {
+                "on": "{interface.raised.dark}",
+                "atLeast": 4.5
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "size": {
+    "$description": "Sizes of the instrument as the iOS apps have them today, before the system's text size and before the enlargement of a tablet.",
+    "stimulus-text": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "IAT: the stimulus word, medium weight. Grows with the system's text size."
+    },
+    "picture": {
+      "$type": "dimension",
+      "$value": {
+        "value": 220,
+        "unit": "px"
+      },
+      "$description": "IAT: the side of the square a picture is shown whole in."
+    },
+    "error-mark": {
+      "$type": "dimension",
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      },
+      "$description": "IAT: the cross of a mistake, bold."
+    },
+    "answer-area": {
+      "$type": "dimension",
+      "$value": {
+        "value": 110,
+        "unit": "px"
+      },
+      "$description": "IAT: the height of the two answer areas. Grows with the system's text size, up to 200."
+    },
+    "answer-label-max": {
+      "$type": "dimension",
+      "$value": {
+        "value": 34,
+        "unit": "px"
+      },
+      "$description": "IAT: the largest the label of an answer area gets."
+    },
+    "tablet-scale": {
+      "$type": "number",
+      "$value": 1.6,
+      "$description": "IAT: on a tablet the stimulus word, the picture and the error mark are this many times larger."
+    },
+    "circle-outline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Trail making: the outline of a circle."
+    },
+    "return-outline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 5,
+        "unit": "px"
+      },
+      "$description": "Trail making: the outline of the circle to come back to."
+    }
+  }
+}

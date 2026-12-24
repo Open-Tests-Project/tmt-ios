@@ -235,17 +235,11 @@ extension ShapeStyle where Self == Color {
     /// The text of a button filled with the app's colour: white on the dark
     /// teal of light mode, black on the light teal of dark mode, where
     /// white would have a contrast of 2:1.
-    static var onTint: Color {
-        Color(uiColor: UIColor { traits in traits.userInterfaceStyle == .dark ? .black : .white })
-    }
+    static var onTint: Color { .interface(.onAccent) }
 
     /// Like `.secondary`, but dark enough for a 4.5:1 contrast on the
     /// background in light and dark mode.
-    static var readableSecondary: Color {
-        Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark ? UIColor(white: 0.74, alpha: 1) : UIColor(white: 0.36, alpha: 1)
-        })
-    }
+    static var readableSecondary: Color { .interface(.textSecondary) }
 }
 
 #Preview("English") {

@@ -14,7 +14,7 @@ participants and is not in the App Store.
 |---|---|
 | `tmt/` | The app (SwiftUI): start screen, instructions, the sheet, result, settings, saved sessions and export |
 | [`TMTCore/`](TMTCore/README.md) | The test itself, without any screen: the test file format, the sheet generator, the engine that reads taps and drawn lines, and the session record with its CSV and JSON export |
-| `OpenTestsKit/` | What every Open-Tests app needs: a seeded random generator, timestamps, CSV writing, and the archive of saved sessions |
+| `OpenTestsKit/` | What every Open-Tests app needs: a seeded random generator, timestamps, CSV writing, the archive of saved sessions, and the project's colours and sizes (`DesignTokens`) |
 | `Features/`, `tmtUITests/` | What the app does, written as Gherkin scenarios, and the steps that run them on a simulator |
 | `tmtTests/` | Unit tests of the app's own logic |
 | `scripts/reference_layout.py` | A second, independent implementation of the sheet generator, which produces the test vectors the Swift one must match |
@@ -103,8 +103,14 @@ project's shared repository (`open-tests-spec`): the description of the test
 ([`TMTCore/SPEC.md`](TMTCore/SPEC.md)), the two test files, the layout
 vectors, the files a test must refuse or accept, 42 sheets with scripted
 touches and what each touch gives, four saved sessions with
-the two tables they must give, the three reference scripts, and the scenarios `Forms`, `Research`,
-`Session` and `StartAndInfo` in `Features/`. This repository holds copies,
+the two tables they must give, the three reference scripts, the scenarios `Forms`, `Research`,
+`Session` and `StartAndInfo` in `Features/`, and the design tokens: the
+colours of the sheet and of the screens around it and the widths of the
+circles' outlines, each named by its role
+(`OpenTestsKit/Sources/OpenTestsKit/Design/open-tests.tokens.json`).
+`DesignTokens` reads them and `tmt/App/Design.swift` gives them to the
+screens, which write no colour of their own; the accent is in the asset
+catalogue, where the system needs it, and a test holds it to the tokens. This repository holds copies,
 taken from one commit; [`shared.json`](shared.json) records the commit, each
 file and its SHA-256. **Do not edit those files here.** Change them in the
 shared repository, commit there, then:

@@ -1,11 +1,11 @@
 {
   "repository": "open-tests-spec",
-  "commit": "149ebc395d4c5953f1d9756d612df7ce6931c01c",
+  "commit": "da8543797f85a7454a1933e3d0c1d7782e116b2c",
   "files": [
     {
       "from": "trail-making/spec.md",
       "to": "TMTCore/SPEC.md",
-      "sha256": "23af06becefe41942d5d87a2cbbc899d8c79345f6c5a05b4713488b90cde2ad4"
+      "sha256": "0ed2fbdd7d7b5197ddae8d350eeec6bdea944641804f5aeb7af85f678919ff81"
     },
     {
       "from": "trail-making/definitions/trail-making.json",
@@ -86,6 +86,11 @@
       "from": "scripts/shared_files.py",
       "to": "scripts/shared_files.py",
       "sha256": "15c5caec3f99a47cc3babf404d399125571ca8781d8929364bab8160d0f4a7a1"
+    },
+    {
+      "from": "design/open-tests.tokens.json",
+      "to": "OpenTestsKit/Sources/OpenTestsKit/Design/open-tests.tokens.json",
+      "sha256": "72c139f6f21ed47337524d3375da2456c4d598e87f66e76d46197f2c6b010743"
     }
   ]
 }

@@ -285,9 +285,9 @@ final class SheetSurface: UIView {
         let radius = sheet.radius * scale
 
         let paper = UIBezierPath(roundedRect: sheetRect, cornerRadius: 12)
-        UIColor.systemBackground.setFill()
+        Design.instrument(.page).setFill()
         paper.fill()
-        UIColor.separator.setStroke()
+        Design.instrument(.outline).setStroke()
         paper.lineWidth = 1
         paper.stroke()
 
@@ -315,7 +315,7 @@ final class SheetSurface: UIView {
         }
         context.saveGState()
         paper.addClip()
-        tintColor.withAlphaComponent(0.75).setStroke()
+        Design.instrument(.line).setStroke()
         line.stroke()
         context.restoreGState()
 
@@ -326,23 +326,23 @@ final class SheetSurface: UIView {
             let circle = UIBezierPath(arcCenter: centre, radius: radius - 1, startAngle: 0, endAngle: .pi * 2, clockwise: true)
             let isMistake = index == mistakeIndex
             let isReached = index < run.nextIndex
-            var textColour = UIColor.label
+            var textColour = Design.instrument(.ink)
             if isMistake {
-                UIColor.systemRed.setFill()
-                textColour = .white
+                Design.instrument(.error).setFill()
+                textColour = Design.instrument(.onError)
             } else if isReached, marksReached {
-                Self.reachedFill.setFill()
+                Design.instrument(.reached).setFill()
             } else {
-                UIColor.systemBackground.setFill()
+                Design.instrument(.page).setFill()
             }
             circle.fill()
             // The circle to come back to stands out.
             if run.needsReturn, index == run.nextIndex - 1 {
-                tintColor.setStroke()
-                circle.lineWidth = 5
+                Design.instrument(.return).setStroke()
+                circle.lineWidth = Design.size(.returnOutline)
             } else {
-                UIColor.label.setStroke()
-                circle.lineWidth = 2
+                Design.instrument(.ink).setStroke()
+                circle.lineWidth = Design.size(.circleOutline)
             }
             circle.stroke()
 
@@ -359,9 +359,9 @@ final class SheetSurface: UIView {
             let badgeRadius = max(9, radius * 0.4)
             let middle = CGPoint(x: centre.x + radius * 0.72, y: centre.y - radius * 0.72)
             let badge = UIBezierPath(arcCenter: middle, radius: badgeRadius, startAngle: 0, endAngle: .pi * 2, clockwise: true)
-            UIColor.systemBackground.setFill()
+            Design.instrument(.page).setFill()
             badge.fill()
-            UIColor.systemRed.setStroke()
+            Design.instrument(.error).setStroke()
             badge.lineWidth = 2
             badge.stroke()
             let arm = badgeRadius * 0.42
@@ -387,13 +387,6 @@ final class SheetSurface: UIView {
             ]],
         ])
         return UIFont(descriptor: descriptor, size: font.pointSize)
-    }
-
-    /// Light enough, in both appearances, for the label to stay readable on it.
-    static let reachedFill = UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.10, green: 0.32, blue: 0.22, alpha: 1)
-            : UIColor(red: 0.78, green: 0.93, blue: 0.84, alpha: 1)
     }
 
     // MARK: Accessibility

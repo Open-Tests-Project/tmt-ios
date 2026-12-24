@@ -73,8 +73,8 @@ struct DemoView: View {
         }
         .frame(maxWidth: 420)
         .frame(height: 170)
-        .background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(uiColor: .separator)))
+        .background(.instrument(.page), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.instrument(.outline)))
         .accessibilityElement()
         .accessibilityLabel(description)
         .accessibilityAddTraits(.isImage)
@@ -99,17 +99,17 @@ struct DemoView: View {
             for centre in centres.prefix(frame.reached).dropFirst() { line.addLine(to: centre) }
             if input == .draw, frame.reached < centres.count { line.addLine(to: finger) }
         }
-        context.stroke(line, with: .color(.accentColor.opacity(0.75)),
+        context.stroke(line, with: .color(.instrument(.line)),
                        style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
 
         for (index, centre) in centres.enumerated() {
             let circle = Path(ellipseIn: CGRect(x: centre.x - radius, y: centre.y - radius,
                                                 width: radius * 2, height: radius * 2))
-            let fill = index < frame.reached ? Color(uiColor: SheetSurface.reachedFill) : Color(uiColor: .systemBackground)
+            let fill: Color = index < frame.reached ? .instrument(.reached) : .instrument(.page)
             context.fill(circle, with: .color(fill))
-            context.stroke(circle, with: .color(.primary), lineWidth: 2)
+            context.stroke(circle, with: .color(.instrument(.ink)), lineWidth: Design.size(.circleOutline))
             context.draw(Text(labels[index]).font(.system(size: radius * 0.95, weight: .semibold))
-                .foregroundStyle(Color.primary), at: centre)
+                .foregroundStyle(.instrument(.ink)), at: centre)
         }
 
         // The finger: a grey disc where it touches, light enough for the
@@ -118,8 +118,8 @@ struct DemoView: View {
         let tip = Path(ellipseIn: CGRect(x: finger.x - radius * 0.6, y: finger.y - radius * 0.6,
                                          width: radius * 1.2, height: radius * 1.2))
         if frame.fingerDown {
-            context.fill(tip, with: .color(.primary.opacity(0.22)))
+            context.fill(tip, with: .color(.instrument(.ink).opacity(0.22)))
         }
-        context.stroke(tip, with: .color(.primary.opacity(0.4)), lineWidth: 2)
+        context.stroke(tip, with: .color(.instrument(.ink).opacity(0.4)), lineWidth: 2)
     }
 }

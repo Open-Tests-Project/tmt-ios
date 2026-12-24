@@ -11,6 +11,7 @@ import Foundation
 import OpenTestsKit
 import Testing
 import TMTCore
+import UIKit
 @testable import tmt
 
 @MainActor
@@ -543,5 +544,40 @@ private func freshDefaults() -> UserDefaults {
 
     private func session(settings: TrailSessionRecord.Settings) throws -> SessionModel {
         try tmtTests.session(settings: settings)
+    }
+}
+
+/// The app's colours are those of the shared design tokens.
+@MainActor
+@Suite("Design tokens")
+struct DesignTests {
+    private func parts(_ colour: UIColor, dark: Bool) -> [CGFloat] {
+        let resolved = colour.resolvedColor(with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light))
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return [red, green, blue, alpha]
+    }
+
+    /// The accent is a colour of the asset catalogue, where the system looks
+    /// for it; it has to be the one the tokens name for trail making.
+    @Test(arguments: [false, true])
+    func theAccentOfTheCatalogueIsTheTokens(dark: Bool) throws {
+        let catalogue = try #require(UIColor(named: "AccentColor"))
+        // The catalogue writes three decimals; half an eighth bit is the room.
+        for (found, wanted) in zip(parts(catalogue, dark: dark), parts(Design.accent, dark: dark)) {
+            #expect(abs(found - wanted) < 0.002)
+        }
+    }
+
+    @Test func aColourOfTheSheetIsTheSameOnADarkDevice() {
+        let line = Design.instrument(.line)
+        #expect(parts(line, dark: false) == parts(line, dark: true))
+        // What is not opaque in the tokens is not opaque on the sheet.
+        #expect(parts(line, dark: false)[3] == CGFloat(DesignTokens.bundled.colour(.line).alpha))
+    }
+
+    @Test func aColourAroundTheSheetFollowsTheDevice() {
+        let text = Design.interface(.textSecondary)
+        #expect(parts(text, dark: false) != parts(text, dark: true))
     }
 }
