@@ -446,6 +446,8 @@ struct SheetView: UIViewRepresentable {
             circleName: { [strings] in AppStrings.fill(strings.circle, ["label": $0]) },
             reachedWord: strings.reached)
         surface.wrongCircleWord = strings.wrongCircle
+        // The sheet is white on every device (see SessionView).
+        surface.overrideUserInterfaceStyle = .light
         surface.onLayout = { [session] width in session.sheetWidthPoints = width }
         surface.onUpdate = { [session] run in session.update(run) }
         surface.onPencil = { [session] in session.pencilSeen = true }

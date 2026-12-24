@@ -16,6 +16,7 @@ struct SessionView: View {
     let onClose: () -> Void
     @State private var confirmsStop = false
     @State private var record: TrailSessionRecord?
+    @Environment(\.colorScheme) private var deviceScheme
 
     var body: some View {
         let strings = AppStrings.for(session.language)
@@ -40,6 +41,13 @@ struct SessionView: View {
                 ResultView(session: session, record: record, strings: strings, onClose: onClose)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemBackground))
+        // From the first instructions to the last sheet the screen is light on
+        // every device, whatever its setting, so that every participant sees the
+        // same sheet: dark circles on white, like the paper. The result follows
+        // the device again.
+        .environment(\.colorScheme, session.step == .finished ? deviceScheme : .light)
         .onChange(of: session.step) { _, step in
             guard step == .finished else { return }
             if session.hasData {

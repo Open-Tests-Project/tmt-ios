@@ -54,6 +54,10 @@ What it does differently from a paper sheet, and from the Android app:
 - **The clock starts when the participant is looking**: three seconds are
   counted down between the instructions and each sheet (a study can turn this
   off). The time runs from the sheet's appearance.
+- **The same sheet for everyone**: from the first instructions to the last
+  sheet the screen is light on every device, whatever its appearance setting:
+  dark circles on white, like the paper. The result and the rest of the app
+  follow the device.
 - **A sheet that is given up ends as "not completed"**: after five minutes,
   with the number of circles reached and no time, never with the limit
   written in place of a time.
