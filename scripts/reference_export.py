@@ -33,6 +33,7 @@ SESSION_COLUMNS = [
     "sheet_width_pt", "sheet_height_pt", "circle_diameter_pt",
     "sheet_width_mm", "sheet_height_mm", "circle_diameter_mm", "density_basis",
     "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
+    "window_width", "window_height", "text_scale",
     "test_file_sha256",
 ]
 
@@ -124,6 +125,8 @@ def session_rows(records):
             number(display.get("circleDiameterMm"), 1), display.get("densityBasis") or "",
             environment["deviceModel"], environment["system"], environment["systemVersion"],
             number(environment.get("displayHz"), 0), environment["appVersion"], environment["appBuild"],
+            number(environment.get("windowWidth"), 1), number(environment.get("windowHeight"), 1),
+            number(environment.get("textScale"), 2),
             test.get("fileSHA256") or "",
         ]
         rows.append(row)

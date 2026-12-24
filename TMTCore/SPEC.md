@@ -257,6 +257,18 @@ iPhones or iPads (`device-type`), which a new kind of device may not have. The
 device model is saved, so the figure can be checked. Without a density the
 millimetres are left empty.
 
+The `environment` of a session can also say how large the app's window was
+and how large the text: `windowWidth` and `windowHeight`, the size of the
+window when the session started, in points on iOS and in dp on Android (a
+size of the layout, not millimetres, and not always the whole screen), both
+or neither; and `textScale`, the system's text size setting at that moment,
+as the factor it applies to ordinary body text, 1 when the setting was not
+touched, to two decimals. A system may scale larger text by less. The
+setting is about the texts around the sheet; the size the sheet and a circle
+had on the screen is saved apart, as said above. A session saved before the
+apps wrote these three does not have them, and its columns in the table are
+empty.
+
 The result of a sheet:
 
 | Field | Meaning |
@@ -332,6 +344,8 @@ How the files are written:
 | `device_model`, `system`, `system_version` | Where the session ran | as saved |
 | `display_hz` | The refresh rate the frames ran at, when known | 0 decimals |
 | `app_version`, `app_build` | | as saved |
+| `window_width`, `window_height` | The size of the app's window when the session started, when the session has it | 1 decimal |
+| `text_scale` | The system's text size setting, when the session has it | 2 decimals |
 | `test_file_sha256` | SHA-256 of the test file, when the test was loaded from one | as saved |
 
 **targets**: one row per circle of every sheet, practice sheets included, in

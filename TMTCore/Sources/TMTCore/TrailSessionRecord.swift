@@ -294,6 +294,7 @@ extension TrailSessionRecord {
         "sheet_width_pt", "sheet_height_pt", "circle_diameter_pt",
         "sheet_width_mm", "sheet_height_mm", "circle_diameter_mm", "density_basis",
         "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
+        "window_width", "window_height", "text_scale",
         "test_file_sha256",
     ]
 
@@ -354,6 +355,8 @@ extension TrailSessionRecord {
                 record.display.densityBasis?.rawValue ?? "",
                 environment.deviceModel, environment.system, environment.systemVersion,
                 CSV.number(environment.displayHz, decimals: 0), environment.appVersion, environment.appBuild,
+                CSV.number(environment.windowWidth, decimals: 1), CSV.number(environment.windowHeight, decimals: 1),
+                CSV.number(environment.textScale, decimals: 2),
                 record.test.fileSHA256 ?? "",
             ]
             rows.append(row)

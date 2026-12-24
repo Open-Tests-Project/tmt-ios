@@ -159,6 +159,29 @@ private func freshDefaults() -> UserDefaults {
         #expect(again.recordsHand && again.asksForHand)
     }
 
+    @Test func aRecordSaysHowLargeTheWindowAndTheTextWereAtTheStart() throws {
+        let (research, _, _) = freshResearch()
+        let session = try tmtTests.session(settings: research.settingsForNextSession())
+        // The tests run inside the app, which has a window.
+        let window = try #require(session.windowSize)
+        #expect(window.width > 300 && window.height > 300)
+        #expect(session.textScale > 0.5 && session.textScale < 4)
+        #expect(session.textScale == (session.textScale * 100).rounded() / 100)
+
+        let record = session.record(environment: environment)
+        #expect(record.environment.windowWidth == Double(window.width))
+        #expect(record.environment.windowHeight == Double(window.height))
+        #expect(record.environment.textScale == session.textScale)
+
+        // An environment that already says them is kept as it is.
+        var said = environment
+        said.windowWidth = 402
+        said.windowHeight = 874
+        said.textScale = 1.35
+        let kept = session.record(environment: said).environment
+        #expect(kept.windowWidth == 402 && kept.windowHeight == 874 && kept.textScale == 1.35)
+    }
+
     @Test func asksForTheHandOnlyInResearchModeAndWhenTheStudyDoes() throws {
         let (research, _, _) = freshResearch()
         #expect(!research.recordsHand && !research.asksForHand)

@@ -16,6 +16,22 @@ extension RunEnvironment {
     /// How touches are timestamped.
     static let responseClock = "UITouch.timestamp of every touch sample, coalesced samples included (same time base as the onset)"
 
+    /// The size of the app's window now, in points.
+    @MainActor
+    static var currentWindowSize: CGSize? {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        return (windows.first(where: \.isKeyWindow) ?? windows.first)?.bounds.size
+    }
+
+    /// The system's text size setting, as the factor it applies to body text:
+    /// 1 when untouched (body text of 17 points), to two decimals.
+    @MainActor
+    static var currentTextScale: Double {
+        let size = UIFont.preferredFont(forTextStyle: .body, compatibleWith: UITraitCollection(
+            preferredContentSizeCategory: UIApplication.shared.preferredContentSizeCategory)).pointSize
+        return (Double(size) / 17 * 100).rounded() / 100
+    }
+
     @MainActor
     static var current: RunEnvironment {
         let info = Bundle.main.infoDictionary ?? [:]

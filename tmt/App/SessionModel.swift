@@ -40,6 +40,9 @@ final class SessionModel {
     let settings: TrailSessionRecord.Settings
     let plan: TrailPlan
     let startedAt = Date()
+    /// The size of the app's window and the text size setting when the session started.
+    let windowSize = RunEnvironment.currentWindowSize
+    let textScale = RunEnvironment.currentTextScale
 
     private(set) var step: Step = .instructions(0)
     private(set) var runs: [TrailRun] = []
@@ -206,7 +209,14 @@ final class SessionModel {
     /// - Parameter density: the screen's points per inch, when known, for the
     ///   sizes in millimetres.
     func record(environment: RunEnvironment, density: ScreenDensity? = nil) -> TrailSessionRecord {
-        TrailSessionRecord(
+        var environment = environment
+        // What the participant saw is what was there at the start, not at the end.
+        if environment.windowWidth == nil, environment.windowHeight == nil, let windowSize {
+            environment.windowWidth = Double(windowSize.width)
+            environment.windowHeight = Double(windowSize.height)
+        }
+        if environment.textScale == nil { environment.textScale = textScale }
+        return TrailSessionRecord(
             runs: runs, participant: participant.trimmingCharacters(in: .whitespacesAndNewlines),
             startedAt: startedAt, finishedAt: finishedAt ?? Date(),
             test: .init(id: definition.id, version: definition.version, name: definition.displayName(in: language),

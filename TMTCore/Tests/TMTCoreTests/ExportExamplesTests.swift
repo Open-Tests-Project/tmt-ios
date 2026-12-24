@@ -72,7 +72,8 @@ private func tappedOnATablet() throws -> TrailSessionRecord {
         display: .init(sheetWidthPoints: 700, circleDiameter: 0.1, aspectRatio: 0.75, pointsPerInch: 132,
                        densityBasis: .deviceType),
         environment: .init(app: "tmt", appVersion: "1.0", appBuild: "1", deviceModel: "iPad16,3", system: "iPadOS",
-                           systemVersion: "27.0", displayHz: 120, onsetClock: "frame", responseClock: "touch"),
+                           systemVersion: "27.0", displayHz: 120, onsetClock: "frame", responseClock: "touch",
+                           windowWidth: 834, windowHeight: 1210, textScale: 1),
         id: UUID(uuidString: "00000000-0000-4000-8000-000000000001")!, handUsed: .left, writingHand: .right)
 }
 
@@ -194,7 +195,8 @@ private func aTestInAnotherAlphabet() throws -> TrailSessionRecord {
         display: .init(sheetWidthPoints: 370, circleDiameter: 0.19, aspectRatio: 0.55, pointsPerInch: 153.33,
                        densityBasis: .deviceType),
         environment: .init(app: "tmt", appVersion: "1.0", appBuild: "1", deviceModel: "iPhone17,3", system: "iOS",
-                           systemVersion: "27.0", displayHz: 120, onsetClock: "frame", responseClock: "touch"),
+                           systemVersion: "27.0", displayHz: 120, onsetClock: "frame", responseClock: "touch",
+                           windowWidth: 402, windowHeight: 874, textScale: 1.35),
         id: UUID(uuidString: "00000000-0000-4000-8000-000000000004")!)
 }
 

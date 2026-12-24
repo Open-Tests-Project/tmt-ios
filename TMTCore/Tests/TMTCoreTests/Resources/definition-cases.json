@@ -80,6 +80,26 @@
    ]
   },
   {
+   "name": "The format as a number",
+   "text": "{\"format\":5,\"formatVersion\":1}",
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "unreadable"
+    }
+   ]
+  },
+  {
+   "name": "The version of the format as text",
+   "text": "{\"format\":\"open-tests/trail-definition\",\"formatVersion\":\"1\"}",
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "unreadable"
+    }
+   ]
+  },
+  {
    "name": "An id made of spaces",
    "base": "trail-making",
    "changes": [
@@ -543,6 +563,34 @@
    ]
   },
   {
+   "name": "A band for the trail's length that the first sheet meets and the second does not: 5 circles and a trail from 4 to 4.2 sheet widths",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/0/targets",
+     "to": 5
+    },
+    {
+     "set": "/parts/0/practiceTargets",
+     "to": 0
+    },
+    {
+     "set": "/parts/0/trailLength",
+     "to": {
+      "from": 4,
+      "to": 4.2
+     }
+    }
+   ],
+   "schema": "accepts",
+   "problems": [
+    {
+     "code": "trailLengthCannotBeMet",
+     "part": "A"
+    }
+   ]
+  },
+  {
    "name": "A margin around the due circle that is too wide",
    "base": "trail-making",
    "changes": [
@@ -581,6 +629,23 @@
     {
      "set": "/parts/1/timeLimitSeconds",
      "to": 0
+    }
+   ],
+   "schema": "refuses",
+   "problems": [
+    {
+     "code": "timeLimitOutOfRange",
+     "part": "B"
+    }
+   ]
+  },
+  {
+   "name": "A time limit of half a second",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/1/timeLimitSeconds",
+     "to": 0.5
     }
    ],
    "schema": "refuses",
@@ -655,6 +720,18 @@
     },
     {
      "remove": "/parts/0/timeLimitSeconds"
+    }
+   ],
+   "schema": "accepts",
+   "problems": []
+  },
+  {
+   "name": "A time limit of 1 second, the shortest",
+   "base": "trail-making",
+   "changes": [
+    {
+     "set": "/parts/1/timeLimitSeconds",
+     "to": 1
     }
    ],
    "schema": "accepts",

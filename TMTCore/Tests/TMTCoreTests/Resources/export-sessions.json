@@ -19,7 +19,10 @@
       "onsetClock" : "frame",
       "responseClock" : "touch",
       "system" : "iPadOS",
-      "systemVersion" : "27.0"
+      "systemVersion" : "27.0",
+      "textScale" : 1,
+      "windowHeight" : 1210,
+      "windowWidth" : 834
     },
     "finishedAt" : "2027-01-15T08:04:25.650Z",
     "format" : "open-tests/trail-session",
@@ -2770,7 +2773,10 @@
       "onsetClock" : "frame",
       "responseClock" : "touch",
       "system" : "iOS",
-      "systemVersion" : "27.0"
+      "systemVersion" : "27.0",
+      "textScale" : 1.35,
+      "windowHeight" : 874,
+      "windowWidth" : 402
     },
     "finishedAt" : "2027-01-16T10:07:00.049Z",
     "format" : "open-tests/trail-session",
