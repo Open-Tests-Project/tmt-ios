@@ -113,6 +113,23 @@ private func freshDefaults() -> UserDefaults {
         #expect(AppStrings.italian.seconds(9450, language: "it") == "9,5 s")
     }
 
+    /// The end of the info page: where the code is, where to report a problem,
+    /// an address for who does not use GitHub, and the project.
+    @Test func theInfoPageEndsWithItsLinks() {
+        let repository = "https://github.com/Open-Tests-Project/tmt-ios"
+        for strings in [AppStrings.english, AppStrings.italian] {
+            func links(_ text: String) -> [String] {
+                AttributedString(appText: text).runs.compactMap { $0.link?.absoluteString }
+            }
+            #expect(links(strings.openSource) == [repository])
+            #expect(links(strings.reportProblem) == ["\(repository)/issues", "\(repository)/pulls"])
+            #expect(links(strings.contact) == ["mailto:zsimolabs@gmail.com"])
+            #expect(links(strings.partOfProject) == ["https://github.com/Open-Tests-Project"])
+            // The address itself is what is read, not a word that hides it.
+            #expect(String(AttributedString(appText: strings.contact).characters).contains("zsimolabs@gmail.com"))
+        }
+    }
+
     @Test func theAppTextsFillTheirPlaceholders() {
         for strings in [AppStrings.english, AppStrings.italian] {
             #expect(AppStrings.fill(strings.goBack, ["label": "7"]).contains("7"))

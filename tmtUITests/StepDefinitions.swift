@@ -197,6 +197,10 @@ extension Cucumber: @retroactive StepImplementation {
             XCTAssertTrue(any("infoPage").waitForExistence(timeout: 10))
         }
 
+        When("I scroll to the end of the info page") { _, _ in
+            XCTAssertTrue(reveal(any("appVersion")), "the end of the info page was not reached")
+        }
+
         When("I open the licence") { _, _ in
             let button = app.buttons["licence"].firstMatch
             XCTAssertTrue(reveal(button))
@@ -510,6 +514,18 @@ extension Cucumber: @retroactive StepImplementation {
             XCTAssertTrue(found.waitForExistence(timeout: 10), "info page does not contain: \(text)")
         }
 
+        // The line that says whose app this is: just above the app's version.
+        Then("the info page ends with the line {string} above the app's version") { match, _ in
+            let text = try match.first(\.string)
+            let line = any("partOfProject")
+            XCTAssertTrue(line.waitForExistence(timeout: 10), "no line of the project on the info page")
+            XCTAssertEqual(line.label, text)
+            let version = any("appVersion")
+            XCTAssertTrue(version.exists, "no version on the info page")
+            XCTAssertLessThanOrEqual(line.frame.maxY, version.frame.minY, "the line is not above the version")
+            XCTAssertLessThan(version.frame.minY - line.frame.maxY, 40, "something stands between the line and the version")
+        }
+
         Then("I see an alert titled {string}") { match, _ in
             XCTAssertTrue(app.alerts[try match.first(\.string)].waitForExistence(timeout: 5))
         }
@@ -603,6 +619,11 @@ extension Cucumber: @retroactive StepImplementation {
                 if let element = issue.element,
                    issue.auditType == .contrast || issue.auditType == .textClipped,
                    !screen.contains(element.frame) { return true }
+                // The same for a text of the info page that has scrolled under the
+                // bar at the top, which blurs it.
+                if let element = issue.element, issue.auditType == .contrast, any("infoPage").exists,
+                   element.frame.minY < app.navigationBars.firstMatch.frame.maxY,
+                   element.elementType == .staticText { return true }
                 // The last line above the lower edge fades out, and the audit reports
                 // its contrast without naming an element. This also hides a real
                 // contrast problem that comes without an element: the colours were

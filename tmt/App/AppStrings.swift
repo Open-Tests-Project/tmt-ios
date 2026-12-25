@@ -52,8 +52,13 @@ struct AppStrings {
     var about: [String]
     var howItWorksTitle: String
     var howItWorks: [String]
+    /// The end of the page, the same in every app of the project. These four
+    /// texts hold links, written in Markdown.
     var openSource: String
-    var sourceCode: String
+    var reportProblem: String
+    /// For someone who does not use GitHub.
+    var contact: String
+    var partOfProject: String
     var licence: String
 
     var participantCode: String
@@ -138,7 +143,6 @@ struct AppStrings {
     let licenceAlertTitle = "MIT License"
     let licenceAlertMessage = "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
     let ok = "OK"
-    static let sourceURL = URL(string: "https://github.com/Open-Tests-Project/tmt-ios")!
 
     /// Fills the `{name}` placeholders of `template`.
     static func fill(_ template: String, _ values: [String: String]) -> String {
@@ -209,8 +213,10 @@ struct AppStrings {
             "The sheets differ, but their trails are of nearly the same length, which is what most changes the time a sheet takes.",
             "A phone gives a short form with 13 larger circles; an iPad the test with 25. They are two tests: a time on one says nothing about the other.",
         ],
-        openSource: "Free and open source",
-        sourceCode: "Source code on GitHub",
+        openSource: "This app is free and open-source software, released under the MIT License. Source code: [github.com/Open-Tests-Project/tmt-ios](https://github.com/Open-Tests-Project/tmt-ios).",
+        reportProblem: "To report a bug or suggest an improvement, [open an issue](https://github.com/Open-Tests-Project/tmt-ios/issues) or [a pull request](https://github.com/Open-Tests-Project/tmt-ios/pulls) on GitHub.",
+        contact: "If you do not use GitHub, write to [zsimolabs@gmail.com](mailto:zsimolabs@gmail.com).",
+        partOfProject: "Part of the [Open Tests Project](https://github.com/Open-Tests-Project)",
         licence: "Licence",
         participantCode: "Participant code",
         participantCodePrompt: "Code",
@@ -322,8 +328,10 @@ struct AppStrings {
             "I fogli sono diversi tra loro, ma i percorsi hanno quasi la stessa lunghezza, che è ciò che più cambia il tempo richiesto da un foglio.",
             "Un telefono propone una forma breve con 13 cerchi più grandi; un iPad il test con 25. Sono due test diversi: un tempo ottenuto con l'uno non dice nulla sull'altro.",
         ],
-        openSource: "Gratuita e open source",
-        sourceCode: "Codice sorgente su GitHub",
+        openSource: "Questa app è software libero e open source, rilasciato con licenza MIT. Codice sorgente: [github.com/Open-Tests-Project/tmt-ios](https://github.com/Open-Tests-Project/tmt-ios).",
+        reportProblem: "Per segnalare un problema o suggerire un miglioramento, [apri una segnalazione](https://github.com/Open-Tests-Project/tmt-ios/issues) o [una pull request](https://github.com/Open-Tests-Project/tmt-ios/pulls) su GitHub.",
+        contact: "Se non usi GitHub, scrivi a [zsimolabs@gmail.com](mailto:zsimolabs@gmail.com).",
+        partOfProject: "Parte dell'[Open Tests Project](https://github.com/Open-Tests-Project)",
         licence: "Licenza",
         participantCode: "Codice del partecipante",
         participantCodePrompt: "Codice",

@@ -11,6 +11,8 @@ Feature: Pictures of every screen
     Then I keep a picture named "01-start"
     When I open the info page
     Then I keep a picture named "02-info"
+    When I scroll to the end of the info page
+    Then I keep a picture named "02-info-end"
     When I go back
     And I open the settings
     And I turn on research mode

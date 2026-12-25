@@ -13,6 +13,8 @@ Feature: Accessibility
     Then the screen passes the accessibility audit
     When I open the info page
     Then the screen passes the accessibility audit
+    When I scroll to the end of the info page
+    Then the screen passes the accessibility audit
     When I go back
     And I open the settings
     And I turn on research mode

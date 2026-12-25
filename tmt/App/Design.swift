@@ -35,6 +35,12 @@ enum Design {
         return UIColor { $0.userInterfaceStyle == .dark ? dark : light }
     }
 
+    /// The three bands of the project's picture, from the top: the project's
+    /// maroon, the white band and the navy. The same on every device.
+    static let projectMark: (top: UIColor, band: UIColor, ground: UIColor) =
+        (UIColor(tokens.mark(of: .hub)), UIColor(tokens.colour(DesignTokens.Mark.band)),
+         UIColor(tokens.colour(DesignTokens.Mark.ground)))
+
     /// A size of the sheet in points.
     static func size(_ role: DesignTokens.Size) -> CGFloat {
         tokens.size(role)
