@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: >-
+  If you use this app in research, please cite it with the version you used,
+  together with the source of the method (see the references).
+type: software
+title: "Trail Making Test - Open Tests, for iOS"
+abstract: >-
+  A free and open-source trail-making test for iPhone and iPad, for research.
+  Its sheets are generated from a seed that is saved with the session, with
+  trails of nearly the same length. A research mode saves every session on the
+  device, with the time of every circle, every mistake and the line that was
+  drawn, and exports the sessions as one zip of CSV and JSON files. The app
+  sends no data anywhere. There are no norms.
+authors:
+  - family-names: Sacchi
+    given-names: Simone
+  - name: "Open-Tests-Project contributors"
+version: "1.0"
+license: MIT
+repository-code: "https://github.com/Open-Tests-Project/tmt-ios"
+url: "https://open-tests-project.github.io/tmt-ios/researchers.html"
+keywords:
+  - Trail Making Test
+  - TMT
+  - trail making
+  - neuropsychology
+  - psychology
+  - research software
+  - iOS
+references:
+  - type: manual
+    title: "Army Individual Test Battery: Manual of directions and scoring"
+    authors:
+      - name: "War Department, Adjutant General's Office"
+    year: 1944
+  - type: article
+    title: "Validity of the Trail Making Test as an indicator of organic brain damage"
+    authors:
+      - family-names: Reitan
+        given-names: Ralph M.
+    journal: "Perceptual and Motor Skills"
+    volume: 8
+    issue: 3
+    start: 271
+    end: 276
+    year: 1958
+    doi: 10.2466/pms.1958.8.3.271

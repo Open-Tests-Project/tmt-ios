@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trail Making Test - Open Tests – For researchers</title>
+<meta name="description" content="What the trail-making app for iPhone and iPad records, how its sheets are made, how times and mistakes are counted, what has been verified and what has not, and how to cite it.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <img src="icon.png" alt="">
+    <a href="./">Trail Making Test - Open Tests</a>
+    <nav>
+      <a href="./">Support</a>
+      <a href="researchers.html" aria-current="page">Researchers</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <p class="langs"><a href="#en">English</a> · <a href="#it">Italiano</a></p>
+
+  <section id="en" lang="en">
+    <h1>For researchers</h1>
+    <p class="meta">Trail Making Test - Open Tests for iPhone and iPad, version 1.0 and later. Last updated 28 December 2026.</p>
+
+    <p>The app is free and open source under the <a href="https://github.com/Open-Tests-Project/tmt-ios/blob/main/LICENSE">MIT licence</a>. You may use it in research and teaching, change it and pass it on, without asking and without paying. This page says how the sheets are made, what the app records, how it counts times and mistakes, what has been checked and what has not.</p>
+
+    <h2>In short</h2>
+    <ul>
+      <li><strong>The software has been checked</strong> against a written description of the test, with cases that every app of the project has to pass.</li>
+      <li><strong>No validation study with participants has been done with this app.</strong> Its reliability, and its agreement with the paper test, have not been measured.</li>
+      <li><strong>There are no norms and no cut-offs.</strong> The app is not a diagnostic tool. Do not read its times against norms of the paper test.</li>
+      <li><strong>Four conditions must be kept apart:</strong> 25 circles or 13, drawing or touching. Their times cannot be compared or pooled.</li>
+    </ul>
+
+    <h2>The procedure</h2>
+    <p>The method is that of the Trail Making Test of the Army Individual Test Battery (1944): in part A the participant connects numbers in order, in part B numbers and letters in turn (1, A, 2, B …). Part A always comes first. Each part starts with instructions and a short practice sheet, which has to be finished; then comes the timed sheet. Before each sheet the app counts down three seconds, which you can turn off.</p>
+    <table>
+      <tr><th>Test</th><th>Timed sheet</th><th>Practice sheet</th><th>Offered first on</th><th>Circle on the screen</th></tr>
+      <tr><td>Trail making<br><code>trail-making</code></td><td>25 circles</td><td>8</td><td>iPad</td><td>about 15 mm on an 11-inch iPad</td></tr>
+      <tr><td>Short form<br><code>trail-making-short</code></td><td>13 circles</td><td>6</td><td>iPhone</td><td>about 12 to 13 mm</td></tr>
+    </table>
+    <p>You can choose either test on any device. The participant answers by drawing one line through the circles, which is the setting the app starts with, or by touching each circle. The instructions were written for this app; no sheet, instruction text or norm of a published edition is used.</p>
+    <p>In Italian, part B uses the letters of the Italian alphabet, without J and K: A to I, then L, M, N. In English it uses A to L. The two languages therefore differ in part B from the tenth letter of the 25-circle test; the short form uses only the first six letters, which are the same.</p>
+
+    <h2>How the sheets are made</h2>
+    <p>No printed sheet is copied. The app makes every sheet from a number, the seed, that is saved with the session. The same seed gives the same sheets on every device. You can give every participant the same sheets, or leave the app to make new ones at each session, so that a retest does not show the same sheet. On every sheet:</p>
+    <ul>
+      <li>the lines of the trail do not cross, and a straight line from one circle to the next touches no other circle;</li>
+      <li>the circles are spread over the four quarters of the sheet;</li>
+      <li>on the timed sheets the length of the trail is within 2.5% of the same value, for part A and for part B. Longer trails take longer to draw (Woods et al., 2015), and on the printed sheets the trail of part B is the longer one (Gaudino et al., 1995). Here the difference between the parts does not come from a longer sheet.</li>
+    </ul>
+    <p>Trails of nearly the same length do not make two sheets equally hard. Nobody has measured how much the generated sheets differ in difficulty. The length, and a count of the circles close to the trail, are saved with every sheet, so your data can show it. If sheets must not differ between participants, use the same seed for everyone: in the settings it is the "Sheet number".</p>
+
+    <h2>How times and mistakes are counted</h2>
+    <ul>
+      <li><strong>The time of a part</strong> runs from the appearance of the sheet to the moment the last circle is reached. The time to the first circle, and from the first circle to the last, are saved too.</li>
+      <li><strong>A mistake</strong> is a touch on, or a line into, a circle further along the trail than the one that is due. The circle turns red. When drawing, the line has to go back to the last correct circle. A mistake adds no penalty: it costs the time it takes to correct.</li>
+      <li><strong>The circle that is due</strong> counts a little outside its edge, by a tenth of its diameter, so that a line that stops just short is not lost. A wrong circle counts only when the circle itself is entered.</li>
+      <li><strong>Lifting the finger</strong> is allowed and counted. The line goes on from where it stopped, or from the last correct circle.</li>
+      <li><strong>The limit</strong> is five minutes for each timed sheet. A sheet that is not finished by then is saved as not completed, with the number of circles reached and no time. The limit is never written in place of a time.</li>
+      <li><strong>The clock never stops.</strong> If the app leaves the front of the screen, or the question about stopping the test is asked and answered with "no", the interruption is saved with its beginning and its end, and the time is not corrected. Whether to keep that sheet is your decision.</li>
+    </ul>
+    <p>For a session with both parts completed the app also gives the difference (B − A) and the ratio (B ÷ A). It gives no interpretation of them. In research mode the participant sees only a thank-you at the end, unless you choose to show the result.</p>
+
+    <h2>What is recorded</h2>
+    <p>Outside research mode the app saves no session. In research mode every session is saved on the device, finished or stopped, and you export the sessions as one zip file: all of them, or those of some tests and some days. Nothing is sent anywhere by the app. The zip holds:</p>
+    <ul>
+      <li><strong>The sessions table</strong> (CSV, one row per session): the participant code, the test and its version, the language, how the participant answered and with what (finger, Apple Pencil, pointer), the seed; for each part whether it was completed, its time, mistakes, interruptions and trail length; the difference and the ratio; the settings; the size of the sheet and of a circle in millimetres; the device, the iOS version and the app version.</li>
+      <li><strong>The circles table</strong> (CSV, one row per circle of every sheet, practice included): its label and position, the distance from the circle before, when it was reached, the time since the circle before, and the mistakes made while it was due.</li>
+      <li><strong>The full sessions</strong> (JSON): everything above, and every touch, mistake, lift and interruption with its time, and the whole line that was drawn.</li>
+      <li><strong>A first file</strong> that says what the export holds and what was left out.</li>
+    </ul>
+    <p>If you ask for it, the hand used and the writing hand are recorded too. Every column is described in <a href="https://github.com/Open-Tests-Project/tmt-ios/blob/main/TMTCore/SPEC.md#the-two-tables">the description of the test</a>. The size in millimetres is worked out from the screen density Apple publishes for the kind of device; check it with a ruler if your study depends on it. Use participant codes, not names.</p>
+
+    <h2>Timing</h2>
+    <p>The clock starts with the first frame that can show the sheet, and has the resolution of one screen frame: about 8 ms at 120 Hz and 17 ms at 60 Hz. A touch has the time stamp the system gives it, on the same clock. When drawing, the moment a line enters a circle is worked out between two positions of the finger. Times are saved in milliseconds, with one decimal.</p>
+    <p><strong>Not measured:</strong> the delay a device adds between the finger touching the glass and that time stamp, and between the frame and the light of the screen. Measuring them needs external hardware. They are part of the time of a sheet. In the difference between two touches, such as the time from one circle to the next, a constant delay cancels out.</p>
+
+    <h2>What has been verified</h2>
+    <ul>
+      <li><strong>The sheets.</strong> A second program, written in Python apart from the app, makes sheets by the same method. The app has to give exactly the same numbers for 17 recorded sheets.</li>
+      <li><strong>The touches.</strong> 42 sheets with scripted touches say what each touch must give and what must be saved. A second program in Python works out the same answers, and the app has to match them to the last digit.</li>
+      <li><strong>The files.</strong> The two tables are compared, byte for byte, with those that a third program writes from the same sessions.</li>
+      <li><strong>Two apps, one result.</strong> The part of the app that decides what a touch means was run beside that of the project's Android app, written in another language: 4,300 sessions of random touches gave the same records in both, and both found the same problems in 1,361 faulty test files. This was done once, in December 2026, and the tools for it were not kept.</li>
+      <li><strong>Tests in the code.</strong> All but the comparison of the two apps runs again automatically when the app changes, together with whole sessions played on the screens of an iPhone simulator with iOS 18, 26 and 27. The state of the latest tests: <a href="https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml"><img class="badge" src="https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml/badge.svg?event=push" alt="see the results on GitHub"></a>. They show that the software does what this page says, not that the test is validated for your study.</li>
+    </ul>
+    <p>The description, the cases and the programs are <a href="https://github.com/Open-Tests-Project/open-tests-spec/tree/main/trail-making">public</a>, so anyone can repeat the checks. They were all made by the project itself, not by an independent party.</p>
+
+    <h2>What has not been done</h2>
+    <ul>
+      <li>No study has compared times from this app with times on paper in the same people.</li>
+      <li>Reliability (test–retest, or between two different sheets) has not been estimated.</li>
+      <li>No study has compared drawing with touching, or 25 circles with 13, in this app.</li>
+      <li>There are no norms, for any language, age or population.</li>
+      <li>The two languages have not been compared, and the Italian texts are the project's own, not a validated adaptation.</li>
+      <li>The app takes answers from an Apple Pencil, but it has not been tried with a real one. It runs on iOS 17, but the automatic tests start from iOS 18.</li>
+    </ul>
+    <p>If you would like to run such a study, the project would be glad to help: write to the address below.</p>
+
+    <h2>Before you collect data</h2>
+    <ul>
+      <li>Use one test, one way of answering and one model of device for the whole study.</li>
+      <li>Decide whether everyone gets the same sheets or new ones, and write it down before you start.</li>
+      <li>Keep the device flat and still, and turn on a Focus so that calls and messages do not interrupt a sheet.</li>
+      <li>Run a session yourself, export it and open the files, to see that they hold what your analysis needs.</li>
+      <li>Export often. Removing the app from the device deletes the sessions.</li>
+    </ul>
+
+    <h2>Your responsibilities</h2>
+    <p>Ethics approval, informed consent and the protection of the data you export are yours, as in any study. The app helps by keeping everything on the device and by asking for a code instead of a name. See the <a href="privacy.html">privacy policy</a>.</p>
+
+    <h2>How to cite</h2>
+    <p>Cite the app with its version, and the source of the method. In your method section, give the app version, the test's identifier and version, how the participants answered, whether the sheets were the same for everyone and with which seed, and the device: all of it is in the exported files.</p>
+    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Trail Making Test - Open Tests, for iOS</em> (Version 1.0) [Computer software]. https://github.com/Open-Tests-Project/tmt-ios</p>
+    <p class="cite">Army Individual Test Battery. (1944). <em>Manual of directions and scoring</em>. War Department, Adjutant General's Office.</p>
+    <p class="cite">Reitan, R. M. (1958). Validity of the Trail Making Test as an indicator of organic brain damage. <em>Perceptual and Motor Skills, 8</em>(3), 271–276. https://doi.org/10.2466/pms.1958.8.3.271</p>
+    <p>The repository has a <code>CITATION.cff</code> file, which GitHub turns into a ready-made citation ("Cite this repository").</p>
+    <p>Also mentioned on this page:</p>
+    <p class="cite">Gaudino, E. A., Geisler, M. W., &amp; Squires, N. K. (1995). Construct validity in the Trail Making Test: What makes Part B harder? <em>Journal of Clinical and Experimental Neuropsychology, 17</em>(4), 529–535. https://doi.org/10.1080/01688639508405143</p>
+    <p class="cite">Woods, D. L., Wyma, J. M., Herron, T. J., &amp; Yund, E. W. (2015). The effects of aging, malingering, and traumatic brain injury on computerized trail-making test performance. <em>PLOS ONE, 10</em>(6), e0124345. https://doi.org/10.1371/journal.pone.0124345</p>
+
+    <h2>Contact</h2>
+    <p>For questions, mistakes on this page, or a study you are planning, <a href="https://github.com/Open-Tests-Project/tmt-ios/issues">open an issue on GitHub</a> or write to <a href="mailto:zsimolabs@gmail.com">zsimolabs@gmail.com</a>.</p>
+  </section>
+
+  <section id="it" lang="it" class="lang">
+    <h1>Per chi fa ricerca</h1>
+    <p class="meta">Trail Making Test - Open Tests per iPhone e iPad, dalla versione 1.0. Ultimo aggiornamento: 28 dicembre 2026.</p>
+
+    <p>L'app è gratuita e open source, con <a href="https://github.com/Open-Tests-Project/tmt-ios/blob/main/LICENSE">licenza MIT</a>. Si può usare nella ricerca e nella didattica, modificare e ridistribuire, senza chiedere il permesso e senza pagare. Questa pagina spiega come sono fatti i fogli, che cosa registra l'app, come conta i tempi e gli errori, che cosa è stato verificato e che cosa no.</p>
+
+    <h2>In breve</h2>
+    <ul>
+      <li><strong>Il software è stato controllato</strong> rispetto a una descrizione scritta del test, con casi che ogni app del progetto deve superare.</li>
+      <li><strong>Con questa app non è stato fatto alcuno studio di validazione con partecipanti.</strong> La sua attendibilità e la concordanza con il test su carta non sono state misurate.</li>
+      <li><strong>Non ci sono norme né valori soglia.</strong> L'app non è uno strumento diagnostico. Non confrontare i suoi tempi con le norme del test su carta.</li>
+      <li><strong>Quattro condizioni vanno tenute separate:</strong> 25 cerchi o 13, tracciando o toccando. I loro tempi non si possono confrontare né unire.</li>
+    </ul>
+
+    <h2>La procedura</h2>
+    <p>Il metodo è quello del Trail Making Test dell'Army Individual Test Battery (1944): nella parte A il partecipante collega i numeri in ordine, nella parte B numeri e lettere alternati (1, A, 2, B …). La parte A viene sempre per prima. Ogni parte comincia con le istruzioni e un breve foglio di prova, che va completato; poi viene il foglio a tempo. Prima di ogni foglio l'app fa un conto alla rovescia di tre secondi, che si può disattivare.</p>
+    <table>
+      <tr><th>Test</th><th>Foglio a tempo</th><th>Foglio di prova</th><th>Proposto su</th><th>Cerchio sullo schermo</th></tr>
+      <tr><td>Trail making<br><code>trail-making</code></td><td>25 cerchi</td><td>8</td><td>iPad</td><td>circa 15 mm su un iPad da 11 pollici</td></tr>
+      <tr><td>Forma breve<br><code>trail-making-short</code></td><td>13 cerchi</td><td>6</td><td>iPhone</td><td>circa 12–13 mm</td></tr>
+    </table>
+    <p>Puoi scegliere entrambi i test su qualsiasi dispositivo. Il partecipante risponde tracciando una sola linea attraverso i cerchi, che è l'impostazione iniziale dell'app, oppure toccando ogni cerchio. Le istruzioni sono state scritte per questa app; non è usato alcun foglio, testo di istruzioni o norma di edizioni pubblicate.</p>
+    <p>In italiano la parte B usa le lettere dell'alfabeto italiano, senza J e K: dalla A alla I, poi L, M, N. In inglese usa le lettere dalla A alla L. Nel test con 25 cerchi, quindi, la parte B è diversa nelle due lingue a partire dalla decima lettera; la forma breve usa solo le prime sei, che sono le stesse.</p>
+
+    <h2>Come sono fatti i fogli</h2>
+    <p>Nessun foglio stampato è stato copiato. L'app genera ogni foglio da un numero, il seme, salvato con la sessione. Lo stesso seme dà gli stessi fogli su ogni dispositivo. Puoi dare a tutti i partecipanti gli stessi fogli, oppure lasciare che l'app ne generi di nuovi a ogni sessione, così un retest non mostra lo stesso foglio. In ogni foglio:</p>
+    <ul>
+      <li>le linee del percorso non si incrociano, e una linea retta da un cerchio al successivo non tocca altri cerchi;</li>
+      <li>i cerchi sono distribuiti nei quattro quarti del foglio;</li>
+      <li>nei fogli a tempo la lunghezza del percorso è entro il 2,5% dello stesso valore, per la parte A e per la parte B. I percorsi più lunghi richiedono più tempo (Woods et al., 2015), e nei fogli stampati il percorso più lungo è quello della parte B (Gaudino et al., 1995). Qui la differenza tra le due parti non dipende da un foglio più lungo.</li>
+    </ul>
+    <p>Percorsi di lunghezza quasi uguale non rendono due fogli ugualmente difficili. Nessuno ha misurato quanto i fogli generati differiscano per difficoltà. La lunghezza, e il numero di cerchi vicini al percorso, sono salvati con ogni foglio, quindi possono mostrarlo i tuoi dati. Se i fogli non devono cambiare da un partecipante all'altro, usa lo stesso seme per tutti: nelle impostazioni è il "Numero dei fogli".</p>
+
+    <h2>Come sono contati i tempi e gli errori</h2>
+    <ul>
+      <li><strong>Il tempo di una parte</strong> va dalla comparsa del foglio al momento in cui è raggiunto l'ultimo cerchio. Sono salvati anche il tempo fino al primo cerchio e quello dal primo all'ultimo.</li>
+      <li><strong>Un errore</strong> è un tocco, o una linea, che entra in un cerchio più avanti nel percorso di quello da raggiungere. Il cerchio diventa rosso. Quando si traccia, la linea deve tornare all'ultimo cerchio corretto. Un errore non aggiunge penalità: costa il tempo necessario a correggerlo.</li>
+      <li><strong>Il cerchio da raggiungere</strong> conta anche poco oltre il suo bordo, per un decimo del diametro, così una linea che si ferma appena prima non va persa. Un cerchio sbagliato conta solo se si entra nel cerchio stesso.</li>
+      <li><strong>Sollevare il dito</strong> è permesso, e ogni volta è contata. La linea riprende da dove si è fermata, o dall'ultimo cerchio corretto.</li>
+      <li><strong>Il limite</strong> è di cinque minuti per ogni foglio a tempo. Un foglio non terminato entro quel tempo è salvato come non completato, con il numero di cerchi raggiunti e senza un tempo. Il limite non è mai scritto al posto di un tempo.</li>
+      <li><strong>Il tempo non si ferma mai.</strong> Se l'app non è più in primo piano, o se alla domanda sull'interrompere il test si risponde di no, l'interruzione è salvata con il suo inizio e la sua fine, e il tempo non è corretto. Decidi tu se tenere quel foglio.</li>
+    </ul>
+    <p>Per una sessione con entrambe le parti completate l'app dà anche la differenza (B − A) e il rapporto (B ÷ A). Non ne dà alcuna interpretazione. In modalità ricerca il partecipante vede solo un ringraziamento alla fine, a meno che tu non scelga di mostrare il risultato.</p>
+
+    <h2>Che cosa viene registrato</h2>
+    <p>Fuori dalla modalità ricerca l'app non salva alcuna sessione. In modalità ricerca ogni sessione è salvata sul dispositivo, completata o interrotta, e le sessioni si esportano in un solo file zip: tutte, oppure solo quelle di alcuni test e di alcuni giorni. L'app non invia nulla. Lo zip contiene:</p>
+    <ul>
+      <li><strong>La tabella delle sessioni</strong> (CSV, una riga per sessione): il codice del partecipante, il test e la sua versione, la lingua, come e con che cosa si è risposto (dito, Apple Pencil, puntatore), il seme; per ogni parte se è stata completata, il tempo, gli errori, le interruzioni e la lunghezza del percorso; la differenza e il rapporto; le impostazioni; le dimensioni del foglio e di un cerchio in millimetri; il dispositivo, la versione di iOS e quella dell'app.</li>
+      <li><strong>La tabella dei cerchi</strong> (CSV, una riga per ogni cerchio di ogni foglio, compresi quelli di prova): etichetta e posizione, distanza dal cerchio precedente, quando è stato raggiunto, tempo trascorso dal cerchio precedente ed errori commessi mentre era quello da raggiungere.</li>
+      <li><strong>Le sessioni complete</strong> (JSON): tutto ciò che precede, più ogni tocco, errore, sollevamento e interruzione con il suo tempo, e l'intera linea tracciata.</li>
+      <li><strong>Un primo file</strong> che dice che cosa contiene l'esportazione e che cosa ne è rimasto fuori.</li>
+    </ul>
+    <p>Se lo chiedi, sono registrate anche la mano usata e la mano di scrittura. Ogni colonna è descritta nella <a href="https://github.com/Open-Tests-Project/tmt-ios/blob/main/TMTCore/SPEC.md#the-two-tables">descrizione del test</a> (in inglese). Le dimensioni in millimetri sono calcolate dalla densità dello schermo che Apple pubblica per quel tipo di dispositivo; se il tuo studio ne dipende, controllale con un righello. Usa codici, non nomi, per i partecipanti.</p>
+
+    <h2>La misura del tempo</h2>
+    <p>Il tempo parte con il primo fotogramma che può mostrare il foglio, e ha la risoluzione di un fotogramma dello schermo: circa 8 ms a 120 Hz e 17 ms a 60 Hz. Un tocco ha il tempo che gli assegna il sistema, sullo stesso orologio. Quando si traccia, il momento in cui la linea entra in un cerchio è calcolato tra due posizioni del dito. I tempi sono salvati in millisecondi, con un decimale.</p>
+    <p><strong>Non misurati:</strong> il ritardo che un dispositivo aggiunge tra il dito che tocca il vetro e quel tempo, e quello tra il fotogramma e la luce dello schermo. Per misurarli serve uno strumento esterno. Fanno parte del tempo di un foglio. Nella differenza tra due tocchi, come il tempo da un cerchio al successivo, un ritardo costante si annulla.</p>
+
+    <h2>Che cosa è stato verificato</h2>
+    <ul>
+      <li><strong>I fogli.</strong> Un secondo programma, scritto in Python separatamente dall'app, genera i fogli con lo stesso metodo. Per 17 fogli registrati l'app deve dare esattamente gli stessi numeri.</li>
+      <li><strong>I tocchi.</strong> 42 fogli con tocchi prestabiliti dicono che cosa deve dare ogni tocco e che cosa va salvato. Un secondo programma in Python calcola le stesse risposte, e l'app deve ottenerle uguali fino all'ultima cifra.</li>
+      <li><strong>I file.</strong> Le due tabelle sono confrontate, byte per byte, con quelle che un terzo programma scrive dalle stesse sessioni.</li>
+      <li><strong>Due app, un solo risultato.</strong> La parte dell'app che decide il significato di un tocco è stata fatta girare accanto a quella dell'app Android del progetto, scritta in un altro linguaggio: 4.300 sessioni di tocchi casuali hanno dato gli stessi dati in entrambe, ed entrambe hanno trovato gli stessi problemi in 1.361 file di test difettosi. È stato fatto una volta, nel dicembre 2026, e gli strumenti usati non sono stati conservati.</li>
+      <li><strong>Test nel codice.</strong> Tutto, tranne il confronto tra le due app, viene ripetuto automaticamente quando l'app cambia, insieme a sessioni intere svolte sulle schermate di un iPhone simulato con iOS 18, 26 e 27. Lo stato degli ultimi test: <a href="https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml"><img class="badge" src="https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml/badge.svg?event=push" alt="vedi i risultati su GitHub"></a>. Mostrano che il software fa ciò che dice questa pagina, non che il test è validato per il tuo studio.</li>
+    </ul>
+    <p>La descrizione, i casi e i programmi sono <a href="https://github.com/Open-Tests-Project/open-tests-spec/tree/main/trail-making">pubblici</a>, così chiunque può ripetere i controlli. Sono stati fatti tutti dal progetto stesso, non da una parte indipendente.</p>
+
+    <h2>Che cosa non è stato fatto</h2>
+    <ul>
+      <li>Nessuno studio ha confrontato, nelle stesse persone, i tempi di questa app con quelli su carta.</li>
+      <li>L'attendibilità (test–retest, o tra due fogli diversi) non è stata stimata.</li>
+      <li>Nessuno studio ha confrontato in questa app il tracciare con il toccare, o i 25 cerchi con i 13.</li>
+      <li>Non ci sono norme, per nessuna lingua, età o popolazione.</li>
+      <li>Le due lingue non sono state confrontate, e i testi italiani sono del progetto, non un adattamento validato.</li>
+      <li>L'app accetta le risposte date con una Apple Pencil, ma non è stata provata con una vera. Funziona con iOS 17, ma i test automatici partono da iOS 18.</li>
+    </ul>
+    <p>Se vuoi condurre uno studio di questo tipo, il progetto ti aiuta volentieri: scrivi all'indirizzo qui sotto.</p>
+
+    <h2>Prima di raccogliere i dati</h2>
+    <ul>
+      <li>Usa un solo test, un solo modo di rispondere e un solo modello di dispositivo per tutto lo studio.</li>
+      <li>Decidi se dare a tutti gli stessi fogli o fogli nuovi, e scrivilo prima di cominciare.</li>
+      <li>Tieni il dispositivo in piano e fermo, e attiva una modalità Full immersion, così chiamate e messaggi non interrompono un foglio.</li>
+      <li>Svolgi tu una sessione, esportala e apri i file, per vedere se contengono ciò che serve alla tua analisi.</li>
+      <li>Esporta spesso. Se elimini l'app dal dispositivo, elimini anche le sessioni.</li>
+    </ul>
+
+    <h2>Le tue responsabilità</h2>
+    <p>L'approvazione etica, il consenso informato e la protezione dei dati esportati spettano a te, come in ogni studio. L'app aiuta tenendo tutto sul dispositivo e chiedendo un codice anziché un nome. Leggi l'<a href="privacy.html#it">informativa sulla privacy</a>.</p>
+
+    <h2>Come citare</h2>
+    <p>Cita l'app con la sua versione, e la fonte del metodo. Nella sezione del metodo indica la versione dell'app, l'identificativo e la versione del test, come hanno risposto i partecipanti, se i fogli erano gli stessi per tutti e con quale seme, e il dispositivo: è tutto nei file esportati.</p>
+    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Trail Making Test - Open Tests, for iOS</em> (Version 1.0) [Computer software]. https://github.com/Open-Tests-Project/tmt-ios</p>
+    <p class="cite">Army Individual Test Battery. (1944). <em>Manual of directions and scoring</em>. War Department, Adjutant General's Office.</p>
+    <p class="cite">Reitan, R. M. (1958). Validity of the Trail Making Test as an indicator of organic brain damage. <em>Perceptual and Motor Skills, 8</em>(3), 271–276. https://doi.org/10.2466/pms.1958.8.3.271</p>
+    <p>Nel repository c'è un file <code>CITATION.cff</code>, che GitHub trasforma in una citazione pronta ("Cite this repository").</p>
+    <p>Citati in questa pagina:</p>
+    <p class="cite">Gaudino, E. A., Geisler, M. W., &amp; Squires, N. K. (1995). Construct validity in the Trail Making Test: What makes Part B harder? <em>Journal of Clinical and Experimental Neuropsychology, 17</em>(4), 529–535. https://doi.org/10.1080/01688639508405143</p>
+    <p class="cite">Woods, D. L., Wyma, J. M., Herron, T. J., &amp; Yund, E. W. (2015). The effects of aging, malingering, and traumatic brain injury on computerized trail-making test performance. <em>PLOS ONE, 10</em>(6), e0124345. https://doi.org/10.1371/journal.pone.0124345</p>
+
+    <h2>Contatti</h2>
+    <p>Per domande, errori in questa pagina o uno studio in preparazione, <a href="https://github.com/Open-Tests-Project/tmt-ios/issues">apri una segnalazione su GitHub</a> o scrivi a <a href="mailto:zsimolabs@gmail.com">zsimolabs@gmail.com</a>.</p>
+  </section>
+</main>
+<footer>
+  <div class="wrap">© 2026 Simone Sacchi · <a href="./">Support</a> · <a href="researchers.html">Researchers</a> · <a href="privacy.html">Privacy</a></div>
+</footer>
+</body>
+</html>

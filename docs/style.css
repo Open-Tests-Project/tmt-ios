@@ -20,3 +20,8 @@ p, li { color: var(--ink); }
 a { color: var(--link); }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; padding: 20px 0 40px; }
 code { font-size: .92em; }
+.cite { padding-left: 1.5em; text-indent: -1.5em; overflow-wrap: anywhere; }
+.badge { height: 20px; vertical-align: -4px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 16px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px 8px 0; text-align: left; vertical-align: top; }
+code { overflow-wrap: anywhere; }
