@@ -1,6 +1,6 @@
 # Trail making for iOS
 
-[![Tests](https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml/badge.svg)](https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml)
+[![Tests](https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml)
 
 A free and open-source trail-making test for iPhone and iPad, for research:
 circles to connect in order, first numbers (part A), then numbers and letters
