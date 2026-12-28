@@ -14,8 +14,8 @@ import subprocess
 import sys
 
 
-def read(kind, bundle):
-    command = ["xcrun", "xcresulttool", "get", "test-results", kind, "--path", bundle]
+def read(kind, bundle, *more):
+    command = ["xcrun", "xcresulttool", "get", "test-results", kind, "--path", bundle, *more]
     return json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout)
 
 
@@ -26,6 +26,26 @@ def scenarios(node):
         return
     for child in node.get("children", []):
         yield from scenarios(child)
+
+
+def last_moments(bundle, failure, count=10):
+    """What the test was doing just before it failed, with the seconds since its start."""
+    try:
+        runs = read("activities", bundle, "--test-id", failure["testIdentifierURL"])["testRuns"]
+    except (subprocess.CalledProcessError, KeyError):
+        return []
+    found = []
+
+    def walk(activity):
+        if activity.get("startTime") and not activity["title"].startswith(("kXCT", "Tear Down")):
+            found.append((activity["startTime"], activity["title"]))
+        for child in activity.get("childActivities", []):
+            walk(child)
+
+    for activity in (runs[-1].get("activities", []) if runs else []):
+        walk(activity)
+    found.sort(key=lambda moment: moment[0])
+    return [f"{when - found[0][0]:.0f} s: {title[:140]}" for when, title in found[-count:]]
 
 
 def note(text):
@@ -46,7 +66,8 @@ def main():
         name = failure.get("testIdentifierString") or failure["testName"]
         lines.append(f"- **{name}**: " + " ".join(failure["failureText"].split())[:600])
         if os.environ.get("GITHUB_ACTIONS"):
-            print("::error title=Test failed::" + note(f"{name}\n{failure['failureText'][:1500]}"))
+            moments = "\n".join(last_moments(bundle, failure))
+            print("::error title=Test failed::" + note(f"{name}\n{failure['failureText'][:1500]}\nJust before:\n{moments}"))
     text = "\n".join(lines)
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):

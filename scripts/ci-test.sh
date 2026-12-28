@@ -66,8 +66,12 @@ if [[ -z "$SIMULATOR_ID" ]]; then
 fi
 echo "Simulator: $(xcrun simctl list devices | grep "$SIMULATOR_ID" | sed 's/^ *//')"
 
+# A new simulator is busy with itself for minutes after its first start. On a
+# slow Mac that disturbs the tests, so it starts now and settles during the build.
+xcrun simctl boot "$SIMULATOR_ID" 2>/dev/null || true
+
 RESULTS_DIR="${RESULTS_DIR:-build/test-results}"
-rm -rf "$RESULTS_DIR/tmt.xcresult"
+rm -rf "$RESULTS_DIR/tmt.xcresult" "$RESULTS_DIR/tmt-second-try.xcresult"
 mkdir -p "$RESULTS_DIR"
 
 # xcodebuild passes TEST_RUNNER_-prefixed variables to the test runner, where
@@ -84,20 +88,40 @@ if [[ -n "${PICTURES_DIR:-}" ]]; then
 fi
 echo "Mode: $mode${tags:+ (tags: $tags)}"
 
+# run_tests test|test-without-building NAME ONLY...
+run_tests() {
+  local action="$1" name="$2"; shift 2
+  xcodebuild "$action" \
+    -project tmt.xcodeproj \
+    -scheme tmt \
+    -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+    -resultBundlePath "$RESULTS_DIR/$name.xcresult" \
+    -parallel-testing-enabled NO \
+    -skipPackagePluginValidation \
+    -skipMacroValidation \
+    CODE_SIGNING_ALLOWED=NO \
+    "$@"
+}
+
 status=0
-xcodebuild test \
-  -project tmt.xcodeproj \
-  -scheme tmt \
-  -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
-  -resultBundlePath "$RESULTS_DIR/tmt.xcresult" \
-  -parallel-testing-enabled NO \
-  -skipPackagePluginValidation \
-  -skipMacroValidation \
-  CODE_SIGNING_ALLOWED=NO \
-  "${only[@]}" || status=$?
+run_tests test tmt "${only[@]}" || status=$?
 
 # What was run and what failed, in plain text.
 if [[ -d "$RESULTS_DIR/tmt.xcresult" ]]; then
   python3 scripts/test_report.py "$RESULTS_DIR/tmt.xcresult" "$mode${tags:+ ($tags)}" || status=1
+  # Where only Apple's test tool failed, running out of time on a slow Mac, those
+  # scenarios run once more, and the report says so. See second_try.py.
+  again=""
+  if [[ "$status" != 0 ]]; then
+    again="$(python3 scripts/second_try.py "$RESULTS_DIR/tmt.xcresult")"
+  fi
+  if [[ -n "$again" ]]; then
+    echo "::warning title=Second try::Apple's test tool ran out of time in $again. Running that once more."
+    unset TEST_RUNNER_CUCUMBER_TAGS
+    status=0
+    TEST_RUNNER_CUCUMBER_SCENARIOS="$again" \
+      run_tests test-without-building tmt-second-try -only-testing:tmtUITests || status=$?
+    python3 scripts/test_report.py "$RESULTS_DIR/tmt-second-try.xcresult" "second try, after Apple's test tool ran out of time" || status=1
+  fi
 fi
 exit "$status"

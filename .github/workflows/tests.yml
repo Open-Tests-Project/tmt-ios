@@ -97,6 +97,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: tmt-xcresult-ios${{ matrix.system.ios }}-${{ strategy.job-index }}-${{ github.run_attempt }}
-          path: build/test-results/tmt.xcresult
+          path: build/test-results/*.xcresult
           retention-days: 14
           if-no-files-found: ignore

@@ -126,6 +126,10 @@ extension Cucumber: @retroactive StepImplementation {
             let start = app.buttons["startSheet"]
             XCTAssertTrue(start.waitForExistence(timeout: 10), "no instructions with a start button")
             start.tap()
+            // On a very slow Mac a tap can get lost: the page stays, with its button.
+            if !circle(1).waitForExistence(timeout: 10), start.exists {
+                XCTContext.runActivity(named: "The tap on the start button did nothing: tapping once more") { _ in start.tap() }
+            }
             XCTAssertTrue(circle(1).waitForExistence(timeout: 10), "the sheet did not appear")
         }
 
@@ -133,7 +137,7 @@ extension Cucumber: @retroactive StepImplementation {
         /// waits for the sheet to go away.
         func connect(drawing: Bool, from first: Int = 1) {
             let count = circleCount()
-            XCTAssertGreaterThan(count, 1, "no sheet is showing")
+            guard count > 1 else { return XCTFail("no sheet is showing") }
             if drawing {
                 // One stroke per pair of circles: a new stroke may start inside the
                 // last circle reached. The straight line between two circles in a
@@ -221,13 +225,25 @@ extension Cucumber: @retroactive StepImplementation {
         When("I go back") { _, _ in
             let bars = app.navigationBars
             XCTAssertTrue(bars.firstMatch.waitForExistence(timeout: 5))
-            let inBar = bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0)
-            if inBar.exists {
-                inBar.tap()
-            } else {
-                let buttons = app.buttons.matching(identifier: "BackButton")
-                buttons.element(boundBy: buttons.count - 1).tap()
+            // On GitHub's slow Macs a tap that comes while the page is still settling
+            // can do nothing: so look whether the page has gone, and tap once more.
+            func page() -> String { bars.count == 0 ? "" : "\(bars.count) " + bars.element(boundBy: bars.count - 1).identifier }
+            let left = page()
+            for _ in 0..<2 {
+                let inBar = bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0)
+                if inBar.exists {
+                    inBar.tap()
+                } else {
+                    let buttons = app.buttons.matching(identifier: "BackButton")
+                    buttons.element(boundBy: buttons.count - 1).tap()
+                }
+                let end = Date(timeIntervalSinceNow: 10)
+                while Date() < end {
+                    if page() != left { return }
+                    Thread.sleep(forTimeInterval: 0.3)
+                }
             }
+            XCTFail("the page did not close: \(left)")
         }
 
         When("I open the settings") { _, _ in
