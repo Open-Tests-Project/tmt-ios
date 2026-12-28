@@ -2,10 +2,10 @@
   "format": "open-tests/trail-definition",
   "formatVersion": 1,
   "id": "trail-making",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": {
-    "en": "Trail making",
-    "it": "Trail making"
+    "en": "Trail Making Test",
+    "it": "Trail Making Test"
   },
   "license": "MIT",
   "sources": [

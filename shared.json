@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "c917d573674c1644fecf285efaea3038aea540ef",
+  "commit": "29f16dc5ad715a894c0e5617639b1239d1454872",
   "files": [
     {
       "from": "trail-making/spec.md",
@@ -10,12 +10,12 @@
     {
       "from": "trail-making/definitions/trail-making.json",
       "to": "TMTCore/Sources/TMTCore/Definitions/trail-making.json",
-      "sha256": "c61353813a4ef8bda808aaac0cb012f6b64e2dd6095480f47e4b1426e996f656"
+      "sha256": "bc39dfc80f0ca17269b479ba236c7ae09423d57003dde91ce056f7cdc9286874"
     },
     {
       "from": "trail-making/definitions/trail-making-short.json",
       "to": "TMTCore/Sources/TMTCore/Definitions/trail-making-short.json",
-      "sha256": "ad8a75dff2e6752be781702edaed46ceecdafea16c33175473bd2c4a1de1ea83"
+      "sha256": "393713c0e54a67f8087adcacc0551617079882f2996f4f04d5b0a729c1a776eb"
     },
     {
       "from": "trail-making/vectors/layout-vectors.json",
@@ -40,17 +40,17 @@
     {
       "from": "trail-making/export/sessions.json",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/export-sessions.json",
-      "sha256": "f003b090151ab60d26d8f4d9b134ee7044989bf364e86b436b290e2c38dd2579"
+      "sha256": "303d2470e9851250a73e202e849d543bc4d7e5d93aa25b630d65a7fdbfd160ac"
     },
     {
       "from": "trail-making/export/sessions.csv",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/export-sessions.csv",
-      "sha256": "6815f4419899b786aad40b7217fd5b3ecc122b4759a16f75ac1b818655f0d244"
+      "sha256": "a69c8fa05557950d736160a57fbd5f5ecf62468f1653d09cafda313b66d70cb4"
     },
     {
       "from": "trail-making/export/targets.csv",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/export-targets.csv",
-      "sha256": "3ff68101540b3f91d0f1c252919c4a096778c68dc0f3d0ed08a8f96a4b1b42bf"
+      "sha256": "dc6ff541e9882eb1aff0cd2ad959855ebe39c41058a936dda9ce07dd2506c902"
     },
     {
       "from": "trail-making/export/selection-cases.json",
@@ -70,7 +70,7 @@
     {
       "from": "trail-making/features/Forms.feature",
       "to": "Features/Forms.feature",
-      "sha256": "15465dd46c4e126451b1412283271a34a8f2931053fefd5d6de4bb052af2a684"
+      "sha256": "c359aac1a86f057a9473550a6bb3c7e2b52615b250f656c75a8f1e274a098624"
     },
     {
       "from": "trail-making/features/Research.feature",

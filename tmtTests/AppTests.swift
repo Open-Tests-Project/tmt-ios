@@ -67,7 +67,7 @@ private func freshDefaults() -> UserDefaults {
         let phone = AppModel(defaults: freshDefaults(), isPhone: true, preferredLanguages: ["en"])
         #expect(phone.testID == AppModel.shortTestID)
         #expect(phone.definition.parts.map(\.targets) == [13, 13])
-        #expect(phone.title == "Trail making, short form")
+        #expect(phone.title == "Trail Making Test, short form")
 
         let pad = AppModel(defaults: freshDefaults(), isPhone: false, preferredLanguages: ["en"])
         #expect(pad.testID == AppModel.fullTestID)

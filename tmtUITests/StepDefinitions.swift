@@ -264,7 +264,7 @@ extension Cucumber: @retroactive StepImplementation {
         /// The test a device of this kind starts with, and its English name.
         var usualTest: (id: String, name: String) {
             UIDevice.current.userInterfaceIdiom == .phone
-                ? ("trail-making-short", "Trail making, short form") : ("trail-making", "Trail making")
+                ? ("trail-making-short", "Trail Making Test, short form") : ("trail-making", "Trail Making Test")
         }
 
         When("I choose the test with 25 circles") { _, _ in

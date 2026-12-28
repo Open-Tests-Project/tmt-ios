@@ -18,13 +18,13 @@ Feature: Two tests, by the size of the screen
     When I open the settings
     And I choose the test with 25 circles
     And I close the settings
-    Then the start screen is titled "Trail making"
+    Then the start screen is titled "Trail Making Test"
     When I open the settings
     And I choose the short form
     And I close the settings
-    Then the start screen is titled "Trail making, short form"
+    Then the start screen is titled "Trail Making Test, short form"
     When I restart the app
-    Then the start screen is titled "Trail making, short form"
+    Then the start screen is titled "Trail Making Test, short form"
 
   Scenario: The sheets of the short form have 13 circles and those of the test 25
     Given the app is launched in English
@@ -63,6 +63,6 @@ Feature: Two tests, by the size of the screen
     And I open the settings
     And I open the saved sessions
     And I open the saved session of "P-020"
-    Then the saved session shows "Trail making, short form"
+    Then the saved session shows "Trail Making Test, short form"
     And the saved session shows "Circle on screen"
     And the saved session shows " mm"

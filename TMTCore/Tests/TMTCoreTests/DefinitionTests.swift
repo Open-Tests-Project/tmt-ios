@@ -64,7 +64,7 @@ func standard() throws -> TrailDefinition { try TrailDefinition.bundled("trail-m
     #expect(definition.language(for: ["it-IT", "en"]) == "it")
     #expect(definition.language(for: ["fr-FR", "de"]) == "en")
     #expect(definition.language(for: []) == "en")
-    #expect(definition.displayName(in: "it") == "Trail making")
+    #expect(definition.displayName(in: "it") == "Trail Making Test")
 }
 
 @Test func aDefinitionSurvivesWritingAndReading() throws {
