@@ -15,8 +15,21 @@ import sys
 
 
 def read(kind, bundle, *more):
-    command = ["xcrun", "xcresulttool", "get", "test-results", kind, "--path", bundle, *more]
+    return ask("test-results", kind, "--path", bundle, *more)
+
+
+def ask(*what):
+    command = ["xcrun", "xcresulttool", "get", *what]
     return json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout)
+
+
+def build_errors(bundle):
+    """What stopped the build, if it stopped: "file:line: message"."""
+    for error in ask("build-results", "--path", bundle).get("errors", []):
+        place, _, where = error.get("sourceURL", "").partition("#")
+        line = dict(part.partition("=")[::2] for part in where.split("&")).get("StartingLineNumber", "")
+        # The line is counted from 0 in the results.
+        yield f"{place.rsplit('/', 1)[-1]}:{int(line) + 1 if line.isdigit() else '?'}: {error['message']}"
 
 
 def scenarios(node):
@@ -55,6 +68,10 @@ def note(text):
 
 def main():
     bundle, mode = sys.argv[1:3]
+    if errors := list(build_errors(bundle)):
+        for error in errors[:10]:
+            print("::error title=The app was not built::" + note(error) if os.environ.get("GITHUB_ACTIONS") else error)
+        sys.exit("The app was not built, so no test was run.")
     summary = read("summary", bundle)
     found = [s for node in read("tests", bundle)["testNodes"] for s in scenarios(node)]
     where = ", ".join(f"{d['device']['modelName']}, iOS {d['device']['osVersion']}"

@@ -211,11 +211,17 @@ extension View {
     /// would be out of sight until the content is scrolled back to the top.
     @ViewBuilder
     func barStaysWhenScrolling() -> some View {
+        // Xcode 26 (Swift 6.3) does not know this modifier at all. GitHub tests
+        // iOS 18 and 26 with it; the version for the store is made with Xcode 27.
+        #if compiler(>=6.4)
         if #available(iOS 27, *) {
             toolbarMinimizationBehavior(.never, for: .navigationBar)
         } else {
             self
         }
+        #else
+        self
+        #endif
     }
 
     /// Content that scrolls under the toolbar fades out behind a hard edge
