@@ -186,7 +186,7 @@
         ],
         "hex": "#e9e9eb"
       },
-      "$description": "IAT: the fill of the two answer areas."
+      "$description": "IAT: the fill of the two answer areas. Decision Tasks: the fill of the two options."
     },
     "on-answer": {
       "$value": {
@@ -481,11 +481,11 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.5882,
-              0.8196,
-              0.5176
+              0.3569,
+              0.6902,
+              0.251
             ],
-            "hex": "#96d184"
+            "hex": "#5bb040"
           },
           "$description": "On a dark screen.",
           "$extensions": {
@@ -551,6 +551,103 @@
               ]
             }
           }
+        }
+      }
+    },
+    "decision-tasks": {
+      "$description": "Decision Tasks: choices between a smaller amount now and a larger one later. Ochre.",
+      "mark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2627,
+            0.2118,
+            0.0
+          ],
+          "hex": "#433600"
+        },
+        "$description": "The upper band of the mark."
+      },
+      "accent": {
+        "$description": "Buttons, links, the tint of controls, what is chosen. Never on the two options of a choice.",
+        "light": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3961,
+              0.3294,
+              0.0039
+            ],
+            "hex": "#655401"
+          },
+          "$description": "On a light screen.",
+          "$extensions": {
+            "org.open-tests-project": {
+              "contrast": [
+                {
+                  "on": "{interface.page.light}",
+                  "atLeast": 4.5
+                },
+                {
+                  "on": "{interface.raised.light}",
+                  "atLeast": 4.5
+                }
+              ]
+            }
+          }
+        },
+        "dark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8235,
+              0.7412,
+              0.4392
+            ],
+            "hex": "#d2bd70"
+          },
+          "$description": "On a dark screen.",
+          "$extensions": {
+            "org.open-tests-project": {
+              "contrast": [
+                {
+                  "on": "{interface.page.dark}",
+                  "atLeast": 4.5
+                },
+                {
+                  "on": "{interface.raised.dark}",
+                  "atLeast": 4.5
+                }
+              ]
+            }
+          }
+        }
+      },
+      "icon": {
+        "$description": "The app's icon: two white cards side by side, the two options of a choice, one filled and one empty.",
+        "band": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6588,
+              0.502,
+              0.0392
+            ],
+            "hex": "#a8800a"
+          },
+          "$description": "The band above the white line, brighter than the accent: the plain ochre looks brown on a small icon."
+        },
+        "field": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0078,
+              0.0118,
+              0.1843
+            ],
+            "hex": "#02032f"
+          },
+          "$description": "The field under the white line, where the sign is: the navy of the mark."
         }
       }
     }

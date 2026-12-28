@@ -54,11 +54,12 @@ struct ResultView: View {
             Button(action: onClose) {
                 Text(strings.done)
                     .font(.title3.weight(.semibold))
-                    .foregroundStyle(.onTint)
+                    .foregroundStyle(.onButton)
                     .frame(maxWidth: 420)
                     .padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent)
+            .tint(.button)
             .controlSize(.large)
             .accessibilityIdentifier("doneButton")
             .padding(24)

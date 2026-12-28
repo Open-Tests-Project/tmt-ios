@@ -244,11 +244,12 @@ private struct InstructionsPage: View {
             Button(action: start) {
                 Text(page.isPractice ? strings.startPractice : strings.startSheet)
                     .font(.title3.weight(.semibold))
-                    .foregroundStyle(.onTint)
+                    .foregroundStyle(.onButton)
                     .frame(maxWidth: 420)
                     .padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent)
+            .tint(.button)
             .controlSize(.large)
             .accessibilityIdentifier("startSheet")
             .padding(24)

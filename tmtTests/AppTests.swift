@@ -617,6 +617,11 @@ struct DesignTests {
         }
     }
 
+    @Test func aLargeButtonIsTheSameOnADarkDevice() {
+        #expect(parts(Design.button, dark: true) == parts(Design.accent, dark: false))
+        #expect(parts(Design.onButton, dark: true) == [1, 1, 1, 1])
+    }
+
     @Test func aColourOfTheSheetIsTheSameOnADarkDevice() {
         let line = Design.instrument(.line)
         #expect(parts(line, dark: false) == parts(line, dark: true))

@@ -23,6 +23,11 @@ enum Design {
         return UIColor { $0.userInterfaceStyle == .dark ? dark : light }
     }()
 
+    /// The fill of a large button, and the words on it: the accent of a light
+    /// screen on a dark one too, close to the green of the app's icon.
+    static let button = UIColor(tokens.accent(of: .trailMaking, dark: false))
+    static let onButton = UIColor(tokens.colour(.onAccent, dark: false))
+
     /// A colour of the sheet, the same on every device.
     static func instrument(_ role: DesignTokens.Instrument) -> UIColor {
         UIColor(tokens.colour(role))

@@ -88,11 +88,12 @@ struct StartView: View {
                 Button(action: start) {
                     Text(strings.start)
                         .font(.title3.weight(.semibold))
-                        .foregroundStyle(.onTint)
+                        .foregroundStyle(.onButton)
                         .frame(maxWidth: 420)
                         .padding(.vertical, 6)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(.button)
                 .controlSize(.large)
                 .accessibilityIdentifier("startButton")
                 .padding(24)
@@ -238,10 +239,11 @@ extension View {
 }
 
 extension ShapeStyle where Self == Color {
-    /// The text of a button filled with the app's colour: white on the dark
-    /// teal of light mode, black on the light teal of dark mode, where
-    /// white would have a contrast of 2:1.
-    static var onTint: Color { .interface(.onAccent) }
+    /// The fill of a large button: the same dark green in light and dark mode.
+    static var button: Color { Color(uiColor: Design.button) }
+
+    /// The words on a large button: white, in light and dark mode.
+    static var onButton: Color { Color(uiColor: Design.onButton) }
 
     /// Like `.secondary`, but dark enough for a 4.5:1 contrast on the
     /// background in light and dark mode.

@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "fba9cbd08f757f656116cb00487a319daa00709c",
+  "commit": "c917d573674c1644fecf285efaea3038aea540ef",
   "files": [
     {
       "from": "trail-making/spec.md",
@@ -95,7 +95,7 @@
     {
       "from": "design/open-tests.tokens.json",
       "to": "OpenTestsKit/Sources/OpenTestsKit/Design/open-tests.tokens.json",
-      "sha256": "1700d28306f7c70de69232cb5e6276bfc578d34f946d924168f82b0cacb23ee6"
+      "sha256": "06daf3f7adbf1e28041129b59e2aac13c2d9ca869741ddf769585f12585eaa78"
     },
     {
       "from": "trail-making/sounds/reached.wav",
