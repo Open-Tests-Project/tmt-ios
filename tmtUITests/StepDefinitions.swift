@@ -59,10 +59,13 @@ extension Cucumber: @retroactive StepImplementation {
         }
 
         /// Scrolls until `element` can be touched. A form makes its rows as they
-        /// come into view, so a row below the fold does not exist yet.
+        /// come into view, so a row below the fold does not exist yet. A row that
+        /// only begins above the lower edge already counts as touchable, but the
+        /// touch goes to its middle, off the screen: so its middle must be in view.
         func reveal(_ element: XCUIElement) -> Bool {
+            let edge = app.windows.firstMatch.frame.maxY - 40 // above the bar that leads home
             var swipes = 0
-            while !(element.waitForExistence(timeout: 2) && element.isHittable), swipes < 6 {
+            while !(element.waitForExistence(timeout: 2) && element.isHittable && element.frame.midY < edge), swipes < 6 {
                 app.swipeUp()
                 swipes += 1
             }
@@ -612,32 +615,52 @@ extension Cucumber: @retroactive StepImplementation {
         func audit() throws {
             var issues: [String] = []
             let screen = app.windows.firstMatch.frame
-            try app.performAccessibilityAudit { issue in
-                // Contrast and clipping are judged from a picture of the screen. A form
-                // also holds rows below the screen's edge or cut by it, and for those
-                // the picture says nothing.
-                if let element = issue.element,
-                   issue.auditType == .contrast || issue.auditType == .textClipped,
-                   !screen.contains(element.frame) { return true }
-                // The same for a text of the info page that has scrolled under the
-                // bar at the top, which blurs it.
-                if let element = issue.element, issue.auditType == .contrast, any("infoPage").exists,
-                   element.frame.minY < app.navigationBars.firstMatch.frame.maxY,
-                   element.elementType == .staticText { return true }
-                // The last line above the lower edge fades out, and the audit reports
-                // its contrast without naming an element. This also hides a real
-                // contrast problem that comes without an element: the colours were
-                // checked by hand when they were chosen.
-                if issue.element == nil, issue.auditType == .contrast { return true }
-                // The instructions scroll. At the largest text sizes they run past
-                // the lower edge of their scroll view, which the audit calls clipped.
-                if issue.auditType == .textClipped, issue.element?.identifier == "instructions" { return true }
-                // The bar above the sheet keeps one height, so that the sheet has the
-                // same size at every text size: its two texts grow only up to a point.
-                if issue.auditType == .dynamicType,
-                   ["sheetTitle", "goBackHint", "timeIsUpHint"].contains(issue.element?.identifier ?? "") { return true }
-                issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
-                return true // collect them all, then fail once with the list
+            // Contrast on its own and first. For the other checks the audit makes the
+            // texts larger and smaller, and it now and then judged the contrast while
+            // the screen was still changing: a dark text on white failed (28 December 2026).
+            for checks in [XCUIAccessibilityAuditType.contrast, .all.subtracting(.contrast)] {
+                try app.performAccessibilityAudit(for: checks) { issue in
+                    // Contrast and clipping are judged from a picture of the screen. A form
+                    // also holds rows below the screen's edge or cut by it, and for those
+                    // the picture says nothing.
+                    if let element = issue.element,
+                       issue.auditType == .contrast || issue.auditType == .textClipped,
+                       !screen.contains(element.frame) { return true }
+                    // The same for a text of the info page that has scrolled under the
+                    // bar at the top, which blurs it.
+                    if let element = issue.element, issue.auditType == .contrast, any("infoPage").exists,
+                       element.frame.minY < app.navigationBars.firstMatch.frame.maxY,
+                       element.elementType == .staticText { return true }
+                    // The last line above the lower edge fades out, and the audit reports
+                    // its contrast without naming an element. This also hides a real
+                    // contrast problem that comes without an element: the colours were
+                    // checked by hand when they were chosen.
+                    if issue.element == nil, issue.auditType == .contrast { return true }
+                    // The instructions scroll. At the largest text sizes they run past
+                    // the lower edge of their scroll view, which the audit calls clipped.
+                    if issue.auditType == .textClipped, issue.element?.identifier == "instructions" { return true }
+                    // The bar above the sheet keeps one height, so that the sheet has the
+                    // same size at every text size: its two texts grow only up to a point.
+                    if issue.auditType == .dynamicType,
+                       ["sheetTitle", "goBackHint", "timeIsUpHint"].contains(issue.element?.identifier ?? "") { return true }
+                    // A line of the result is one element, "Time, 9.5 s", as VoiceOver should
+                    // say it. On the iPad's wide page the audit takes the number, far from
+                    // its label, for a text that nothing offers. What the lines do offer is
+                    // checked below.
+                    if issue.element == nil, issue.auditType == .elementDetection, any("resultPage").exists,
+                       UIDevice.current.userInterfaceIdiom == .pad { return true }
+                    issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
+                    return true // collect them all, then fail once with the list
+                }
+            }
+            // Every number of the result is in an element that also says what it is.
+            if any("resultPage").exists, !any("thanks").exists {
+                let texts = any("resultPage").staticTexts.allElementsBoundByIndex.map(\.label)
+                for (label, count) in [("Time, ", 2), ("Mistakes, ", 2), ("Difference", 1), ("Ratio", 1)] {
+                    let lines = texts.filter { $0.hasPrefix(label) && $0.last.map { $0.isNumber || $0 == "s" } == true
+                        && $0.contains(where: \.isNumber) }
+                    if lines.count != count { issues.append("\(lines.count) lines of the result, not \(count), begin with “\(label)” and give a number: \(texts)") }
+                }
             }
             XCTAssertTrue(issues.isEmpty, "accessibility issues:\n" + issues.joined(separator: "\n"))
         }

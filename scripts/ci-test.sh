@@ -11,6 +11,8 @@
 #
 # Environment:
 #   SIMULATOR_ID   simulator UDID to use (default: newest available iPhone)
+#   IOS_VERSION    take a simulator with this version of iOS, such as 18 or 18.2
+#   DEVICE         take the simulator with this name, such as "iPhone Air"
 #   RESULTS_DIR    where to write tmt.xcresult (default: build/test-results)
 #   PICTURES_DIR   with "tags screens": a folder for each picture and for what
 #                  its screen offers to VoiceOver (default: only in the result)
@@ -38,7 +40,8 @@ esac
 # choice does not change with the alphabet; run them with SIMULATOR_ID.
 if [[ -z "${SIMULATOR_ID:-}" ]]; then
   SIMULATOR_ID="$(xcrun simctl list devices available -j | python3 -c '
-import json, re, sys
+import json, os, re, sys
+wanted, name = os.environ.get("IOS_VERSION", ""), os.environ.get("DEVICE", "")
 devices = json.load(sys.stdin)["devices"]
 best = None
 for runtime, items in devices.items():
@@ -46,8 +49,10 @@ for runtime, items in devices.items():
     if not m:
         continue
     version = (int(m.group(1)), int(m.group(2)))
+    if wanted and [str(v) for v in version][:len(wanted.split("."))] != wanted.split("."):
+        continue
     for d in items:
-        if d.get("isAvailable") and d["name"].startswith("iPhone"):
+        if d.get("isAvailable") and (d["name"] == name if name else d["name"].startswith("iPhone")):
             number = re.match(r"iPhone (\d+)", d["name"])
             key = (version, int(number.group(1)) if number else 0, d["name"])
             if best is None or key > best[0]:
@@ -56,7 +61,7 @@ print(best[1] if best else "")
 ')"
 fi
 if [[ -z "$SIMULATOR_ID" ]]; then
-  echo "no available iPhone simulator found" >&2
+  echo "no available simulator found${DEVICE:+ named $DEVICE}${IOS_VERSION:+ with iOS $IOS_VERSION}" >&2
   exit 1
 fi
 echo "Simulator: $(xcrun simctl list devices | grep "$SIMULATOR_ID" | sed 's/^ *//')"
@@ -79,6 +84,7 @@ if [[ -n "${PICTURES_DIR:-}" ]]; then
 fi
 echo "Mode: $mode${tags:+ (tags: $tags)}"
 
+status=0
 xcodebuild test \
   -project tmt.xcodeproj \
   -scheme tmt \
@@ -88,4 +94,10 @@ xcodebuild test \
   -skipPackagePluginValidation \
   -skipMacroValidation \
   CODE_SIGNING_ALLOWED=NO \
-  "${only[@]}"
+  "${only[@]}" || status=$?
+
+# What was run and what failed, in plain text.
+if [[ -d "$RESULTS_DIR/tmt.xcresult" ]]; then
+  python3 scripts/test_report.py "$RESULTS_DIR/tmt.xcresult" "$mode${tags:+ ($tags)}" || status=1
+fi
+exit "$status"

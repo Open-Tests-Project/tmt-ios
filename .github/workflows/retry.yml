@@ -1,0 +1,29 @@
+name: Try again without a Mac
+
+# GitHub does not always have a free Mac. It then ends the job after 15 minutes
+# without running a test. This starts such jobs again; it never repeats a test that failed.
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+
+concurrency:
+  group: retry-${{ github.event.workflow_run.id }}
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  retry:
+    name: Start the jobs again that got no Mac
+    if: github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/retry_without_mac.py "$RUN_ID"
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          GH_TOKEN: ${{ github.token }}

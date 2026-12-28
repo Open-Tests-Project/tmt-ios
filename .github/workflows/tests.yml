@@ -1,0 +1,102 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Every scenario, also on an iPad, every Monday.
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Which tests to run"
+        type: choice
+        options: [smoke, full, unit]
+        default: smoke
+
+concurrency:
+  # A push takes the place of the run before it, but does not stop the weekly run.
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    name: TMTCore and OpenTestsKit packages
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select the newest Xcode that is not a trial version
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|candidate' | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          swift --version
+
+      - name: Check the shared files and test both packages
+        run: scripts/test.sh
+
+  # The jobs of the app: which tests, on which device. GitHub's Macs differ in
+  # the versions of Xcode and iOS they have, so each iOS has a Mac of its own kind.
+  # A kind is named, not "latest", so that it changes only when we change it.
+  plan:
+    name: Choose the tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      systems: ${{ steps.plan.outputs.systems }}
+      mode: ${{ steps.plan.outputs.mode }}
+    steps:
+      - id: plan
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'full' || inputs.mode || 'smoke' }}
+        run: |
+          oldest='{"ios":"18","mac":"macos-15","device":"iPhone 16"}'
+          middle='{"ios":"26","mac":"macos-26","device":"iPhone Air"}'
+          newest='{"ios":"27","mac":"xcode-27","device":"iPhone Air"}'
+          # The iPad gives the other test: 25 circles, not 13.
+          ipad='{"ios":"27","mac":"xcode-27","device":"iPad Air 11-inch (M4)"}'
+          if [[ "$MODE" == full ]]; then
+            echo "systems=[$oldest,$newest,$ipad]" >> "$GITHUB_OUTPUT"
+          else
+            echo "systems=[$oldest,$middle,$newest]" >> "$GITHUB_OUTPUT"
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: App, ${{ needs.plan.outputs.mode }}, ${{ matrix.system.device }}, iOS ${{ matrix.system.ios }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(needs.plan.outputs.systems) }}
+    runs-on: ${{ matrix.system.mac }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select the newest Xcode that is not a trial version
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|candidate' | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+
+      - name: Run the tests
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
+          IOS_VERSION: ${{ matrix.system.ios }}
+          DEVICE: ${{ matrix.system.device }}
+        run: scripts/ci-test.sh "$MODE"
+
+      - name: Upload the results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tmt-xcresult-ios${{ matrix.system.ios }}-${{ strategy.job-index }}-${{ github.run_attempt }}
+          path: build/test-results/tmt.xcresult
+          retention-days: 14
+          if-no-files-found: ignore

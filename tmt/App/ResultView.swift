@@ -85,8 +85,8 @@ private struct PartResult: View {
 }
 
 /// A label and its value; the value goes underneath at the largest text sizes.
-/// The two stay separate elements for VoiceOver: merged into one, the row
-/// fails Xcode's accessibility audit on the iPad's wide layout.
+/// The two are one element for VoiceOver. Xcode's accessibility audit warns
+/// about that on the iPad's wide layout; the UI tests check the element itself.
 private struct ResultLine: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let label: String

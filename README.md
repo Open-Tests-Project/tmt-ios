@@ -1,5 +1,7 @@
 # Trail making for iOS
 
+[![Tests](https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml/badge.svg)](https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml)
+
 A free and open-source trail-making test for iPhone and iPad, for research:
 circles to connect in order, first numbers (part A), then numbers and letters
 in turn (part B). It is the iOS counterpart of
@@ -96,10 +98,22 @@ Open `tmt.xcodeproj` in Xcode 16 or later (iOS 17 and later).
 scripts/test.sh            # the two packages, on the Mac
 scripts/ci-test.sh unit    # the app's unit tests, on a simulator
 scripts/ci-test.sh smoke   # unit tests and the Gherkin scenarios
+scripts/ci-test.sh full    # these, and the pictures of every screen and of the App Store
+IOS_VERSION=18 DEVICE="iPhone 16" scripts/ci-test.sh smoke   # on a given system and device
 ```
 
 If `xcode-select` points at the Command Line Tools, prefix the commands with
 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
+
+GitHub Actions runs the same scripts (`.github/workflows/tests.yml`): the
+packages and `smoke` on every push to `main` and on every pull request, on an
+iPhone with iOS 18, 26 and 27; `full` each Monday, on an iPhone with iOS 18 and
+27 and on an iPad with iOS 27. The page of a run says which scenarios ran and
+what failed. The app also supports iOS 17, which these runs do not cover yet.
+
+When GitHub has no free Mac, it ends a job after 15 minutes without running a
+test. `.github/workflows/retry.yml` then starts that job again. It never repeats
+a test that failed.
 
 ## Shared files
 
