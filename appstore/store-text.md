@@ -13,7 +13,7 @@ is turned on for this repository (branch `main`, folder `/docs`).
 
 ## App Information
 
-- **Name:** Open Trail Making Test (both languages)
+- **Name:** Trail Making Test - Open Tests (both languages; 30 characters, Apple's limit)
 - **Subtitle, English:** Connect numbers and letters
 - **Subtitle, Italiano:** Collega numeri e lettere
 - **Primary category:** Education. No secondary category.
@@ -29,6 +29,8 @@ is turned on for this repository (branch `main`, folder `/docs`).
 ## Description
 
 ### English
+
+Part of the Open Tests Project: free, open-source tests for research.
 
 A trail-making test for research on iPhone and iPad. Connect the circles in order, as fast as you can: first numbers (part A), then numbers and letters in turn (part B).
 
@@ -54,6 +56,8 @@ PRIVATE AND OPEN
 There are no norms for these times. A time on a touch screen cannot be compared with a time on paper, or with a time on another device. This app is a research tool. It is not a diagnostic tool and gives no medical advice.
 
 ### Italiano
+
+Fa parte dell'Open Tests Project: test gratuiti e open source per la ricerca.
 
 Un test di trail making per la ricerca, su iPhone e iPad. Collega i cerchi in ordine, il più velocemente possibile: prima i numeri (parte A), poi numeri e lettere alternati (parte B).
 
