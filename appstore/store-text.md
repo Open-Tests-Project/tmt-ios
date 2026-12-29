@@ -11,6 +11,24 @@ App Store Connect app id 6851476503, bundle id `com.zsimolabs.tmt`, SKU `tmt-ios
 The pages are in `docs/`. They work once `docs/` is on `main` and GitHub Pages
 is turned on for this repository (branch `main`, folder `/docs`).
 
+## What's New in version 1.0.1
+
+To send as soon as Apple has approved 1.0: App Store Connect opens a new
+version only then. The build is 4. The description, the pictures and the
+other texts stay those of 1.0.
+
+### English (U.K. / U.S.)
+
+For people who run studies:
+
+• Saved sessions are kept out of the backups of the device, to iCloud or to a computer, also those saved with version 1.0. They leave the device only when you export them: export before you reset or replace the device
+
+### Italiano
+
+Per chi conduce studi:
+
+• Le sessioni salvate restano fuori dai backup del dispositivo, su iCloud o su un computer, anche quelle salvate con la versione 1.0. Lasciano il dispositivo solo quando le esporti: esportale prima di ripristinare o sostituire il dispositivo
+
 ## App Information
 
 - **Name:** Trail Making Test - Open Tests (both languages; 30 characters, Apple's limit)
