@@ -13,7 +13,8 @@ let testEnvironment = RunEnvironment(
 func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval = 1_800_000_000,
              finishPartB: Bool = true, partBRunsOutOfTime: Bool = false,
              handUsed: TrailSessionRecord.Hand? = nil,
-             writingHand: TrailSessionRecord.WritingHand? = nil) throws -> TrailSessionRecord {
+             writingHand: TrailSessionRecord.WritingHand? = nil,
+             timePoint: String? = nil, environment: RunEnvironment = testEnvironment) throws -> TrailSessionRecord {
     let definition = try standard()
     let plan = try TrailPlan(definition: definition, language: "en", seed: seed)
     var runs: [TrailRun] = []
@@ -47,7 +48,64 @@ func session(seed: UInt32 = 5, participant: String = "P01", start: TimeInterval 
                         soundOnReached: false, vibrationOnMistake: false, resultShown: false, countdownSeconds: 3),
         display: .init(sheetWidthPoints: 700, circleDiameter: 0.1, aspectRatio: 0.75, pointsPerInch: 132,
                        densityBasis: .deviceType),
-        environment: testEnvironment, handUsed: handUsed, writingHand: writingHand)
+        environment: environment, handUsed: handUsed, writingHand: writingHand, timePoint: timePoint)
+}
+
+@Test func theTimePointIsSavedWithoutSpacesAroundItAndLeftOutWhenEmpty() throws {
+    let labelled = try session(timePoint: "  after ")
+    #expect(labelled.timePoint == "after")
+    let text = String(decoding: try labelled.jsonData(), as: UTF8.self)
+    #expect(text.contains("\"timePoint\" : \"after\""))
+    #expect(try TrailSessionRecord.load(from: labelled.jsonData()).timePoint == "after")
+
+    for none in [nil, "", "  \n"] as [String?] {
+        let record = try session(timePoint: none)
+        #expect(record.timePoint == nil)
+        #expect(!String(decoding: try record.jsonData(), as: UTF8.self).contains("timePoint"))
+    }
+
+    // Both tables carry it, in their last column but the sessions table's measurement version.
+    let other = try session(participant: "P02", start: 1_800_000_500)
+    let sessions = rows(TrailSessionRecord.sessionsCSV([labelled, other]))
+    #expect(sessions[0].suffix(2) == ["time_point", "measurement_version"])
+    #expect(sessions[1].suffix(2) == ["after", ""] && sessions[2].suffix(2) == ["", ""])
+    let targets = rows(TrailSessionRecord.targetsCSV([labelled, other]))
+    #expect(targets[0].last == "time_point")
+    let ofLabelled = targets.dropFirst().filter { $0[1] == "P01" }, ofOther = targets.dropFirst().filter { $0[1] == "P02" }
+    #expect(!ofLabelled.isEmpty && ofLabelled.allSatisfy { $0.last == "after" })
+    #expect(!ofOther.isEmpty && ofOther.allSatisfy { $0.last == "" })
+}
+
+@Test func aSelectionByTimePointHoldsTheSessionsThatHaveIt() throws {
+    let saved = [try session(timePoint: "before"), try session(participant: "P02", start: 1_800_000_500, timePoint: "after"),
+                 try session(participant: "P03", start: 1_800_001_000)]
+    func held(_ points: [String]) -> [String] {
+        TrailSessionRecord.held(by: ExportSelection(timePoints: points), among: saved).map(\.participant)
+    }
+    #expect(held(["before"]) == ["P01"])
+    #expect(held(["after", ""]) == ["P02", "P03"])
+    #expect(held([""]) == ["P03"])
+    #expect(held(["Before"]).isEmpty)
+    #expect(TrailSessionRecord.held(by: ExportSelection(), among: saved).count == 3)
+}
+
+@Test func theMeasurementVersionIsSavedAndWrittenToTheSessionsTable() throws {
+    var measured = testEnvironment
+    measured.measurementVersion = 3
+    let record = try session(environment: measured)
+    #expect(String(decoding: try record.jsonData(), as: UTF8.self).contains("\"measurementVersion\" : 3"))
+    #expect(try TrailSessionRecord.load(from: record.jsonData()).environment.measurementVersion == 3)
+
+    // A session saved before the app wrote the number is read, and its column is empty.
+    let earlier = try session(participant: "P02", start: 1_800_000_500)
+    #expect(earlier.environment.measurementVersion == nil)
+    #expect(!String(decoding: try earlier.jsonData(), as: UTF8.self).contains("measurementVersion"))
+    #expect(try TrailSessionRecord.load(from: earlier.jsonData()) == earlier)
+    let table = rows(TrailSessionRecord.sessionsCSV([record, earlier]))
+    #expect(table[0].last == "measurement_version" && table[1].last == "3" && table[2].last == "")
+
+    // The number the app saves is a whole number from 1.
+    #expect(measurementVersion >= 1)
 }
 
 @Test func theHandsAreSavedWhenTheResearcherRecordedThem() throws {

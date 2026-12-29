@@ -37,6 +37,8 @@ final class SessionModel {
     let participant: String
     let handUsed: TrailSessionRecord.Hand?
     let writingHand: TrailSessionRecord.WritingHand?
+    /// The researcher's label for when in a study the session takes place, when there is one.
+    let timePoint: String?
     let settings: TrailSessionRecord.Settings
     let plan: TrailPlan
     let startedAt = Date()
@@ -69,12 +71,13 @@ final class SessionModel {
 
     init(definition: TrailDefinition, language: String, participant: String,
          handUsed: TrailSessionRecord.Hand? = nil, writingHand: TrailSessionRecord.WritingHand? = nil,
-         settings: TrailSessionRecord.Settings) throws {
+         timePoint: String? = nil, settings: TrailSessionRecord.Settings) throws {
         self.definition = definition
         self.language = language
         self.participant = participant
         self.handUsed = handUsed
         self.writingHand = writingHand
+        self.timePoint = timePoint
         self.settings = settings
         self.plan = try TrailPlan(definition: definition, language: language, seed: settings.seed)
     }
@@ -225,6 +228,6 @@ final class SessionModel {
             display: .init(sheetWidthPoints: sheetWidthPoints, circleDiameter: definition.sheet.circleDiameter,
                            aspectRatio: definition.sheet.aspectRatio, pointsPerInch: density?.pointsPerInch,
                            densityBasis: density?.basis),
-            environment: environment, handUsed: handUsed, writingHand: writingHand)
+            environment: environment, handUsed: handUsed, writingHand: writingHand, timePoint: timePoint)
     }
 }

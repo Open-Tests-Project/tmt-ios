@@ -331,6 +331,33 @@ extension Cucumber: @retroactive StepImplementation {
             flip("recordHandToggle", to: "1")
         }
 
+        When("I set the time point to {string}") { match, _ in
+            let text = try match.first(\.string)
+            let field = app.textFields["timePointField"]
+            XCTAssertTrue(reveal(field), "no time point field in the settings")
+            // The field reports the whole row as its frame, and its text is at
+            // the row's end: a touch there reaches it. What is in it goes first.
+            for _ in 0..<3 where (field.value as? String) != text {
+                field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).withOffset(CGVector(dx: -20, dy: 0)).tap()
+                let current = (field.value as? String) ?? ""
+                let placeholder = field.placeholderValue ?? ""
+                let typed = current == placeholder ? 0 : current.count
+                field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed) + text + "\n")
+            }
+            XCTAssertEqual(field.value as? String, text, "the time point was not typed")
+        }
+
+        Then("the start screen shows the time point {string}") { match, _ in
+            let note = app.staticTexts["timePointNote"]
+            XCTAssertTrue(note.waitForExistence(timeout: 5), "no time point on the start screen")
+            XCTAssertTrue(note.label.hasSuffix(": " + (try match.first(\.string))), "the start screen says: \(note.label)")
+        }
+
+        Then("the start screen shows no time point") { _, _ in
+            XCTAssertTrue(any("researchBadge").waitForExistence(timeout: 5), "research mode is off")
+            XCTAssertFalse(app.staticTexts["timePointNote"].exists, "a time point where none was set")
+        }
+
         // The two questions of the start screen are menus.
         func answer(_ menu: String, with choice: String) {
             let button = any(menu)

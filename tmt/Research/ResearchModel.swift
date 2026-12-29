@@ -25,6 +25,7 @@ final class ResearchModel {
         static let showsResult = "researchShowsResult"
         static let sameSheets = "researchSameSheets"
         static let recordsHand = "researchRecordsHand"
+        static let timePoint = "researchTimePoint"
         static let seed = "researchSeed"
     }
 
@@ -76,6 +77,13 @@ final class ResearchModel {
         didSet { defaults.set(recordsHand, forKey: Key.recordsHand) }
     }
 
+    /// The researcher's label for when in a study the sessions take place
+    /// ("before", "after", "2"), saved with every session from now on. Empty
+    /// for none.
+    var timePoint: String {
+        didSet { defaults.set(timePoint, forKey: Key.timePoint) }
+    }
+
     /// Newest first.
     private(set) var sessions: [TrailSessionRecord] = []
 
@@ -99,6 +107,7 @@ final class ResearchModel {
         self.sameSheets = defaults.bool(forKey: Key.sameSheets)
         self.seed = UInt32(clamping: defaults.integer(forKey: Key.seed))
         self.recordsHand = defaults.bool(forKey: Key.recordsHand)
+        self.timePoint = defaults.string(forKey: Key.timePoint) ?? ""
         self.sessions = archive.loadAll()
         removeExports()
     }
@@ -126,6 +135,12 @@ final class ResearchModel {
 
     /// Whether the start screen asks for the hands.
     var asksForHand: Bool { isEnabled && recordsHand }
+
+    /// The time point the next session is saved with, when there is one.
+    var currentTimePoint: String? {
+        let label = timePoint.trimmingCharacters(in: .whitespacesAndNewlines)
+        return isEnabled && !label.isEmpty ? label : nil
+    }
 
     /// The settings of the next session. Outside research mode, and when the
     /// study does not fix the sheets, the session draws its own seed.

@@ -166,8 +166,10 @@ private func freshDefaults() -> UserDefaults {
         research.sameSheets = true
         research.seed = 4_294_967_295
         research.recordsHand = true
+        research.timePoint = "after"
 
         let again = ResearchModel(defaults: defaults, directory: directory, exports: directory.appendingPathExtension("exports"))
+        #expect(again.timePoint == "after" && again.currentTimePoint == "after")
         #expect(again.input == .tap)
         #expect(!again.marksReached)
         #expect(again.soundOnMistake)
@@ -215,6 +217,41 @@ private func freshDefaults() -> UserDefaults {
         #expect(record.handUsed == .left && record.writingHand == .right)
         let plain = try tmtTests.session(settings: research.settingsForNextSession())
         #expect(plain.record(environment: environment).handUsed == nil)
+    }
+
+    @Test func theTimePointIsSavedWithTheSessionsOfResearchMode() throws {
+        let (research, _, _) = freshResearch()
+        #expect(research.timePoint.isEmpty && research.currentTimePoint == nil)
+        research.timePoint = "  before "
+        #expect(research.currentTimePoint == nil)   // not outside research mode
+        research.isEnabled = true
+        #expect(research.currentTimePoint == "before")
+        research.timePoint = "   "
+        #expect(research.currentTimePoint == nil)   // only spaces: none
+
+        research.timePoint = "before"
+        let session = try SessionModel(definition: AppModel.bundledTests()[0], language: "en", participant: "P-9",
+                                       timePoint: research.currentTimePoint,
+                                       settings: research.settingsForNextSession())
+        #expect(session.record(environment: environment).timePoint == "before")
+        let plain = try tmtTests.session(settings: research.settingsForNextSession())
+        #expect(plain.record(environment: environment).timePoint == nil)
+
+        // The export can choose by it, and the sessions without one are a choice of their own.
+        research.save(session.record(environment: environment))
+        research.save(plain.record(environment: environment))
+        #expect(research.sessions(heldBy: ExportSelection(timePoints: ["before"])).map(\.timePoint) == ["before"])
+        #expect(research.sessions(heldBy: ExportSelection(timePoints: [""])).map(\.timePoint) == [nil])
+        #expect(research.sessions(heldBy: ExportSelection()).count == 2)
+    }
+
+    @Test func aSessionSavesTheAppsMeasurementVersion() throws {
+        #expect(RunEnvironment.current.measurementVersion == measurementVersion)
+        let (research, _, _) = freshResearch()
+        let record = try tmtTests.session(settings: research.settingsForNextSession()).record(environment: .current)
+        #expect(record.environment.measurementVersion == measurementVersion)
+        let row = TrailSessionRecord.sessionsCSV([record]).split(separator: "\n").map { $0.split(separator: ",", omittingEmptySubsequences: false) }
+        #expect(row[0].last == "measurement_version" && row[1].last == Substring(String(measurementVersion)))
     }
 
     /// A session on its first sheet, with one circle touched two seconds

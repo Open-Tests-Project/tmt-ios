@@ -16,6 +16,10 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
     public var id: UUID
     /// The participant code the researcher typed. May be empty.
     public var participant: String
+    /// The researcher's label for when in a study the session took place
+    /// ("before", "after", "2"), when there is one. Never empty, and without
+    /// spaces around it.
+    public var timePoint: String?
     /// The hand the participant answered with and the hand they write with,
     /// when the researcher recorded them. Whether the test was taken with
     /// the writing hand follows from the two.
@@ -190,11 +194,13 @@ public struct TrailSessionRecord: Codable, Sendable, Equatable, Identifiable, Ar
     /// Builds the record from the runs of a session, in the order they were shown.
     public init(runs: [TrailRun], participant: String, startedAt: Date, finishedAt: Date, test: Test,
                 settings: Settings, display: Display, environment: RunEnvironment, id: UUID = UUID(),
-                handUsed: Hand? = nil, writingHand: WritingHand? = nil) {
+                handUsed: Hand? = nil, writingHand: WritingHand? = nil, timePoint: String? = nil) {
         self.format = Self.format
         self.formatVersion = Self.currentFormatVersion
         self.id = id
         self.participant = participant
+        let label = timePoint?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        self.timePoint = label.isEmpty ? nil : label
         self.handUsed = handUsed
         self.writingHand = writingHand
         self.startedAt = Timestamp.rounded(startedAt)
@@ -284,7 +290,7 @@ extension TrailSessionRecord {
 
     /// The saved sessions a selection holds.
     public static func held(by selection: ExportSelection, among saved: [TrailSessionRecord]) -> [TrailSessionRecord] {
-        saved.filter { selection.holds(test: $0.test.id, startedAt: $0.startedAt) }
+        saved.filter { selection.holds(test: $0.test.id, timePoint: $0.timePoint, startedAt: $0.startedAt) }
     }
 
     /// The zip a researcher takes away: what the export is, the two tables
@@ -327,14 +333,14 @@ extension TrailSessionRecord {
         "sheet_width_mm", "sheet_height_mm", "circle_diameter_mm", "density_basis",
         "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
         "window_width", "window_height", "text_scale",
-        "test_file_sha256",
+        "test_file_sha256", "time_point", "measurement_version",
     ]
 
     public static let targetColumns = [
         "session_id", "participant", "test_id", "test_version", "language", "started_at", "input",
         "part", "practice", "sheet", "generator", "seed", "trail_length", "near_trail",
         "position", "label", "x", "y", "distance",
-        "reached_ms", "segment_ms", "mistakes_before",
+        "reached_ms", "segment_ms", "mistakes_before", "time_point",
     ]
 
     /// One row per session. The columns `part_1…` and `part_2…` hold the first
@@ -344,7 +350,9 @@ extension TrailSessionRecord {
     /// `timed_out` and `reached` say how it ended. `interrupted_ms` is time
     /// inside the part's time, not taken out of it. `tools` lists what touched
     /// the screen ("finger", or "finger pencil" when both did); `hand_used`
-    /// and `writing_hand` are empty unless the researcher recorded them. The lengths
+    /// and `writing_hand` are empty unless the researcher recorded them, and so
+    /// is `time_point` unless the researcher set one; `measurement_version` is
+    /// empty for a session saved before the app wrote it. The lengths
     /// are in sheet widths, `reach_margin` in circle diameters; the sizes in
     /// millimetres are empty when the screen's density is not known.
     public static func sessionsCSV(_ records: [TrailSessionRecord]) -> String {
@@ -389,7 +397,8 @@ extension TrailSessionRecord {
                 CSV.number(environment.displayHz, decimals: 0), environment.appVersion, environment.appBuild,
                 CSV.number(environment.windowWidth, decimals: 1), CSV.number(environment.windowHeight, decimals: 1),
                 CSV.number(environment.textScale, decimals: 2),
-                record.test.fileSHA256 ?? "",
+                record.test.fileSHA256 ?? "", record.timePoint ?? "",
+                environment.measurementVersion.map(String.init) ?? "",
             ]
             rows.append(row)
         }
@@ -422,6 +431,7 @@ extension TrailSessionRecord {
                         CSV.number(target.y, decimals: 4), CSV.number(distance, decimals: 4),
                         CSV.number(reached, decimals: 1), CSV.number(segment, decimals: 1),
                         String(entry.mistakes.filter { $0.expected == index }.count),
+                        record.timePoint ?? "",
                     ])
                 }
             }

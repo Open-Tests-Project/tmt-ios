@@ -44,7 +44,8 @@ extension RunEnvironment {
             systemVersion: UIDevice.current.systemVersion,
             displayHz: Double(UIScreen.main.maximumFramesPerSecond),
             onsetClock: onsetClock,
-            responseClock: responseClock)
+            responseClock: responseClock,
+            measurementVersion: TMTCore.measurementVersion)
     }
 
     /// The hardware identifier, such as `iPad16,3`. In the simulator, the

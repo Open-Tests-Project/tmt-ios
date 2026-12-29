@@ -35,6 +35,12 @@ struct StartView: View {
                         if research.isEnabled {
                             ResearchBadge(text: strings.researchMode)
                                 .padding(.top, 6)
+                            if let timePoint = research.currentTimePoint {
+                                Text("\(strings.timePoint): \(timePoint)")
+                                    .font(.footnote)
+                                    .foregroundStyle(.readableSecondary)
+                                    .accessibilityIdentifier("timePointNote")
+                            }
                         }
                     }
 
@@ -152,6 +158,7 @@ struct StartView: View {
                                                participant: research.isEnabled ? participantCode : "",
                                                handUsed: research.asksForHand ? handUsed : nil,
                                                writingHand: research.asksForHand ? writingHand : nil,
+                                               timePoint: research.currentTimePoint,
                                                settings: settings),
                settings.seedFixed || UITestSupport.suitsTheTests(session.plan) {
                 self.session = session

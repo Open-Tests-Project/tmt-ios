@@ -22,6 +22,9 @@ cd "$(dirname "$0")/.."
 
 # The files taken from the shared repository are the ones shared.json records.
 python3 scripts/shared_files.py check
+# The files that measure are the ones measurement.json records, and the
+# measurement version in the code is the one it names.
+python3 scripts/measurement.py check
 
 mode="${1:-smoke}"
 tags=""

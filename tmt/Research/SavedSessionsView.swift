@@ -104,6 +104,9 @@ struct SessionDetailView: View {
             Section {
                 LabeledContent(strings.participant,
                                value: record.participant.isEmpty ? strings.unknownParticipant : record.participant)
+                if let timePoint = record.timePoint {
+                    LabeledContent(strings.timePoint, value: timePoint)
+                }
                 LabeledContent(strings.test, value: "\(record.test.name) \(record.test.version)")
                 LabeledContent(strings.language, value: record.test.language)
                 LabeledContent(strings.started,

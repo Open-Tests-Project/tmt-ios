@@ -131,6 +131,20 @@ struct SettingsView: View {
                     } footer: {
                         Text(strings.recordHandFooter).foregroundStyle(.readableSecondary)
                     }
+
+                    Section {
+                        LabeledContent(strings.timePoint) {
+                            TextField(strings.timePointNone, text: $research.timePoint)
+                                .multilineTextAlignment(.trailing)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .submitLabel(.done)
+                                .accessibilityLabel(strings.timePoint)
+                                .accessibilityIdentifier("timePointField")
+                        }
+                    } footer: {
+                        Text(strings.timePointFooter).foregroundStyle(.readableSecondary)
+                    }
                 }
 
                 // Sessions stay reachable after research mode is switched off,

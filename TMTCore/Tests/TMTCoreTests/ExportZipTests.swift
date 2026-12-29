@@ -42,7 +42,9 @@ struct ExportZipTests {
         #expect(document["format"] as? String == "open-tests/trail-selection-cases")
         #expect(document["formatVersion"] as? Int == 1)
         let cases = try #require(document["cases"] as? [[String: Any]])
-        #expect(cases.count == 12)
+        #expect(cases.count == 19)
+        // Seven of them choose by time point, with the empty text for a session that has none.
+        #expect(cases.filter { ($0["selection"] as? [String: Any])?["timePoints"] != nil }.count == 7)
         for item in cases {
             let name = try #require(item["name"] as? String)
             let written = try #require(item["selection"])

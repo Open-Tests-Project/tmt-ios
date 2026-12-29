@@ -263,7 +263,10 @@ the edge" is held to the last digit too.
 For each sheet, practice sheets included: the sheet itself, when each circle
 was reached, every mistake (which circle, when, which one was due), every lift,
 every tap with its position, every interruption (`kind`, `fromMs`, `toMs`),
-and in drawing mode the whole line as points with their times. For the session: the participant code, and when the researcher
+and in drawing mode the whole line as points with their times. For the session: the participant code, the
+researcher's label for when in a study the session took place (`timePoint`:
+"before", "after", "2"; saved without spaces around it, and left out when
+empty, as in the IAT), and when the researcher
 recorded them the hand the participant answered with (`handUsed`: `left` or
 `right`) and the hand they write with (`writingHand`: `left`, `right` or
 `both`), the test's id, version and
@@ -311,6 +314,11 @@ setting is about the texts around the sheet; the size the sheet and a circle
 had on the screen is saved apart, as said above. A session saved before the
 apps wrote these three does not have them, and its columns in the table are
 empty.
+
+The `environment` also holds `measurementVersion`, the app's measurement
+version: a whole number from 1 that an app raises only when a change touches
+what is measured (see the README, "The measurement version"). A session
+saved before the apps wrote it does not have it.
 
 The result of a sheet:
 
@@ -390,6 +398,8 @@ How the files are written:
 | `window_width`, `window_height` | The size of the app's window when the session started, when the session has it | 1 decimal |
 | `text_scale` | The system's text size setting, when the session has it | 2 decimals |
 | `test_file_sha256` | SHA-256 of the test file, when the test was loaded from one | as saved |
+| `time_point` | The researcher's label for when in a study the session took place; empty when there is none | as saved |
+| `measurement_version` | The app's measurement version; empty when the session does not have it | whole number |
 
 **targets**: one row per circle of every sheet, practice sheets included, in
 the order the sheets were shown and the circles are due.
@@ -406,6 +416,7 @@ the order the sheets were shown and the circles are due.
 | `reached_ms` | When the circle was reached, since the sheet appeared; empty when it was not | 1 decimal |
 | `segment_ms` | The time since the circle before, or for the first circle since the sheet appeared; empty unless both were reached | 1 decimal |
 | `mistakes_before` | Mistakes made while this circle was the one due | whole number |
+| `time_point` | As in the sessions table | as saved |
 
 The JSON file holds everything, including the drawn line.
 
@@ -421,15 +432,16 @@ hands it to the system's share sheet, and where it goes from there (mail, a
 cloud folder, a cable to a computer) is the researcher's choice. The app
 sends nothing by itself.
 
-**Which sessions.** All of them, or a selection: the sessions of some tests, those started within
-some days. A selection has a part for each of these, and a
+**Which sessions.** All of them, or a selection: the sessions of some tests, those with some time points,
+those started within some days. A selection has a part for each of these, and a
 part that is left out limits nothing. `tests` holds ids of
-tests, and a session is held from the instant `from` up to, and not
+tests, `timePoints` time points (the empty text stands for a session that
+has none), and a session is held from the instant `from` up to, and not
 including, the instant `before`. What counts is the
 instant a session started, not the day written in it: the app turns the days
 a researcher picks into two instants, in the time zone of the device, the
 second one at the start of the day after the last day picked.
-`export/selection-cases.json` has the rule and 12 selections of the saved
+`export/selection-cases.json` has the rule and 19 selections of the saved
 sessions of `export/sessions.json`, each with the sessions it holds. A
 selection that holds no session gives no export.
 

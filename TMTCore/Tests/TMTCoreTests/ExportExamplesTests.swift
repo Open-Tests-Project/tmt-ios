@@ -73,8 +73,9 @@ private func tappedOnATablet() throws -> TrailSessionRecord {
                        densityBasis: .deviceType),
         environment: .init(app: "tmt", appVersion: "1.0", appBuild: "1", deviceModel: "iPad16,3", system: "iPadOS",
                            systemVersion: "27.0", displayHz: 120, onsetClock: "frame", responseClock: "touch",
-                           windowWidth: 834, windowHeight: 1210, textScale: 1),
-        id: UUID(uuidString: "00000000-0000-4000-8000-000000000001")!, handUsed: .left, writingHand: .right)
+                           windowWidth: 834, windowHeight: 1210, textScale: 1, measurementVersion: 1),
+        id: UUID(uuidString: "00000000-0000-4000-8000-000000000001")!, handUsed: .left, writingHand: .right,
+        timePoint: "before")
 }
 
 /// Draws a line from where it is to each of these circles in turn, one move
@@ -146,7 +147,7 @@ private func drawnUntilTheTimeRanOut() throws -> TrailSessionRecord {
                        densityBasis: .knownModel),
         environment: .init(app: "tmt", appVersion: "1.0", appBuild: "1", deviceModel: "iPad16,1", system: "iPadOS",
                            systemVersion: "27.0", displayHz: 60, onsetClock: "frame", responseClock: "touch"),
-        id: UUID(uuidString: "00000000-0000-4000-8000-000000000002")!)
+        id: UUID(uuidString: "00000000-0000-4000-8000-000000000002")!, timePoint: "after")
 }
 
 /// No participant code: the short form on a phone, stopped by the researcher
@@ -194,9 +195,10 @@ private func aTestInAnotherAlphabet() throws -> TrailSessionRecord {
                         soundOnReached: false, vibrationOnMistake: false, resultShown: false, countdownSeconds: 3),
         display: .init(sheetWidthPoints: 370, circleDiameter: 0.19, aspectRatio: 0.55, pointsPerInch: 153.33,
                        densityBasis: .deviceType),
+        // A later measurement version than the first session's, and no time point.
         environment: .init(app: "tmt", appVersion: "1.0", appBuild: "1", deviceModel: "iPhone17,3", system: "iOS",
                            systemVersion: "27.0", displayHz: 120, onsetClock: "frame", responseClock: "touch",
-                           windowWidth: 402, windowHeight: 874, textScale: 1.35),
+                           windowWidth: 402, windowHeight: 874, textScale: 1.35, measurementVersion: 2),
         id: UUID(uuidString: "00000000-0000-4000-8000-000000000004")!)
 }
 
@@ -229,6 +231,9 @@ private func shared(_ name: String, _ kind: String) throws -> Data {
     #expect(examples[2].summary.parts.map(\.id) == ["A"] && examples[2].sheets.count == 3)
     #expect(examples[2].display.circleDiameterMm == nil && examples[2].environment.displayHz == nil)
     #expect(examples[3].sheets[3].sheet.targets[1].label == "α")
+    // Two sessions have a time point and two a measurement version; one has both.
+    #expect(examples.map(\.timePoint) == ["before", "after", nil, nil])
+    #expect(examples.map(\.environment.measurementVersion) == [1, nil, nil, 2])
 }
 
 @Test func theSharedExamplesGiveTheSharedTables() throws {

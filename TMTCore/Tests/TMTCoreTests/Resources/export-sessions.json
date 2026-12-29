@@ -16,6 +16,7 @@
       "appVersion" : "1.0",
       "deviceModel" : "iPad16,3",
       "displayHz" : 120,
+      "measurementVersion" : 1,
       "onsetClock" : "frame",
       "responseClock" : "touch",
       "system" : "iPadOS",
@@ -1184,6 +1185,7 @@
       "name" : "Trail Making Test",
       "version" : "1.0.1"
     },
+    "timePoint" : "before",
     "writingHand" : "right"
   },
   {
@@ -2231,7 +2233,8 @@
       "language" : "it",
       "name" : "Trail Making Test",
       "version" : "1.0.1"
-    }
+    },
+    "timePoint" : "after"
   },
   {
     "display" : {
@@ -2770,6 +2773,7 @@
       "appVersion" : "1.0",
       "deviceModel" : "iPhone17,3",
       "displayHz" : 120,
+      "measurementVersion" : 2,
       "onsetClock" : "frame",
       "responseClock" : "touch",
       "system" : "iOS",

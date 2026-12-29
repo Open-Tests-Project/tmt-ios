@@ -56,6 +56,26 @@ Feature: Research mode
     And the saved session shows "Left"
     And the saved session shows "Writing hand"
 
+  Scenario: The researcher labels the time point of the sessions
+    Given the app runs short sessions in English
+    When I open the settings
+    And I turn on research mode
+    And I close the settings
+    Then the start screen shows no time point
+    When I open the settings
+    And I set the time point to "before"
+    And I close the settings
+    Then the start screen shows the time point "before"
+    When I enter the participant code "P-023"
+    And I start the test
+    And I complete every sheet by drawing
+    And I close the results
+    And I open the settings
+    And I open the saved sessions
+    And I open the saved session of "P-023"
+    Then the saved session shows "Time point"
+    And the saved session shows "before"
+
   Scenario: A sheet that was interrupted says so in the saved session
     Given the app runs short sessions in English
     When I open the settings

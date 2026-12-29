@@ -34,14 +34,14 @@ SESSION_COLUMNS = [
     "sheet_width_mm", "sheet_height_mm", "circle_diameter_mm", "density_basis",
     "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
     "window_width", "window_height", "text_scale",
-    "test_file_sha256",
+    "test_file_sha256", "time_point", "measurement_version",
 ]
 
 TARGET_COLUMNS = [
     "session_id", "participant", "test_id", "test_version", "language", "started_at", "input",
     "part", "practice", "sheet", "generator", "seed", "trail_length", "near_trail",
     "position", "label", "x", "y", "distance",
-    "reached_ms", "segment_ms", "mistakes_before",
+    "reached_ms", "segment_ms", "mistakes_before", "time_point",
 ]
 
 
@@ -127,7 +127,8 @@ def session_rows(records):
             number(environment.get("displayHz"), 0), environment["appVersion"], environment["appBuild"],
             number(environment.get("windowWidth"), 1), number(environment.get("windowHeight"), 1),
             number(environment.get("textScale"), 2),
-            test.get("fileSHA256") or "",
+            test.get("fileSHA256") or "", record.get("timePoint") or "",
+            str(environment["measurementVersion"]) if environment.get("measurementVersion") is not None else "",
         ]
         rows.append(row)
     return rows
@@ -157,6 +158,7 @@ def target_rows(records):
                     str(index + 1), target["label"], number(target["x"], 4), number(target["y"], 4),
                     number(distance, 4), number(when, 1), number(segment, 1),
                     str(sum(1 for mistake in entry["mistakes"] if mistake["expected"] == index)),
+                    record.get("timePoint") or "",
                 ])
     return rows
 

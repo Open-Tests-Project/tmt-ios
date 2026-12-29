@@ -81,7 +81,8 @@ What it does differently from a paper sheet, and from the Android app:
 Off until a researcher turns it on in the settings. With it on, every session
 is saved on the device with a participant code, finished or stopped, and the
 saved sessions are exported as one zip (`tmt-export-….zip`), handed to the
-system's share sheet: all of them, or those of some tests and some days. The
+system's share sheet: all of them, or those of some tests, some time points
+and some days. The
 zip holds one row per session (`tmt-sessions-….csv`), one row per circle
 (`tmt-targets-….csv`), the full records with every touch
 (`tmt-sessions-….json`), and a first file that says what the export holds, so
@@ -90,12 +91,48 @@ columns, the selection and the zip are described in
 [`TMTCore/SPEC.md`](TMTCore/SPEC.md); `OpenTestsKit` writes the zip by hand,
 and the shared repository's `scripts/check_zip.py` reads one an app has made.
 
+**The time point** (from version 1.0.1). The settings of research mode have
+a field for a label that says when in a study the sessions take place
+("before", "after", "2"). It is kept until it is changed, the start screen
+shows it under the words "Research mode", and every session started while it
+is set is saved with it (`timePoint`), without spaces around it. Both tables
+have it in the column `time_point`, a saved session shows it, and the export
+page offers a choice of time points when the saved sessions have more than
+one.
+
+**The measurement version** (from version 1.0.1). Every saved session names
+the app's version, which changes for many reasons that leave the measurement
+alone. So it also names a second number, `environment.measurementVersion`,
+in the sessions table `measurement_version`: it is raised only when a change
+touches what is measured (the timing, what is shown during a sheet and
+where, the procedure, how a touch is taken), so sessions of this app with
+one number were measured in the same way. A session saved before has none.
+The number is this app's own: the same number in the Android app says
+nothing about this one. [`measurement.json`](measurement.json) names the
+files that measure, each with its SHA-256, and has the log of the numbers;
+the shared repository's README has the rule.
+
+```sh
+python3 scripts/measurement.py check                           # the measuring files are the ones recorded
+python3 scripts/measurement.py update                          # one changed, and what is measured did not
+python3 scripts/measurement.py update --raise "What changed."  # it did: the next number, in the code and in the log
+```
+
+Both test scripts run the check, and stop when a measuring file was changed
+without one of the two answers. The files that measure are the sheet
+generator, the sheet and the run in `TMTCore`, the random generator and the
+design tokens in `OpenTestsKit`, and in the app the session, its screen, the
+sheet's surface, the moving example, the sounds and the vibration. Not among
+them: what saves and exports a session, the settings (each one a session ran
+with is saved in it), the test files, which have their own version, and
+`AppStrings.swift`, although a few of its words are shown above a sheet.
+
 ## Build and test
 
 Open `tmt.xcodeproj` in Xcode 16 or later (iOS 17 and later).
 
 ```sh
-scripts/test.sh            # the two packages, on the Mac
+scripts/test.sh            # the shared files, the measuring files and the two packages, on the Mac
 scripts/ci-test.sh unit    # the app's unit tests, on a simulator
 scripts/ci-test.sh smoke   # unit tests and the Gherkin scenarios
 scripts/ci-test.sh full    # these, and the pictures of every screen and of the App Store

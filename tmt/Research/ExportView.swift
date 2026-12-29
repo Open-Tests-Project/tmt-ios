@@ -3,7 +3,7 @@
 //  tmt
 //
 //  What a researcher takes off the device: all the saved sessions, or those
-//  of some tests and some days, as one zip handed to the system's share
+//  of some tests, some time points and some days, as one zip handed to the system's share
 //  sheet. The app sends nothing by itself.
 //
 
@@ -18,6 +18,8 @@ struct ExportView: View {
 
     /// The tests left out. None, until the researcher takes one away.
     @State private var leftOut: Set<String> = []
+    /// The time points left out, the empty text for the sessions without one.
+    @State private var timePointsLeftOut: Set<String> = []
     @State private var someDays = false
     @State private var firstDay = Date()
     @State private var lastDay = Date()
@@ -42,6 +44,19 @@ struct ExportView: View {
             .sorted { ($0.name, $0.id) < ($1.name, $1.id) }
     }
 
+    private struct SavedTimePoint: Identifiable {
+        /// The time point as it is saved; the empty text for the sessions without one.
+        let id: String
+        let sessions: Int
+    }
+
+    /// The time points that have saved sessions, the sessions without one first.
+    private var timePoints: [SavedTimePoint] {
+        Dictionary(grouping: research.sessions, by: { $0.timePoint ?? "" })
+            .map { SavedTimePoint(id: $0.key, sessions: $0.value.count) }
+            .sorted { $0.id < $1.id }
+    }
+
     /// The days that have saved sessions, the first and the last.
     private var days: ClosedRange<Date> {
         let started = research.sessions.map(\.startedAt)
@@ -55,6 +70,9 @@ struct ExportView: View {
         var selection = ExportSelection()
         if !leftOut.isEmpty {
             selection.tests = tests.map(\.id).filter { !leftOut.contains($0) }
+        }
+        if !timePointsLeftOut.isEmpty {
+            selection.timePoints = timePoints.map(\.id).filter { !timePointsLeftOut.contains($0) }
         }
         if someDays {
             let instants = ExportSelection.instants(firstDay: min(firstDay, lastDay), lastDay: max(firstDay, lastDay),
@@ -86,6 +104,26 @@ struct ExportView: View {
                                 }
                             }
                             .accessibilityIdentifier("exportTest-\(test.id)")
+                        }
+                    }
+                }
+                if timePoints.count > 1 {
+                    Section(strings.timePoints) {
+                        ForEach(timePoints) { point in
+                            Toggle(isOn: Binding(
+                                get: { !timePointsLeftOut.contains(point.id) },
+                                set: { isIn in
+                                    if isIn { timePointsLeftOut.remove(point.id) } else { timePointsLeftOut.insert(point.id) }
+                                }
+                            )) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(point.id.isEmpty ? strings.timePointNone : point.id)
+                                    Text("\(point.sessions)")
+                                        .font(.caption)
+                                        .foregroundStyle(.interface(.textSecondary))
+                                }
+                            }
+                            .accessibilityIdentifier("exportTimePoint-\(point.id)")
                         }
                     }
                 }

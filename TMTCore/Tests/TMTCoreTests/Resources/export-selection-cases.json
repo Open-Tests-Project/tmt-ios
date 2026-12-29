@@ -2,8 +2,8 @@
   "format": "open-tests/trail-selection-cases",
   "formatVersion": 1,
   "description": [
-    "A researcher may export some of the saved sessions and not all. A selection says which: {\"tests\": ids, \"from\": instant, \"before\": instant}. Every part may be left out, and a part that is left out limits nothing.",
-    "A session is held when the id of its test is among \"tests\", and its \"startedAt\" is at \"from\" or later and earlier than \"before\". Ids are compared as they are written. What counts is the instant a session started, not the day written in it: an app turns the days a researcher picks into the two instants, in the time zone of the device, with \"before\" at the start of the day after the last one picked.",
+    "A researcher may export some of the saved sessions and not all. A selection says which: {\"tests\": ids, \"timePoints\": texts, \"from\": instant, \"before\": instant}. Every part may be left out, and a part that is left out limits nothing.",
+    "A session is held when the id of its test is among \"tests\", its time point is among \"timePoints\", where the empty text stands for a session that has none, and its \"startedAt\" is at \"from\" or later and earlier than \"before\". Ids and time points are compared as they are written. What counts is the instant a session started, not the day written in it: an app turns the days a researcher picks into the two instants, in the time zone of the device, with \"before\" at the start of the day after the last one picked.",
     "Each case is a selection and the sessions of sessions.json it holds, by their places in that file, counted from 0.",
     "The tables of a selection are the tables of the sessions it holds, and nothing in them says there were others. What says so is the first file of the export; ../spec.md describes it. A selection that holds no session gives no export."
   ],
@@ -116,6 +116,91 @@
       "selection": {
         "from": "2027-01-16T10:00:00.000Z",
         "before": "2027-01-16T10:00:00.000Z"
+      },
+      "sessions": []
+    },
+    {
+      "name": "One time point",
+      "selection": {
+        "timePoints": [
+          "before"
+        ]
+      },
+      "sessions": [
+        0
+      ]
+    },
+    {
+      "name": "Two time points",
+      "selection": {
+        "timePoints": [
+          "before",
+          "after"
+        ]
+      },
+      "sessions": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "The sessions without a time point",
+      "selection": {
+        "timePoints": [
+          ""
+        ]
+      },
+      "sessions": [
+        2,
+        3
+      ]
+    },
+    {
+      "name": "A time point and the sessions without one",
+      "selection": {
+        "timePoints": [
+          "",
+          "after"
+        ]
+      },
+      "sessions": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "A time point is compared as it is written",
+      "selection": {
+        "timePoints": [
+          "Before"
+        ]
+      },
+      "sessions": []
+    },
+    {
+      "name": "A test and a time point",
+      "selection": {
+        "tests": [
+          "trail-making"
+        ],
+        "timePoints": [
+          "after"
+        ]
+      },
+      "sessions": [
+        1
+      ]
+    },
+    {
+      "name": "A time point no session of the test has",
+      "selection": {
+        "tests": [
+          "trail-making-short"
+        ],
+        "timePoints": [
+          "before"
+        ]
       },
       "sessions": []
     },

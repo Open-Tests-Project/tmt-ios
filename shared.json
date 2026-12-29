@@ -1,11 +1,11 @@
 {
   "repository": "open-tests-spec",
-  "commit": "b576d60b2f4cfac40708bbd90134120ddd5a4296",
+  "commit": "27837bf7628397ec47395e2f664f98dcc7674442",
   "files": [
     {
       "from": "trail-making/spec.md",
       "to": "TMTCore/SPEC.md",
-      "sha256": "0ed2fbdd7d7b5197ddae8d350eeec6bdea944641804f5aeb7af85f678919ff81"
+      "sha256": "1780b2162d0c7ab64504dd86f96b5f2f59f8fee9824c4c308eab76b820296c4a"
     },
     {
       "from": "trail-making/definitions/trail-making.json",
@@ -40,27 +40,27 @@
     {
       "from": "trail-making/export/sessions.json",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/export-sessions.json",
-      "sha256": "303d2470e9851250a73e202e849d543bc4d7e5d93aa25b630d65a7fdbfd160ac"
+      "sha256": "c32f86f97af20d16956384af2a59932a2ba65ca8886855d9ceae021fad942c93"
     },
     {
       "from": "trail-making/export/sessions.csv",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/export-sessions.csv",
-      "sha256": "a69c8fa05557950d736160a57fbd5f5ecf62468f1653d09cafda313b66d70cb4"
+      "sha256": "e5e25ed6dc9b42dc5bd548a2866c8cbacddd141a1a41b9b98e85425197b910f4"
     },
     {
       "from": "trail-making/export/targets.csv",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/export-targets.csv",
-      "sha256": "dc6ff541e9882eb1aff0cd2ad959855ebe39c41058a936dda9ce07dd2506c902"
+      "sha256": "48a7661c71f1077de26d0c5e912eccc2db7c877b61aeeb4a2a822da089c1f230"
     },
     {
       "from": "trail-making/export/selection-cases.json",
       "to": "TMTCore/Tests/TMTCoreTests/Resources/export-selection-cases.json",
-      "sha256": "b16cbb2df2596b92da7a662c03e97e6908de220fc1d9853fc5a81d826137e1bb"
+      "sha256": "1d1eefd37af137da60f72b14182702d0c3d3f0fde08eb2d036bf6d672c612fc6"
     },
     {
       "from": "trail-making/reference/reference_export.py",
       "to": "scripts/reference_export.py",
-      "sha256": "d6c5ade4810b4036df554686818021c7914d5c3332b1ead9b9d5a199b1191e42"
+      "sha256": "d44ba589fd747f23f845dbabcdfae72df361b5db0ddc34a44c8e038d055a2e6d"
     },
     {
       "from": "trail-making/reference/reference_touches.py",
@@ -75,7 +75,7 @@
     {
       "from": "trail-making/features/Research.feature",
       "to": "Features/Research.feature",
-      "sha256": "36c3dc756f1387128e7755c5a5fa4f0bee19f1d84f82d924d89e835840219051"
+      "sha256": "8ad194954663fabdf085c9849e840efdb958ca8925d4e2eae363dd1e83bd3e68"
     },
     {
       "from": "trail-making/features/Session.feature",
@@ -106,6 +106,11 @@
       "from": "trail-making/sounds/mistake.wav",
       "to": "tmt/Sounds/mistake.wav",
       "sha256": "793b61ded7f432c18daed1dd77038e14d0622aaae56b3768297481eccdd78022"
+    },
+    {
+      "from": "scripts/measurement.py",
+      "to": "scripts/measurement.py",
+      "sha256": "dcefb09928e570f9876abe7b23b06dc85c336d3260419f56a388d5ca9532fea9"
     }
   ]
 }

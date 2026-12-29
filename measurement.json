@@ -1,0 +1,94 @@
+{
+  "format": "open-tests/measurement",
+  "formatVersion": 1,
+  "version": 1,
+  "constant": {
+    "file": "TMTCore/Sources/TMTCore/MeasurementVersion.swift",
+    "pattern": "public let measurementVersion = ([0-9]+)"
+  },
+  "measures": [
+    "TMTCore/Sources/TMTCore/MeasurementVersion.swift",
+    "TMTCore/Sources/TMTCore/SheetGenerator.swift",
+    "TMTCore/Sources/TMTCore/TrailSheet.swift",
+    "TMTCore/Sources/TMTCore/TrailRun.swift",
+    "OpenTestsKit/Sources/OpenTestsKit/SeededGenerator.swift",
+    "OpenTestsKit/Sources/OpenTestsKit/DesignTokens.swift",
+    "OpenTestsKit/Sources/OpenTestsKit/Design/open-tests.tokens.json",
+    "tmt/App/SessionModel.swift",
+    "tmt/App/SessionView.swift",
+    "tmt/App/SheetSurface.swift",
+    "tmt/App/DemoView.swift",
+    "tmt/App/Feedback.swift",
+    "tmt/App/Design.swift",
+    "tmt/Sounds/*.wav"
+  ],
+  "files": [
+    {
+      "path": "OpenTestsKit/Sources/OpenTestsKit/Design/open-tests.tokens.json",
+      "sha256": "06daf3f7adbf1e28041129b59e2aac13c2d9ca869741ddf769585f12585eaa78"
+    },
+    {
+      "path": "OpenTestsKit/Sources/OpenTestsKit/DesignTokens.swift",
+      "sha256": "fc27eb24375963d1ecc7ba78545dfad05871020b9a9379f3b3bfaad95c521327"
+    },
+    {
+      "path": "OpenTestsKit/Sources/OpenTestsKit/SeededGenerator.swift",
+      "sha256": "03f0d191903e6571aeb7eb769b605889b364dc5af5c5f88bc2e4793414db2367"
+    },
+    {
+      "path": "TMTCore/Sources/TMTCore/MeasurementVersion.swift",
+      "sha256": "c06df6a5673aa7d71896b813f5870158336132b5fe265cd33e93b4e5ccb46c57"
+    },
+    {
+      "path": "TMTCore/Sources/TMTCore/SheetGenerator.swift",
+      "sha256": "c58e339b08cd5eee498f56370b38cf4d860b0b15525c394087126a95ce1f0e6b"
+    },
+    {
+      "path": "TMTCore/Sources/TMTCore/TrailRun.swift",
+      "sha256": "98e2acb11f80064eb6b800f7353d83cb8b077dff9e2ac18b5677545bae7f9683"
+    },
+    {
+      "path": "TMTCore/Sources/TMTCore/TrailSheet.swift",
+      "sha256": "c05752e0d5488f644b0ab4123b8e4a35c6ac7db283d539ff0e6f6d03617e6c9e"
+    },
+    {
+      "path": "tmt/App/DemoView.swift",
+      "sha256": "5003f8eff27b374d650bfca0a89b7527ea767c0749b286ab6ed04674bb92439b"
+    },
+    {
+      "path": "tmt/App/Design.swift",
+      "sha256": "e0aa16480be19193fe57e2be368056e82f119bdc8db29264b6a5efe320d1f14d"
+    },
+    {
+      "path": "tmt/App/Feedback.swift",
+      "sha256": "c8dfd7e2fd35bbb8eae90b429e08387e3ff92604092986745be9618e15f39489"
+    },
+    {
+      "path": "tmt/App/SessionModel.swift",
+      "sha256": "537d22ef6ff460343b80c671313f0ec568bf47b65b8130025f2532802ed40ef2"
+    },
+    {
+      "path": "tmt/App/SessionView.swift",
+      "sha256": "8c4b39cccff64b02141dbdc0770508e60c85e1cb4ee1fb97e00d69625fd60690"
+    },
+    {
+      "path": "tmt/App/SheetSurface.swift",
+      "sha256": "0e08bd5d31db79a8adf0b17ec3a197fe69f9b5453ff3ffdb5b85972c40a8f6e8"
+    },
+    {
+      "path": "tmt/Sounds/mistake.wav",
+      "sha256": "793b61ded7f432c18daed1dd77038e14d0622aaae56b3768297481eccdd78022"
+    },
+    {
+      "path": "tmt/Sounds/reached.wav",
+      "sha256": "57307da82da269d2e48f6fd178c3672478b1d202018ae52f4ddc401ac94ac0f2"
+    }
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-29",
+      "what": "The first number: the app as it is in version 1.0.1."
+    }
+  ]
+}

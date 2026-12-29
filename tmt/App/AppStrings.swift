@@ -96,6 +96,10 @@ struct AppStrings {
     var sameSheetsFooter: String
     var recordHand: String
     var recordHandFooter: String
+    var timePoint: String
+    /// What the time point's field and the export's choice say for no time point.
+    var timePointNone: String
+    var timePointFooter: String
 
     // Saved sessions
     var savedSessions: String
@@ -106,6 +110,7 @@ struct AppStrings {
     /// What an export is, under the choices of the export page.
     var exportAbout: String
     var exportTests: String
+    var timePoints: String
     var exportDays: String
     var exportSomeDays: String
     var exportFirstDay: String
@@ -249,6 +254,9 @@ struct AppStrings {
         sameSheetsFooter: "When on, every session shows the sheets made from this number (0 to 4294967295). When off, every session gets new sheets, and its number is saved with it.",
         recordHand: "Record the hand used",
         recordHandFooter: "Adds two questions to the start screen, for you to answer before each session: the hand the participant answers with, and the hand they write with. Both are saved with the session and can be left unanswered.",
+        timePoint: "Time point",
+        timePointNone: "None",
+        timePointFooter: "A label saved with every session from now on, for example “before”, “after” or “2”. Leave it empty for none.",
         savedSessions: "Saved sessions",
         noSessions: "No saved sessions",
         noSessionsHint: "Sessions run in research mode appear here.",
@@ -256,6 +264,7 @@ struct AppStrings {
         exportFailed: "The export could not be written.",
         exportAbout: "One zip file: the sessions table and the circles table (CSV), the sessions as they were saved (JSON), and a file that says what the export holds. Nothing is sent anywhere: you choose where the file goes.",
         exportTests: "Tests",
+        timePoints: "Time points",
         exportDays: "Days",
         exportSomeDays: "Only some days",
         exportFirstDay: "From",
@@ -364,6 +373,9 @@ struct AppStrings {
         sameSheetsFooter: "Se attivo, ogni sessione mostra i fogli generati da questo numero (da 0 a 4294967295). Se disattivato, ogni sessione ha fogli nuovi, e il suo numero è salvato con la sessione.",
         recordHand: "Registra la mano usata",
         recordHandFooter: "Aggiunge due domande alla schermata iniziale, a cui rispondi tu prima di ogni sessione: la mano con cui il partecipante risponde e la mano con cui scrive. Entrambe sono salvate con la sessione e possono restare senza risposta.",
+        timePoint: "Momento della rilevazione",
+        timePointNone: "Nessuno",
+        timePointFooter: "Un'etichetta salvata con ogni sessione da ora in poi, per esempio “prima”, “dopo” o “2”. Lasciala vuota per non usarla.",
         savedSessions: "Sessioni salvate",
         noSessions: "Nessuna sessione salvata",
         noSessionsHint: "Le sessioni svolte in modalità ricerca compaiono qui.",
@@ -371,6 +383,7 @@ struct AppStrings {
         exportFailed: "Non è stato possibile scrivere l'esportazione.",
         exportAbout: "Un file zip: la tabella delle sessioni e la tabella dei cerchi (CSV), le sessioni come sono state salvate (JSON) e un file che dice cosa contiene l'esportazione. Niente viene inviato: scegli tu dove va il file.",
         exportTests: "Test",
+        timePoints: "Momenti della rilevazione",
         exportDays: "Giorni",
         exportSomeDays: "Solo alcuni giorni",
         exportFirstDay: "Dal",
