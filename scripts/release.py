@@ -41,7 +41,8 @@ publish  For GitHub's own machines (.github/workflows/releases.yml): makes
          the release of every file, or brings it to what the file says now.
          A version the store does not have yet is a pre-release, and the
          last version a store has is the one GitHub shows as the latest.
-         The tag must be on GitHub already. Needs GitHub's "gh" and a token.
+         The tag must be on GitHub already. Needs GitHub's "gh" and a token,
+         and runs nowhere else.
          With --dry-run it asks GitHub nothing and prints each release.
 
 Needs git and nothing beyond Python 3.
@@ -63,10 +64,10 @@ ORGANISATION = "Open-Tests-Project"
 KEYS = ("title", "commit", "store", "submitted", "inStore")
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December")
-# For each store: who reviews, and the words for "the store does not have it" and "the store has it".
+# For each store: who reviews, the store as a sentence names it, and the words for "the store has it".
 STORES = {
-    "App Store": ("Apple", "not in the App Store yet", "In the App Store"),
-    "Google Play": ("Google", "not on Google Play yet", "On Google Play"),
+    "App Store": ("Apple", "the App Store", "In the App Store"),
+    "Google Play": ("Google", "Google Play", "On Google Play"),
 }
 
 
@@ -191,7 +192,9 @@ def in_the_code(app, release):
             except (ValueError, KeyError, TypeError):
                 raise Wrong(f'{name}: {file} at commit {commit[:7]} has no "{key}" to read.')
     if said["shared"] is not None:
-        said["sharedRepository"] = json.loads(at_commit(app, commit, "shared.json")).get("repository", "")
+        said["sharedRepository"] = json.loads(at_commit(app, commit, "shared.json")).get("repository")
+        if not isinstance(said["sharedRepository"], str) or not said["sharedRepository"]:
+            raise Wrong(f'{name}: shared.json at commit {commit[:7]} has no "repository" to read.')
     return said
 
 
@@ -238,9 +241,11 @@ def check(app):
 
 def standing(release):
     """Where the version stands with the store, in a sentence."""
-    reviewer, not_yet, has_it = STORES[release["store"]]
+    reviewer, store, has_it = STORES[release["store"]]
     if release["inStore"] is None:
-        return f'In review at {reviewer} since {in_words(release["submitted"])}: {not_yet}.'
+        # The file knows the day the version was sent, not what the store has decided since.
+        return (f'Sent to {reviewer} for review on {in_words(release["submitted"])}. '
+                f"Once {store} has this version, this page says since when.")
     return f'{has_it} since {in_words(release["inStore"])}.'
 
 
@@ -276,6 +281,9 @@ def tag(app, version):
 
 
 def publish(app, dry_run=False):
+    # Only there are the tags known to be GitHub's: a tag made here and not pushed would pass for one.
+    if not dry_run and os.environ.get("GITHUB_ACTIONS") != "true":
+        raise Wrong("publish is for GitHub's own machines. Here, see what it would do with --dry-run.")
     found = releases(app)
     wrong = [line for release in found for line in problems(app, release)]
     wrong += [f'{release["name"]}: the tag {release["tag"]} is not on GitHub. Make it with '

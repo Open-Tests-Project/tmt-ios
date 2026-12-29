@@ -35,11 +35,13 @@ jobs:
     timeout-minutes: 10
     steps:
       # The whole history and the tags: a release names the commit it was
-      # built from, and its tag must be on that commit.
+      # built from, and its tag must be on that commit. GitHub's token is
+      # not left with git: only the last step has it, and only for "gh".
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
+          persist-credentials: false
 
       - name: The release files name the code of their versions
         run: python3 scripts/release.py check
