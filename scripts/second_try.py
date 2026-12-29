@@ -4,8 +4,9 @@
 Usage: second_try.py path/to/results.xcresult
 
 On a very slow Mac the tool that drives the app can run out of time while it
-reads the screen: "Timed out while evaluating UI query". Such a failure says
-nothing about the app. This script prints the scenarios it stopped, as
+reads the screen: "Timed out while evaluating UI query", or, in an accessibility
+audit, "Audit failed to complete in time". Such a failure says nothing about the
+app. This script prints the scenarios it stopped, as
 file:line and separated by commas, so that ci-test.sh can run them once more.
 
 It prints nothing, and there is no second try, when any test failed for another
@@ -17,7 +18,9 @@ import sys
 
 from test_report import read
 
-TOOL_FAILURE = re.compile(r"^Failed to (get matching snapshots?|get snapshot|snapshot)[^:]*: Timed out while evaluating UI query")
+TOOL_FAILURE = re.compile(
+    r"^Failed to (get matching snapshots?|get snapshot|snapshot)[^:]*: Timed out while evaluating UI query"
+    r"|^XCTAssertNoThrow failed: threw error \"Error Domain=com\.apple\.xcode\.xctest\.accessibilityAudit Code=-56 ")
 MOST = 5
 
 

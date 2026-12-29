@@ -89,13 +89,33 @@ extension Cucumber: @retroactive StepImplementation {
             return false
         }
 
+        /// Waits until `element` stands still. A touch on a form that is still
+        /// scrolling stops the scrolling and does nothing else.
+        func waitUntilStill(_ element: XCUIElement) {
+            var last = CGRect.null
+            for _ in 0..<20 {
+                let frame = element.frame
+                if frame == last { return }
+                last = frame
+                Thread.sleep(forTimeInterval: 0.2)
+            }
+        }
+
         func flip(_ identifier: String, to value: String) {
             let toggle = app.switches[identifier]
             XCTAssertTrue(reveal(toggle), "no switch \(identifier)")
+            waitUntilStill(toggle)
             guard toggle.value as? String != value else { return }
             // In a form the row is the switch element; the control itself is inside it.
             let control = toggle.switches.firstMatch
             (control.exists ? control : toggle).tap()
+            // A slow Mac needs a moment to show it. The touch is never repeated:
+            // a switch that needs two is a fault.
+            var waits = 0
+            while toggle.value as? String != value, waits < 25 {
+                Thread.sleep(forTimeInterval: 0.2)
+                waits += 1
+            }
             XCTAssertEqual(toggle.value as? String, value, "switch \(identifier) did not change")
         }
 

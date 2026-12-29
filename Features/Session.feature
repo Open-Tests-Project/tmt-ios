@@ -66,7 +66,7 @@ Feature: Taking the test
     Then the result page shows "Part B"
 
   Scenario: A sheet ends when its time is up, and the test goes on
-    Given the app runs short sessions in English with a time limit of 2 seconds
+    Given the app runs short sessions in English with a time limit of 6 seconds
     When I start the test
     And I complete 1 sheet by drawing
     And I begin the sheet

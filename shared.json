@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "29f16dc5ad715a894c0e5617639b1239d1454872",
+  "commit": "b576d60b2f4cfac40708bbd90134120ddd5a4296",
   "files": [
     {
       "from": "trail-making/spec.md",
@@ -80,7 +80,7 @@
     {
       "from": "trail-making/features/Session.feature",
       "to": "Features/Session.feature",
-      "sha256": "1748e4003ad4d2bd96d524af66789443f923a7eb1ccff9ab8a665d10d3b8732e"
+      "sha256": "c22122506ff5475be28dac6873e4eab1c2d0dc3d729f8bacb50893fe4d25b315"
     },
     {
       "from": "trail-making/features/StartAndInfo.feature",

@@ -3,6 +3,8 @@ name: Tests
 on:
   push:
     branches: [main]
+    # Texts and web pages are no part of the app: they need no Mac.
+    paths-ignore: ["*.md", "docs/**", "appstore/**", "CITATION.cff"]
   pull_request:
   schedule:
     # Every scenario, also on an iPad, every Monday.

@@ -8,9 +8,9 @@ in turn (part B). It is the iOS counterpart of
 [tmt-android](https://github.com/Open-Tests-Project/tmt-android) and part of
 [Open-Tests-Project](https://github.com/Open-Tests-Project).
 
-**Status: in development, not released.** The app runs a whole session, saves
-it in research mode and exports the sessions; it has not been tried with
-participants and is not in the App Store.
+**Status: version 1.0 is with Apple for review since 29 December 2026** and is
+not in the App Store yet. The app runs a whole session, saves it in research
+mode and exports the sessions; it has not been tried with participants.
 
 | Path | Contents |
 |---|---|
@@ -110,10 +110,16 @@ packages and `smoke` on every push to `main` and on every pull request, on an
 iPhone with iOS 18, 26 and 27; `full` each Monday, on an iPhone with iOS 18 and
 27 and on an iPad with iOS 27. The page of a run says which scenarios ran and
 what failed. The app also supports iOS 17, which these runs do not cover yet.
+A push that changes only texts (`*.md`, `docs/`, `appstore/`, `CITATION.cff`)
+starts no run.
 
 When GitHub has no free Mac, it ends a job after 15 minutes without running a
 test. `.github/workflows/retry.yml` then starts that job again. It never repeats
 a test that failed.
+
+On a slow Mac, Apple's own test tool can run out of time. Where nothing else
+failed, `scripts/second_try.py` has those scenarios run once more, and the
+page of the run says so.
 
 ## Shared files
 
