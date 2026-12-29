@@ -25,7 +25,7 @@
 
   <section id="en" lang="en">
     <h1>For researchers</h1>
-    <p class="meta">Trail Making Test - Open Tests for iPhone and iPad, version 1.0 and later. Last updated 28 December 2026.</p>
+    <p class="meta">Trail Making Test - Open Tests for iPhone and iPad, version 1.0.1 and later. Last updated 29 December 2026.</p>
 
     <p>The app is free and open source under the <a href="https://github.com/Open-Tests-Project/tmt-ios/blob/main/LICENSE">MIT licence</a>. You may use it in research and teaching, change it and pass it on, without asking and without paying. This page says how the sheets are made, what the app records, how it counts times and mistakes, what has been checked and what has not.</p>
 
@@ -76,7 +76,7 @@
       <li><strong>A first file</strong> that says what the export holds and what was left out.</li>
     </ul>
     <p>If you ask for it, the hand used and the writing hand are recorded too. Every column is described in <a href="https://github.com/Open-Tests-Project/tmt-ios/blob/main/TMTCore/SPEC.md#the-two-tables">the description of the test</a>. The size in millimetres is worked out from the screen density Apple publishes for the kind of device; check it with a ruler if your study depends on it. Use participant codes, not names.</p>
-    <p>From version 1.0.1 the settings have a <strong>time point</strong>: a label of yours such as “before” or “after”, saved with every session from then on, written to both tables (<code>time_point</code>) and offered as a choice when you export. From the same version every session also names the app's <strong>measurement version</strong> (<code>measurement_version</code>), a number that is raised only when the app changes what it measures: the timing, what a sheet shows and where, the procedure, how a touch is taken. Sessions with the same number were measured in the same way, whatever the version of the app; the number is this app's own and says nothing about the Android app's.</p>
+    <p>The settings have a <strong>time point</strong>: a label of yours such as “before” or “after”, saved with every session from then on, written to both tables (<code>time_point</code>) and offered as a choice when you export. Every session also names the app's <strong>measurement version</strong> (<code>measurement_version</code>), a number that is raised only when the app changes what it measures: the timing, what a sheet shows and where, the procedure, how a touch is taken. Sessions with the same number were measured in the same way, whatever the version of the app; the number is this app's own and says nothing about the Android app's.</p>
 
     <h2>Timing</h2>
     <p>The clock starts with the first frame that can show the sheet, and has the resolution of one screen frame: about 8 ms at 120 Hz and 17 ms at 60 Hz. A touch has the time stamp the system gives it, on the same clock. When drawing, the moment a line enters a circle is worked out between two positions of the finger. Times are saved in milliseconds, with one decimal.</p>
@@ -117,7 +117,7 @@
 
     <h2>How to cite</h2>
     <p>Cite the app with its version, and the source of the method. In your method section, give the app version, the test's identifier and version, how the participants answered, whether the sheets were the same for everyone and with which seed, and the device: all of it is in the exported files.</p>
-    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Trail Making Test - Open Tests, for iOS</em> (Version 1.0) [Computer software]. https://github.com/Open-Tests-Project/tmt-ios</p>
+    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Trail Making Test - Open Tests, for iOS</em> (Version 1.0.1) [Computer software]. https://github.com/Open-Tests-Project/tmt-ios</p>
     <p class="cite">Army Individual Test Battery. (1944). <em>Manual of directions and scoring</em>. War Department, Adjutant General's Office.</p>
     <p class="cite">Reitan, R. M. (1958). Validity of the Trail Making Test as an indicator of organic brain damage. <em>Perceptual and Motor Skills, 8</em>(3), 271–276. https://doi.org/10.2466/pms.1958.8.3.271</p>
     <p>The repository has a <code>CITATION.cff</code> file, which GitHub turns into a ready-made citation ("Cite this repository").</p>
@@ -131,7 +131,7 @@
 
   <section id="it" lang="it" class="lang">
     <h1>Per chi fa ricerca</h1>
-    <p class="meta">Trail Making Test - Open Tests per iPhone e iPad, dalla versione 1.0. Ultimo aggiornamento: 28 dicembre 2026.</p>
+    <p class="meta">Trail Making Test - Open Tests per iPhone e iPad, dalla versione 1.0.1. Ultimo aggiornamento: 29 dicembre 2026.</p>
 
     <p>L'app è gratuita e open source, con <a href="https://github.com/Open-Tests-Project/tmt-ios/blob/main/LICENSE">licenza MIT</a>. Si può usare nella ricerca e nella didattica, modificare e ridistribuire, senza chiedere il permesso e senza pagare. Questa pagina spiega come sono fatti i fogli, che cosa registra l'app, come conta i tempi e gli errori, che cosa è stato verificato e che cosa no.</p>
 
@@ -182,7 +182,7 @@
       <li><strong>Un primo file</strong> che dice che cosa contiene l'esportazione e che cosa ne è rimasto fuori.</li>
     </ul>
     <p>Se lo chiedi, sono registrate anche la mano usata e la mano di scrittura. Ogni colonna è descritta nella <a href="https://github.com/Open-Tests-Project/tmt-ios/blob/main/TMTCore/SPEC.md#the-two-tables">descrizione del test</a> (in inglese). Le dimensioni in millimetri sono calcolate dalla densità dello schermo che Apple pubblica per quel tipo di dispositivo; se il tuo studio ne dipende, controllale con un righello. Usa codici, non nomi, per i partecipanti.</p>
-    <p>Dalla versione 1.0.1 le impostazioni hanno un <strong>momento della rilevazione</strong>: una tua etichetta come “prima” o “dopo”, salvata con ogni sessione da quel momento, riportata in entrambe le tabelle (<code>time_point</code>) e proposta come scelta quando esporti. Dalla stessa versione ogni sessione riporta anche la <strong>versione di misura</strong> dell'app (<code>measurement_version</code>), un numero che aumenta solo quando l'app cambia ciò che misura: i tempi, che cosa mostra un foglio e dove, la procedura, come viene preso un tocco. Le sessioni con lo stesso numero sono state misurate allo stesso modo, qualunque sia la versione dell'app; il numero è di questa app e non dice nulla su quello dell'app Android.</p>
+    <p>Le impostazioni hanno un <strong>momento della rilevazione</strong>: una tua etichetta come “prima” o “dopo”, salvata con ogni sessione da quel momento, riportata in entrambe le tabelle (<code>time_point</code>) e proposta come scelta quando esporti. Ogni sessione riporta anche la <strong>versione di misura</strong> dell'app (<code>measurement_version</code>), un numero che aumenta solo quando l'app cambia ciò che misura: i tempi, che cosa mostra un foglio e dove, la procedura, come viene preso un tocco. Le sessioni con lo stesso numero sono state misurate allo stesso modo, qualunque sia la versione dell'app; il numero è di questa app e non dice nulla su quello dell'app Android.</p>
 
     <h2>La misura del tempo</h2>
     <p>Il tempo parte con il primo fotogramma che può mostrare il foglio, e ha la risoluzione di un fotogramma dello schermo: circa 8 ms a 120 Hz e 17 ms a 60 Hz. Un tocco ha il tempo che gli assegna il sistema, sullo stesso orologio. Quando si traccia, il momento in cui la linea entra in un cerchio è calcolato tra due posizioni del dito. I tempi sono salvati in millisecondi, con un decimale.</p>
@@ -223,7 +223,7 @@
 
     <h2>Come citare</h2>
     <p>Cita l'app con la sua versione, e la fonte del metodo. Nella sezione del metodo indica la versione dell'app, l'identificativo e la versione del test, come hanno risposto i partecipanti, se i fogli erano gli stessi per tutti e con quale seme, e il dispositivo: è tutto nei file esportati.</p>
-    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Trail Making Test - Open Tests, for iOS</em> (Version 1.0) [Computer software]. https://github.com/Open-Tests-Project/tmt-ios</p>
+    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Trail Making Test - Open Tests, for iOS</em> (Version 1.0.1) [Computer software]. https://github.com/Open-Tests-Project/tmt-ios</p>
     <p class="cite">Army Individual Test Battery. (1944). <em>Manual of directions and scoring</em>. War Department, Adjutant General's Office.</p>
     <p class="cite">Reitan, R. M. (1958). Validity of the Trail Making Test as an indicator of organic brain damage. <em>Perceptual and Motor Skills, 8</em>(3), 271–276. https://doi.org/10.2466/pms.1958.8.3.271</p>
     <p>Nel repository c'è un file <code>CITATION.cff</code>, che GitHub trasforma in una citazione pronta ("Cite this repository").</p>

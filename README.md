@@ -8,7 +8,7 @@ in turn (part B). It is the iOS counterpart of
 [tmt-android](https://github.com/Open-Tests-Project/tmt-android) and part of
 [Open-Tests-Project](https://github.com/Open-Tests-Project).
 
-**Status: version 1.0 is with Apple for review since 29 December 2026** and is
+**Status: version 1.0.1 is with Apple for review since 29 December 2026** and is
 not in the App Store yet. The app runs a whole session, saves it in research
 mode and exports the sessions; it has not been tried with participants.
 
@@ -91,7 +91,7 @@ columns, the selection and the zip are described in
 [`TMTCore/SPEC.md`](TMTCore/SPEC.md); `OpenTestsKit` writes the zip by hand,
 and the shared repository's `scripts/check_zip.py` reads one an app has made.
 
-**The time point** (from version 1.0.1). The settings of research mode have
+**The time point.** The settings of research mode have
 a field for a label that says when in a study the sessions take place
 ("before", "after", "2"). It is kept until it is changed, the start screen
 shows it under the words "Research mode", and every session started while it
@@ -100,7 +100,7 @@ have it in the column `time_point`, a saved session shows it, and the export
 page offers a choice of time points when the saved sessions have more than
 one.
 
-**The measurement version** (from version 1.0.1). Every saved session names
+**The measurement version.** Every saved session names
 the app's version, which changes for many reasons that leave the measurement
 alone. So it also names a second number, `environment.measurementVersion`,
 in the sessions table `measurement_version`: it is raised only when a change

@@ -15,7 +15,7 @@ authors:
   - family-names: Sacchi
     given-names: Simone
   - name: "Open-Tests-Project contributors"
-version: "1.0"
+version: "1.0.1"
 license: MIT
 repository-code: "https://github.com/Open-Tests-Project/tmt-ios"
 url: "https://open-tests-project.github.io/tmt-ios/researchers.html"

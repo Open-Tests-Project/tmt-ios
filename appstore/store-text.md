@@ -1,4 +1,4 @@
-# App Store text – version 1.0
+# App Store text – version 1.0.1
 
 App Store Connect app id 6851476503, bundle id `com.zsimolabs.tmt`, SKU `tmt-ios`.
 
@@ -11,29 +11,12 @@ App Store Connect app id 6851476503, bundle id `com.zsimolabs.tmt`, SKU `tmt-ios
 The pages are in `docs/`. They work once `docs/` is on `main` and GitHub Pages
 is turned on for this repository (branch `main`, folder `/docs`).
 
-## What's New in version 1.0.1
+## Version 1.0.1, the first in the store
 
-To send as soon as Apple has approved 1.0: App Store Connect opens a new
-version only then. The build is 6. The description, the pictures and the
-other texts stay those of 1.0.
-
-### English (U.K. / U.S.)
-
-For people who run studies:
-
-• Saved sessions are kept out of the backups of the device, to iCloud or to a computer, also those saved with version 1.0. They leave the device only when you export them: export before you reset or replace the device
-• The file of the last export no longer stays in the app's temporary storage: it is removed when you delete sessions and when the app starts
-• A time point: a label of yours such as "before" or "after", set in the settings and saved with every session from then on. The start screen shows it, both tables have it as a column, and the export page lets you choose by it
-• Every saved session names the app's measurement version, a number that changes only when the app changes what it measures. Sessions with the same number were measured in the same way, whatever the version of the app. It is a new column of the sessions table
-
-### Italiano
-
-Per chi conduce studi:
-
-• Le sessioni salvate restano fuori dai backup del dispositivo, su iCloud o su un computer, anche quelle salvate con la versione 1.0. Lasciano il dispositivo solo quando le esporti: esportale prima di ripristinare o sostituire il dispositivo
-• Il file dell'ultima esportazione non resta più nella memoria temporanea dell'app: viene rimosso quando elimini le sessioni e all'avvio dell'app
-• Un momento della rilevazione: una tua etichetta come "prima" o "dopo", impostata nelle impostazioni e salvata con ogni sessione da quel momento. La schermata iniziale la mostra, entrambe le tabelle la riportano in una colonna e la pagina di esportazione permette di scegliere in base a essa
-• Ogni sessione salvata riporta la versione di misura dell'app, un numero che cambia solo quando l'app cambia ciò che misura. Le sessioni con lo stesso numero sono state misurate allo stesso modo, qualunque sia la versione dell'app. È una nuova colonna della tabella delle sessioni
+Version 1.0 (build 3) is taken out of Apple's review and replaced by 1.0.1,
+build 6, at the owner's word of 29 December 2026, so 1.0 was never public.
+A first version has no "What's New" field: there is nothing to paste. The
+description, the pictures and the other texts are the ones below.
 
 ## App Information
 
@@ -139,7 +122,7 @@ Free. All countries except China mainland, which asks for more declarations.
 
 ## Notes
 
-- Version 1.0 has no "What's New" field.
+- Version 1.0.1, the first, has no "What's New" field.
 - Don't claim validation, norms or clinical use, and don't mention publishers of the paper test.
 - Apple Pencil is not mentioned: the app supports it, but it has not been tried with one.
 - `docs/privacy.html` has an effective date: set it to the day the page goes online, and change it whenever the page changes.
