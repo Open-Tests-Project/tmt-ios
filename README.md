@@ -12,6 +12,10 @@ in turn (part B). It is the iOS counterpart of
 not in the App Store yet. The app runs a whole session, saves it in research
 mode and exports the sessions; it has not been tried with participants.
 
+What each version brings, and the commit it was built from, is on the
+[Releases](https://github.com/Open-Tests-Project/tmt-ios/releases) page, made from the files in
+[`releases/`](releases/).
+
 | Path | Contents |
 |---|---|
 | `tmt/` | The app (SwiftUI): start screen, instructions, the sheet, result, settings, saved sessions and export |

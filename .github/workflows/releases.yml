@@ -1,0 +1,50 @@
+# Makes the releases on GitHub from the files in releases/, one file a
+# version: scripts/release.py says how such a file is written. It runs when
+# a release file changes on the main branch, and by hand from the Actions
+# page. A release whose version the store does not have yet is a
+# pre-release; when the file gets the day from which the store has it, the
+# same release is brought up to date.
+#
+# The tag of a version, "v" and the version, must be on GitHub before:
+#     python3 scripts/release.py tag 2.1.1 && git push origin v2.1.1
+#
+# This file is itself a shared file: its home is workflows/releases.yml in
+# the shared repository.
+name: Releases
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "releases/**"
+      - "scripts/release.py"
+      - ".github/workflows/releases.yml"
+  workflow_dispatch:
+
+# One at a time, and none is stopped half way.
+concurrency:
+  group: releases
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Make the releases the files describe
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The whole history and the tags: a release names the commit it was
+      # built from, and its tag must be on that commit.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: The release files name the code of their versions
+        run: python3 scripts/release.py check
+
+      - name: Make the releases, or bring them up to date
+        run: python3 scripts/release.py publish
+        env:
+          GH_TOKEN: ${{ github.token }}

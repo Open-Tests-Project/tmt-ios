@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "27837bf7628397ec47395e2f664f98dcc7674442",
+  "commit": "95f17028b4de80477b30afc0f02d0a0402dcc933",
   "files": [
     {
       "from": "trail-making/spec.md",
@@ -111,6 +111,16 @@
       "from": "scripts/measurement.py",
       "to": "scripts/measurement.py",
       "sha256": "dcefb09928e570f9876abe7b23b06dc85c336d3260419f56a388d5ca9532fea9"
+    },
+    {
+      "from": "scripts/release.py",
+      "to": "scripts/release.py",
+      "sha256": "2c0ef6c29902739f2960f6860baaede9eeb478f278616ebfac1527df7768c8f9"
+    },
+    {
+      "from": "workflows/releases.yml",
+      "to": ".github/workflows/releases.yml",
+      "sha256": "87308b32870690ade7f44962afc6e5a38225ece60be78a60334164800d75fade"
     }
   ]
 }
