@@ -20,7 +20,7 @@ private func freshResearch() -> (ResearchModel, UserDefaults, URL) {
     let defaults = UserDefaults(suiteName: name)!
     defaults.removePersistentDomain(forName: name)
     let directory = FileManager.default.temporaryDirectory.appending(path: name, directoryHint: .isDirectory)
-    return (ResearchModel(defaults: defaults, directory: directory), defaults, directory)
+    return (ResearchModel(defaults: defaults, directory: directory, exports: directory.appendingPathExtension("exports")), defaults, directory)
 }
 
 private let environment = RunEnvironment(
@@ -167,7 +167,7 @@ private func freshDefaults() -> UserDefaults {
         research.seed = 4_294_967_295
         research.recordsHand = true
 
-        let again = ResearchModel(defaults: defaults, directory: directory)
+        let again = ResearchModel(defaults: defaults, directory: directory, exports: directory.appendingPathExtension("exports"))
         #expect(again.input == .tap)
         #expect(!again.marksReached)
         #expect(again.soundOnMistake)
@@ -335,14 +335,14 @@ private func freshDefaults() -> UserDefaults {
         research.isEnabled = true
         #expect(research.save(record))
         #expect(research.sessions.map(\.id) == [record.id])
-        #expect(ResearchModel(defaults: defaults, directory: directory).sessions.map(\.id) == [record.id])
+        #expect(ResearchModel(defaults: defaults, directory: directory, exports: directory.appendingPathExtension("exports")).sessions.map(\.id) == [record.id])
 
         research.delete([record])
         #expect(research.sessions.isEmpty)
     }
 
     @Test func exportsOneZipOfTheSessionsChosen() throws {
-        let (research, _, _) = freshResearch()
+        let (research, defaults, directory) = freshResearch()
         research.isEnabled = true
         let session = try session(settings: research.settingsForNextSession())
         for sheet in session.plan.sheets {
@@ -394,8 +394,24 @@ private func freshDefaults() -> UserDefaults {
             try research.exportZip(dayAfter, environment: environment, now: now, timeZone: calendar.timeZone)
         }
 
+        // The zip holds saved sessions, so it does not stay on the device
+        // longer than they do: it goes when the app starts again, and when
+        // a session or all of them are deleted in the app.
+        func isThere(_ file: URL) -> Bool { FileManager.default.fileExists(atPath: file.path) }
+        #expect(isThere(chosen))
+        _ = ResearchModel(defaults: defaults, directory: directory, exports: directory.appendingPathExtension("exports"))
+        #expect(!isThere(chosen))
+        let second = try research.exportZip(environment: environment, now: now, timeZone: calendar.timeZone)
+        #expect(isThere(second))
+        research.delete([record])
+        #expect(!isThere(second))
+        research.save(record)
+        let third = try research.exportZip(environment: environment, now: now, timeZone: calendar.timeZone)
+        #expect(isThere(third))
+
         research.deleteAll()
         #expect(research.sessions.isEmpty)
+        #expect(!isThere(third))
     }
 }
 

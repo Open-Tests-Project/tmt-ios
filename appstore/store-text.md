@@ -14,7 +14,7 @@ is turned on for this repository (branch `main`, folder `/docs`).
 ## What's New in version 1.0.1
 
 To send as soon as Apple has approved 1.0: App Store Connect opens a new
-version only then. The build is 4. The description, the pictures and the
+version only then. The build is 5. The description, the pictures and the
 other texts stay those of 1.0.
 
 ### English (U.K. / U.S.)

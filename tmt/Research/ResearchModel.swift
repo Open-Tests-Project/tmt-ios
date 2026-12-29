@@ -81,9 +81,12 @@ final class ResearchModel {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let archive: RecordArchive<TrailSessionRecord>
+    @ObservationIgnored private let exports: URL
 
-    init(defaults: UserDefaults = .standard, directory: URL = ResearchModel.sessionsDirectory) {
+    init(defaults: UserDefaults = .standard, directory: URL = ResearchModel.sessionsDirectory,
+         exports: URL = ResearchModel.exportsDirectory) {
         self.defaults = defaults
+        self.exports = exports
         self.archive = RecordArchive(directory: directory)
         self.input = defaults.string(forKey: Key.input).flatMap(TrailInput.init) ?? .draw
         self.marksReached = defaults.object(forKey: Key.marksReached) as? Bool ?? true
@@ -97,10 +100,23 @@ final class ResearchModel {
         self.seed = UInt32(clamping: defaults.integer(forKey: Key.seed))
         self.recordsHand = defaults.bool(forKey: Key.recordsHand)
         self.sessions = archive.loadAll()
+        removeExports()
     }
 
     static var sessionsDirectory: URL {
         URL.applicationSupportDirectory.appending(path: "Sessions", directoryHint: .isDirectory)
+    }
+
+    /// Where an export is written for the share sheet: a temporary folder,
+    /// which is in no backup.
+    static var exportsDirectory: URL {
+        FileManager.default.temporaryDirectory.appending(path: "Exports", directoryHint: .isDirectory)
+    }
+
+    /// Removes the last export. Its zip holds saved sessions, so it does not
+    /// outlive the sessions deleted in the app, nor the app's last run.
+    private func removeExports() {
+        try? FileManager.default.removeItem(at: exports)
     }
 
     // MARK: What a session should do
@@ -143,11 +159,13 @@ final class ResearchModel {
             try? archive.delete(id: record.id)
         }
         sessions = archive.loadAll()
+        removeExports()
     }
 
     func deleteAll() {
         try? archive.deleteAll()
         sessions = archive.loadAll()
+        removeExports()
     }
 
     // MARK: Export
@@ -167,8 +185,7 @@ final class ResearchModel {
         let bundle = try TrailSessionRecord.export(sessions, selection: selection, environment: environment,
                                                    at: now, calendar: calendar)
 
-        let exports = FileManager.default.temporaryDirectory.appending(path: "Exports", directoryHint: .isDirectory)
-        try? FileManager.default.removeItem(at: exports)   // earlier exports
+        removeExports()   // earlier exports
         try FileManager.default.createDirectory(at: exports, withIntermediateDirectories: true)
         let url = exports.appending(path: bundle.name)
         try bundle.data.write(to: url, options: [.atomic, .completeFileProtection])
