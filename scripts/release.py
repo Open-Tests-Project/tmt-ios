@@ -29,7 +29,9 @@ version is "v" and the version: v2.1.1.
 
 check    Every file is as above; its commit is in this repository's history
          and the code at that commit has the file's version; a tag of that
-         name, when there is one, is on that commit. Exit code 1 otherwise.
+         name, when there is one, is on that commit; a link into the shared
+         repository is at the commit the version's shared files were taken
+         at. Exit code 1 otherwise.
          In a clone without its history the commits are not looked at, and
          check says so.
 notes    The text of the release on GitHub: where the version stands with
@@ -82,7 +84,12 @@ def git(app, *args):
 def at_commit(app, commit, path):
     """A file's text as the commit has it, or None when the commit has no such file."""
     shown = git(app, "show", f"{commit}:{path}")
-    return shown.stdout.decode("utf-8") if shown.returncode == 0 else None
+    if shown.returncode != 0:
+        return None
+    try:
+        return shown.stdout.decode("utf-8")
+    except UnicodeDecodeError:
+        raise Wrong(f"{path} at commit {commit[:7]} is not text in UTF-8.")
 
 
 def day(text, key, name):
@@ -175,6 +182,10 @@ def in_the_code(app, release):
         raise Wrong(f"{name}: commit {commit[:7]} must have one Xcode project or one app/build.gradle.kts, "
                     "where the version is written.")
     text = at_commit(app, commit, where)
+    if gradle:
+        # A line that is only a note, or the end of a line after //, sets nothing.
+        text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+        text = "\n".join(line.split("//")[0] for line in text.split("\n"))
     found = []
     for setting, pattern in patterns:
         values = set(re.findall(pattern, text))
@@ -191,7 +202,12 @@ def in_the_code(app, release):
                 said[into] = json.loads(text)[key]
             except (ValueError, KeyError, TypeError):
                 raise Wrong(f'{name}: {file} at commit {commit[:7]} has no "{key}" to read.')
+    number = said["measurementVersion"]
+    if number is not None and (not isinstance(number, int) or isinstance(number, bool) or number < 1):
+        raise Wrong(f'{name}: the "version" of measurement.json at commit {commit[:7]} is not a whole number from 1.')
     if said["shared"] is not None:
+        if not isinstance(said["shared"], str) or not re.fullmatch(r"[0-9a-f]{40}", said["shared"]):
+            raise Wrong(f'{name}: the "commit" of shared.json at commit {commit[:7]} is not a whole commit id.')
         said["sharedRepository"] = json.loads(at_commit(app, commit, "shared.json")).get("repository")
         if not isinstance(said["sharedRepository"], str) or not said["sharedRepository"]:
             raise Wrong(f'{name}: shared.json at commit {commit[:7]} has no "repository" to read.')
@@ -217,6 +233,13 @@ def problems(app, release):
         found.append(f'{name}: the code at commit {commit[:7]} is version {said["version"]}.')
     if git(app, "merge-base", "--is-ancestor", commit, "HEAD").returncode != 0:
         found.append(f"{name}: commit {commit[:7]} is not in the history of this branch.")
+    # A link into the shared repository shows the files the version was built with, not today's.
+    if said["shared"] is not None:
+        place = rf'github\.com/{ORGANISATION}/{re.escape(said["sharedRepository"])}/(?:blob|tree)/([^/)\s]+)'
+        for at in sorted(set(re.findall(place, release["text"]))):
+            if at != said["shared"]:
+                found.append(f'{name}: a link into {said["sharedRepository"]} is at "{at}"; the version was built with '
+                             f'its commit {said["shared"]}, and the link must be at that.')
     on = tagged(app, release)
     if on is not None and on != commit:
         found.append(f'{name}: the tag {release["tag"]} is on commit {on[:7]}, and the file names {commit[:7]}.')
