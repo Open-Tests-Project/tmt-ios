@@ -1,0 +1,55 @@
+# Sends the code to SonarQube Cloud, which reads it for likely faults,
+# security weak points and repeated code, and shows what it finds at
+# sonarcloud.io. It reads the code and does not run it, so it says nothing
+# on whether a score is right; the tests do that.
+#
+# It reports and stops nothing. No token is kept among the repository's
+# secrets: GitHub vouches for this workflow to SonarQube Cloud, which hands
+# it a token that lasts half an hour ("secretless analysis", switched on in
+# the organisation's settings there). What is read and what is left out is
+# in sonar-project.properties.
+name: SonarQube
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: sonarqube-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Scan
+    # Only in the project's own repository: a copy of it under another
+    # account is not known to SonarQube Cloud, and a pull request from such
+    # a copy is not vouched for by GitHub.
+    if: >-
+      github.repository_owner == 'Open-Tests-Project' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Lets the job ask GitHub to vouch for it.
+      id-token: write
+    steps:
+      # The whole history: SonarQube tells new code from old by it.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Both actions are named by the commit of their release, so that what
+      # is handed the token changes only when we change it.
+      - name: Ask SonarQube Cloud for a token
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+
+      - name: Scan
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
