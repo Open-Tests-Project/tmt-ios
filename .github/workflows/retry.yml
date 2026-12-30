@@ -4,7 +4,8 @@ name: Try again without a Mac
 # without running a test. This starts such jobs again; it never repeats a test that failed.
 on:
   workflow_run:
-    workflows: [Tests]
+    # SonarQube's run needs a Mac too, for the packages' tests with coverage.
+    workflows: [Tests, SonarQube]
     types: [completed]
 
 concurrency:
