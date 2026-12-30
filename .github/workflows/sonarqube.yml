@@ -8,6 +8,11 @@
 # it a token that lasts half an hour ("secretless analysis", switched on in
 # the organisation's settings there). What is read and what is left out is
 # in sonar-project.properties.
+#
+# There are two jobs. The first runs the tests and writes down which lines
+# they reach; it is handed no token. The second is handed the token and
+# runs nothing of ours: it takes the first job's report and sends it with
+# the code.
 name: SonarQube
 
 on:
@@ -24,8 +29,8 @@ permissions:
   contents: read
 
 jobs:
-  scan:
-    name: Scan
+  coverage:
+    name: Which lines the packages' tests reach
     # Only in the project's own repository: a copy of it under another
     # account is not known to SonarQube Cloud, and a pull request from such
     # a copy is not vouched for by GitHub.
@@ -33,6 +38,46 @@ jobs:
       github.repository_owner == 'Open-Tests-Project' &&
       (github.event_name != 'pull_request' ||
        github.event.pull_request.head.repo.full_name == github.repository)
+    # A Mac of the kind the packages are tested on in tests.yml.
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Select the newest Xcode that is not a trial version
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|candidate' | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          swift --version
+
+      - name: The tests of TMTCore and OpenTestsKit
+        run: |
+          swift test --package-path TMTCore --enable-code-coverage
+          swift test --package-path OpenTestsKit --enable-code-coverage
+
+      # Swift writes which lines ran in a form of its own; the script makes
+      # of it the report SonarQube reads.
+      - name: Write the report
+        run: |
+          mkdir -p coverage
+          python3 scripts/coverage_for_sonarqube.py \
+            "$(swift test --package-path TMTCore --show-codecov-path)" \
+            "$(swift test --package-path OpenTestsKit --show-codecov-path)" \
+            > coverage/swift.xml
+
+      - name: Hand the report to the scan
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 1
+          if-no-files-found: error
+
+  scan:
+    name: Scan
+    needs: coverage
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -45,6 +90,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Take the report
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage
+          path: coverage
 
       # Both actions are named by the commit of their release, so that what
       # is handed the token changes only when we change it.
