@@ -57,12 +57,25 @@ jobs:
           swift test --package-path TMTCore --enable-code-coverage
           swift test --package-path OpenTestsKit --enable-code-coverage
 
-      # Swift writes which lines ran in a form of its own; the script makes
-      # of it the report SonarQube reads.
+      # Swift writes which lines ran in a form of its own; a script makes of
+      # it the report SonarQube reads. The script is the shared repository's,
+      # with its tests, and no copy of it is kept here: it is fetched, alone,
+      # at the commit named below. A newer script is used when that line names
+      # a newer commit.
+      - name: Fetch the shared repository's script
+        uses: actions/checkout@v7
+        with:
+          repository: Open-Tests-Project/open-tests-spec
+          ref: fe5000d22c6e9eb3538bc769fb6c509b584ec4e0
+          path: open-tests-spec
+          persist-credentials: false
+          sparse-checkout: scripts/coverage_for_sonarqube.py
+          sparse-checkout-cone-mode: false
+
       - name: Write the report
         run: |
           mkdir -p coverage
-          python3 scripts/coverage_for_sonarqube.py \
+          python3 open-tests-spec/scripts/coverage_for_sonarqube.py \
             "$(swift test --package-path TMTCore --show-codecov-path)" \
             "$(swift test --package-path OpenTestsKit --show-codecov-path)" \
             > coverage/swift.xml
