@@ -23,27 +23,39 @@ for every function and closure it is in.
 Needs nothing beyond Python 3. It is used by .github/workflows/sonarqube.yml.
 """
 import json
+import os
 import sys
 from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
 APP = Path(__file__).resolve().parent.parent
+# The repository's folder as the disk names it, and as this script was called.
+ROOTS = {str(APP), os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))}
+# No source file is this long: a larger line number means a damaged report.
+LONGEST_FILE = 1_000_000
 
 
 def lines_of(segments):
     """(line, ran) for every line that is code, from a file's segments.
 
     A segment is [line, column, count, has a count, begins a region, is a gap].
+    Segments that are not in the order of the lines, or that name a line no
+    file has, are refused: they are not what Swift writes.
     """
+    at = {}
+    last = 0
+    for segment in segments:
+        if not isinstance(segment, list) or len(segment) < 6:
+            raise ValueError("a segment is not a list of six values")
+        line = segment[0]
+        if type(line) is not int or not last <= line <= LONGEST_FILE or line < 1:
+            raise ValueError(f"a segment names line {line!r} after line {last}")
+        at.setdefault(line, []).append(segment)
+        last = line
     lines = []
     wrapped = None
-    at = 0
-    line = segments[0][0] if segments else 0
-    while at < len(segments):
-        here = []
-        while at < len(segments) and segments[at][0] == line:
-            here.append(segments[at])
-            at += 1
+    for line in range(min(at, default=1), last + 1):
+        here = at.get(line, [])
         starts = [s for s in here if s[3] and s[4] and not s[5]]
         skipped = bool(here) and not here[0][3] and here[0][4]
         mapped = not skipped and ((wrapped is not None and wrapped[3]) or bool(starts))
@@ -55,19 +67,24 @@ def lines_of(segments):
             lines.append((line, count > 0))
         if here:
             wrapped = here[-1]
-        line += 1
     return lines
 
 
 def own_code(filename):
-    """The file's path from the repository's root, or None when it is not the packages' own code."""
-    try:
-        path = Path(filename).resolve().relative_to(APP)
-    except ValueError:
-        return None
-    if ".build" in path.parts or "Sources" not in path.parts:
-        return None
-    return path.as_posix()
+    """The file's path from the repository's root, or None when it is not the packages' own code.
+
+    The name is compared as it is written; the disk is not asked about it.
+    """
+    if not isinstance(filename, str):
+        raise ValueError("a file's name is not text")
+    name = os.path.normpath(filename)
+    for root in ROOTS:
+        if name.startswith(root + os.sep):
+            parts = name[len(root) + 1:].split(os.sep)
+            if ".build" in parts or "Sources" not in parts:
+                return None
+            return "/".join(parts)
+    return None
 
 
 def main(argv):
@@ -76,17 +93,21 @@ def main(argv):
         return 2
     report = {}
     for name in argv[1:]:
-        document = json.loads(Path(name).read_text(encoding="utf-8"))
-        for export in document["data"]:
-            for entry in export["files"]:
-                path = own_code(entry["filename"])
-                if path is None:
-                    continue
-                # A file two packages use is in both their files: a line
-                # ran if it ran in either.
-                lines = report.setdefault(path, {})
-                for line, did in lines_of(entry["segments"]):
-                    lines[line] = lines.get(line, False) or did
+        try:
+            document = json.loads(Path(name).read_text(encoding="utf-8"))
+            for export in document["data"]:
+                for entry in export["files"]:
+                    path = own_code(entry["filename"])
+                    if path is None:
+                        continue
+                    # A file two packages use is in both their files: a line
+                    # ran if it ran in either.
+                    lines = report.setdefault(path, {})
+                    for line, did in lines_of(entry["segments"]):
+                        lines[line] = lines.get(line, False) or did
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"No report: {name} is not a coverage file of Swift ({error!r}).", file=sys.stderr)
+            return 1
     if not report:
         print("No report: none of the packages' own code is in the file(s).", file=sys.stderr)
         return 1
