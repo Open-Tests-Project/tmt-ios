@@ -26,6 +26,9 @@ extension Cucumber: @retroactive StepImplementation {
             return launchedApp
         }
 
+        // How many times in this run a switch needed a second touch (see `flip`).
+        var secondTouches = 0
+
         // Device languages as iOS reports them (language plus region).
         let languages = ["English": "en-US", "Italian": "it-IT"]
 
@@ -106,15 +109,34 @@ extension Cucumber: @retroactive StepImplementation {
             XCTAssertTrue(reveal(toggle), "no switch \(identifier)")
             waitUntilStill(toggle)
             guard toggle.value as? String != value else { return }
-            // In a form the row is the switch element; the control itself is inside it.
-            let control = toggle.switches.firstMatch
-            (control.exists ? control : toggle).tap()
-            // A slow Mac needs a moment to show it. The touch is never repeated:
-            // a switch that needs two is a fault.
-            var waits = 0
-            while toggle.value as? String != value, waits < 25 {
-                Thread.sleep(forTimeInterval: 0.2)
-                waits += 1
+            func touch() {
+                // In a form the row is the switch element; the control itself is inside it.
+                let control = toggle.switches.firstMatch
+                (control.exists ? control : toggle).tap()
+            }
+            // A slow Mac needs a moment to show it.
+            func changed() -> Bool {
+                var waits = 0
+                while toggle.value as? String != value, waits < 25 {
+                    Thread.sleep(forTimeInterval: 0.2)
+                    waits += 1
+                }
+                return toggle.value as? String == value
+            }
+            touch()
+            // On the simulator of iOS 26 a touch now and then reaches nothing: on
+            // 1 January 2027 one was sent to the middle of a switch that stood
+            // still, and the screen recording shows the switch not moving at all.
+            // So after five seconds in which nothing changed, one more touch, as
+            // at the start of a sheet. A switch that took the first touch late is
+            // turned back by the second and fails below. A switch that needs two
+            // every time is a fault of the app and not a slow Mac: the second
+            // touches of a run are counted, and more than two of them fail.
+            if !changed() {
+                secondTouches += 1
+                XCTContext.runActivity(named: "The touch on the switch \(identifier) did nothing: touching once more") { _ in touch() }
+                XCTAssertLessThanOrEqual(secondTouches, 2, "switches needed a second touch \(secondTouches) times in this run")
+                _ = changed()
             }
             XCTAssertEqual(toggle.value as? String, value, "switch \(identifier) did not change")
         }
