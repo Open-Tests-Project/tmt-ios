@@ -1,6 +1,9 @@
 # Trail making for iOS
 
 [![Tests](https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/Open-Tests-Project/tmt-ios/actions/workflows/tests.yml)
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=Open-Tests-Project_tmt-ios&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Open-Tests-Project_tmt-ios)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Open-Tests-Project_tmt-ios&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Open-Tests-Project_tmt-ios)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A free and open-source trail-making test for iPhone and iPad, for research:
 circles to connect in order, first numbers (part A), then numbers and letters
