@@ -5,6 +5,10 @@
 xcuserdata/
 *.xcuserstate
 
+# What Xcode writes when Xcode Cloud is looked at: ids of this Mac's own
+# setup. The tests run on GitHub, and no Xcode Cloud workflow is kept here.
+xcodecloud/
+
 # Build output
 build/
 DerivedData/
